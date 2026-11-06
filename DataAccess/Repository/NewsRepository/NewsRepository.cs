@@ -93,5 +93,10 @@ namespace DataAccess.Repository.NewsRepository
                 .Include(n => n.Categories)
                 .FirstOrDefaultAsync(n => n.Id == id);
         }
+
+        public async Task<News?> GetBySlug(string slug)
+        {
+            return await _context.News.FirstOrDefaultAsync(x => x.Slug == slug);
+        }
     }
 }

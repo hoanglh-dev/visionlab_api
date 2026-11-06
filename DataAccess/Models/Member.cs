@@ -9,6 +9,8 @@ public partial class Member
 
     public string FullName { get; set; } = null!;
 
+    public string? Slug { get; set; }
+
     public string? Email { get; set; }
 
     public string? ResearchInterests { get; set; }

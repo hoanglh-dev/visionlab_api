@@ -164,5 +164,10 @@ namespace DataAccess.Repository.MemberRepository
 
             await _context.SaveChangesAsync();
         }
+
+        public async Task<Member?> GetBySlug(string slug)
+        {
+            return await _context.Members.FirstOrDefaultAsync(x => x.Slug == slug);
+        }
     }
 }

@@ -28,7 +28,7 @@ namespace API.Controller
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetPublicationById(Guid id)
+        public async Task<IActionResult> GetPublicationById(string id)
         {
             var result = await _publicationServices.GetPublicationById(id);
             return Ok(result);

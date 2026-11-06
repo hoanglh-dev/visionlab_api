@@ -1,4 +1,5 @@
 using System;
+using BusinessObject.Helpers;
 using System.Linq;
 using System.Threading.Tasks;
 using BusinessObject.DTOs.Product;
@@ -43,11 +44,13 @@ namespace BusinessObject.Services.ProductServices
             }
         }
 
-        public async Task<ResultModel> GetProductById(Guid id)
+        public async Task<ResultModel> GetProductById(string idOrSlug)
         {
             try
             {
-                var product = await _productRepository.Get(id);
+                var product = Guid.TryParse(idOrSlug, out var productId)
+                    ? await _productRepository.Get(productId)
+                    : await _productRepository.GetBySlug(idOrSlug);
                 if (product == null)
                 {
                     return new ResultModel
@@ -86,6 +89,7 @@ namespace BusinessObject.Services.ProductServices
                 var product = new Product
                 {
                     Title = productDto.Title,
+                    Slug = await GenerateUniqueSlugAsync(productDto.Title),
                     ProductUrl = productDto.ProductUrl,
                     Description = productDto.Description,
                     CreatedAt = DateTime.Now
@@ -191,11 +195,26 @@ namespace BusinessObject.Services.ProductServices
             return new ProductDto
             {
                 Id = product.Id,
+                Slug = product.Slug,
                 Title = product.Title,
                 ProductUrl = product.ProductUrl,
                 Description = product.Description,
                 CreatedAt = product.CreatedAt
             };
+        }
+
+        private async Task<string> GenerateUniqueSlugAsync(string title)
+        {
+            var baseSlug = SlugHelper.Generate(title);
+            var slug = baseSlug;
+            var suffix = 2;
+
+            while (await _productRepository.GetBySlug(slug) != null)
+            {
+                slug = $"{baseSlug}-{suffix++}";
+            }
+
+            return slug;
         }
     }
 }

@@ -26,7 +26,7 @@ namespace API.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetProductById(Guid id)
+        public async Task<IActionResult> GetProductById(string id)
         {
             var result = await _productServices.GetProductById(id);
             return StatusCode(result.Code, result);

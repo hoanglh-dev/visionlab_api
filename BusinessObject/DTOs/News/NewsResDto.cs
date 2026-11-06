@@ -8,6 +8,7 @@ namespace BusinessObject.DTOs.News
     public class NewsResDto
     {
          public Guid Id { get; set; }
+         public string? Slug { get; set; }
 
     public string Title { get; set; } = null!;
 

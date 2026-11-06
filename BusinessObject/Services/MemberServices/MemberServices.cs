@@ -1,4 +1,5 @@
 using System;
+using BusinessObject.Helpers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -40,6 +41,7 @@ namespace BusinessObject.Services.MemberServices
                 var member = new Member
                 {
                     FullName = memberDto.FullName,
+                    Slug = await GenerateUniqueSlugAsync(memberDto.FullName),
                     Email = memberDto.Email,
                     MemberType = memberDto.MemberType,
                     ResearchInterests = memberDto.ResearchInterests,
@@ -285,11 +287,16 @@ namespace BusinessObject.Services.MemberServices
             }
         }
 
-        public async Task<ResultModel> GetMemberById(Guid id)
+        public async Task<ResultModel> GetMemberById(string idOrSlug)
         {
             try
             {
-                var member = await _memberRepository.GetMemberById(id);
+                var memberId = Guid.TryParse(idOrSlug, out var parsedId)
+                    ? parsedId
+                    : (await _memberRepository.GetBySlug(idOrSlug))?.Id;
+                var member = memberId.HasValue
+                    ? await _memberRepository.GetMemberById(memberId.Value)
+                    : null;
                 if (member == null)
                 {
                     return new ResultModel
@@ -303,6 +310,7 @@ namespace BusinessObject.Services.MemberServices
                 var memberDetail = new MemberDetailDto
                 {
                     Id = member.Id,
+                    Slug = member.Slug,
                     FullName = member.FullName,
                     Email = member.Email,
                     MemberType = member.MemberType,
@@ -597,6 +605,7 @@ namespace BusinessObject.Services.MemberServices
             var memberDto = new MemberDto
             {
                 Id = member.Id,
+                Slug = member.Slug,
                 FullName = member.FullName,
                 Email = member.Email,
                 ResearchInterests = member.ResearchInterests,
@@ -651,6 +660,20 @@ namespace BusinessObject.Services.MemberServices
             }
 
             return memberDto;
+        }
+
+        private async Task<string> GenerateUniqueSlugAsync(string title)
+        {
+            var baseSlug = SlugHelper.Generate(title);
+            var slug = baseSlug;
+            var suffix = 2;
+
+            while (await _memberRepository.GetBySlug(slug) != null)
+            {
+                slug = $"{baseSlug}-{suffix++}";
+            }
+
+            return slug;
         }
     }
 }

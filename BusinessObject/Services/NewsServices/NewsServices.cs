@@ -1,4 +1,5 @@
 using System;
+using BusinessObject.Helpers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -56,6 +57,7 @@ namespace BusinessObject.Services.NewsServices
                 var news = new News
                 {
                     Title = newsReqDto.Title,
+                    Slug = await GenerateUniqueSlugAsync(newsReqDto.Title),
                     Content = newsReqDto.Content,
                     ShortDescription = newsReqDto.ShortDescription,
                     Category = newsReqDto.Category,
@@ -272,11 +274,14 @@ namespace BusinessObject.Services.NewsServices
             }
         }
 
-        public async Task<ResultModel> GetNewsById(Guid id)
+        public async Task<ResultModel> GetNewsById(string idOrSlug)
         {
             try
             {
-                var news = await _newsRepository.GetNewsWithDetails(id);
+                var resolvedId = await ResolveNewsIdAsync(idOrSlug);
+                var news = resolvedId.HasValue
+                    ? await _newsRepository.GetNewsWithDetails(resolvedId.Value)
+                    : null;
                 if (news == null)
                 {
                     return new ResultModel
@@ -370,11 +375,14 @@ namespace BusinessObject.Services.NewsServices
             }
         }
 
-        public async Task<ResultModel> GetNewsDetailById(Guid id)
+        public async Task<ResultModel> GetNewsDetailById(string idOrSlug)
         {
             try
             {
-                var news = await _newsRepository.GetNewsWithDetails(id);
+                var resolvedId = await ResolveNewsIdAsync(idOrSlug);
+                var news = resolvedId.HasValue
+                    ? await _newsRepository.GetNewsWithDetails(resolvedId.Value)
+                    : null;
                 if (news == null)
                 {
                     return new ResultModel
@@ -411,6 +419,7 @@ namespace BusinessObject.Services.NewsServices
             return new NewsDetailDto
             {
                 Id = news.Id,
+                Slug = news.Slug,
                 Title = news.Title,
                 Content = news.Content,
                 ShortDescription = news.ShortDescription,
@@ -508,6 +517,7 @@ namespace BusinessObject.Services.NewsServices
             return new NewsResDto
             {
                 Id = news.Id,
+                Slug = news.Slug,
                 Title = news.Title,
                 Content = news.Content,
                 ShortDescription = news.ShortDescription,
@@ -522,6 +532,31 @@ namespace BusinessObject.Services.NewsServices
                 CreatedAt = news.CreatedAt,
                 UpdatedAt = news.UpdatedAt
             };
+        }
+
+        private async Task<Guid?> ResolveNewsIdAsync(string idOrSlug)
+        {
+            if (Guid.TryParse(idOrSlug, out var id))
+            {
+                return id;
+            }
+
+            var entity = await _newsRepository.GetBySlug(idOrSlug);
+            return entity?.Id;
+        }
+
+        private async Task<string> GenerateUniqueSlugAsync(string title)
+        {
+            var baseSlug = SlugHelper.Generate(title);
+            var slug = baseSlug;
+            var suffix = 2;
+
+            while (await _newsRepository.GetBySlug(slug) != null)
+            {
+                slug = $"{baseSlug}-{suffix++}";
+            }
+
+            return slug;
         }
     }
 }

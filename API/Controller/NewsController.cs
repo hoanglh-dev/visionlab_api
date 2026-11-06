@@ -24,13 +24,13 @@ namespace API.Controller
             return Ok(result);
         }
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetNewsById(Guid id)
+        public async Task<IActionResult> GetNewsById(string id)
         {
             var result = await _newsServices.GetNewsById(id);
             return Ok(result);
         }
         [HttpGet("detail/{id}")]
-        public async Task<IActionResult> GetNewsDetailById(Guid id)
+        public async Task<IActionResult> GetNewsDetailById(string id)
         {
             var result = await _newsServices.GetNewsDetailById(id);
             return Ok(result);

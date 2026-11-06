@@ -6,6 +6,7 @@ namespace BusinessObject.DTOs.Member
     public class MemberDetailDto
     {
         public Guid Id { get; set; }
+        public string? Slug { get; set; }
         public string FullName { get; set; }
         public string Email { get; set; }
         public string MemberType { get; set; }

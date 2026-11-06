@@ -14,5 +14,6 @@ namespace DataAccess.Repository.NewsRepository
         Task<List<News>> GetLatestNews(int count);
         Task<List<News>> GetNewsByAuthor(Guid authorId);
         Task<News> GetNewsWithDetails(Guid id);
+        Task<News?> GetBySlug(string slug);
     }
 }

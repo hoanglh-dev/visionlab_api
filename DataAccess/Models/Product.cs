@@ -9,6 +9,8 @@ public partial class Product
 
     public string? Title { get; set; }
 
+    public string? Slug { get; set; }
+
     public string? ProductUrl { get; set; }
 
     public string? Description { get; set; }

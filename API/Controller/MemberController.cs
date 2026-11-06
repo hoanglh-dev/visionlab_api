@@ -28,7 +28,7 @@ namespace API.Controller
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetMemberById(Guid id)
+        public async Task<IActionResult> GetMemberById(string id)
         {
             var result = await _memberServices.GetMemberById(id);
             return Ok(result);

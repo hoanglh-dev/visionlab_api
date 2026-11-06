@@ -1,4 +1,5 @@
 using System;
+using BusinessObject.Helpers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -46,6 +47,7 @@ namespace BusinessObject.Services.PublicationServices
                 {
                     Code = publicationDto.Code,
                     Title = publicationDto.Title,
+                    Slug = await GenerateUniqueSlugAsync(publicationDto.Title),
                     Authors = publicationDto.Authors,
                     Conference = publicationDto.Conference,
                     ConferenceFullName = publicationDto.ConferenceFullName,
@@ -284,11 +286,16 @@ namespace BusinessObject.Services.PublicationServices
             }
         }
 
-        public async Task<ResultModel> GetPublicationById(Guid id)
+        public async Task<ResultModel> GetPublicationById(string idOrSlug)
         {
             try
             {
-                var publication = await _publicationRepository.GetPublicationById(id);
+                var publicationId = Guid.TryParse(idOrSlug, out var parsedId)
+                    ? parsedId
+                    : (await _publicationRepository.GetBySlug(idOrSlug))?.Id;
+                var publication = publicationId.HasValue
+                    ? await _publicationRepository.GetPublicationById(publicationId.Value)
+                    : null;
                 if (publication == null)
                 {
                     return new ResultModel
@@ -302,6 +309,7 @@ namespace BusinessObject.Services.PublicationServices
                 var publicationDetail = new PublicationDetailDto
                 {
                     Id = publication.Id,
+                    Slug = publication.Slug,
                     Title = publication.Title,
                     Authors = publication.Authors,
                     Conference = publication.Conference,
@@ -616,6 +624,7 @@ namespace BusinessObject.Services.PublicationServices
             var publicationDto = new PublicationDto
             {
                 Id = publication.Id,
+                Slug = publication.Slug,
                 Code = publication.Code,
                 Title = publication.Title,
                 Authors = publication.Authors,
@@ -652,6 +661,20 @@ namespace BusinessObject.Services.PublicationServices
         private List<PublicationDto> MapPublicationsToDto(List<Publication> publications)
         {
             return publications.Select(p => MapPublicationToDto(p)).ToList();
+        }
+
+        private async Task<string> GenerateUniqueSlugAsync(string title)
+        {
+            var baseSlug = SlugHelper.Generate(title);
+            var slug = baseSlug;
+            var suffix = 2;
+
+            while (await _publicationRepository.GetBySlug(slug) != null)
+            {
+                slug = $"{baseSlug}-{suffix++}";
+            }
+
+            return slug;
         }
     }
 }

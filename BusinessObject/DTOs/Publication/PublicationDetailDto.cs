@@ -6,6 +6,7 @@ namespace BusinessObject.DTOs.Publication
     public class PublicationDetailDto
     {
         public Guid Id { get; set; }
+        public string? Slug { get; set; }
         public string Title { get; set; }
         public string Authors { get; set; }
         public string Conference { get; set; }

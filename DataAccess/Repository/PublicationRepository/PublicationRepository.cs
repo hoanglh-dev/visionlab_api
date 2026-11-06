@@ -133,5 +133,10 @@ namespace DataAccess.Repository.PublicationRepository
                         .ThenInclude(m => m.Alumnus)
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
+
+        public async Task<Publication?> GetBySlug(string slug)
+        {
+            return await _context.Publications.FirstOrDefaultAsync(x => x.Slug == slug);
+        }
     }
 }

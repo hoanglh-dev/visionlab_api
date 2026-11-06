@@ -9,7 +9,7 @@ namespace BusinessObject.Services.PublicationServices
     public interface IPublicationServices
     {
         Task<ResultModel> GetAllPublications(string publicationTypeName, string keyword, int? year);
-        Task<ResultModel> GetPublicationById(Guid id);
+        Task<ResultModel> GetPublicationById(string idOrSlug);
         Task<ResultModel> GetPublicationsByType(Guid typeId);
         Task<ResultModel> GetPublicationsByAuthor(Guid memberId);
         Task<ResultModel> GetPublicationsByKeyword(string keyword);

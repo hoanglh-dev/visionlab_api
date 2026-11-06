@@ -18,7 +18,15 @@ namespace DataAccess.Repository.ProductRepository
 
         public async Task<IEnumerable<Product>> GetAll()
         {
-            return await _context.Products.ToListAsync();
+            // Mới nhất trước để trang public và admin hiển thị đúng thứ tự.
+            return await _context.Products
+                .OrderByDescending(p => p.CreatedAt)
+                .ToListAsync();
+        }
+
+        public async Task<Product?> GetBySlug(string slug)
+        {
+            return await _context.Products.FirstOrDefaultAsync(x => x.Slug == slug);
         }
     }
 }

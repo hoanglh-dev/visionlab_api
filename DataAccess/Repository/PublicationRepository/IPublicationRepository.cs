@@ -18,5 +18,6 @@ namespace DataAccess.Repository.PublicationRepository
         Task<List<string>> GetAllKeywords(Guid publicationId);
         Task<PublicationKeyword> GetKeywordByName(string keywordName);
         Task<Publication> GetPublicationById(Guid id);
+        Task<Publication?> GetBySlug(string slug);
     }
 }
