@@ -1,0 +1,97 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using DataAccess.Models;
+using DataAccess.Repositories.GenericRepository;
+using Microsoft.EntityFrameworkCore;
+
+namespace DataAccess.Repository.NewsRepository
+{
+    public class NewsRepository : Repository<News>, INewsRepository
+    {
+        private readonly VisionlabContext _context;
+        public NewsRepository(VisionlabContext context) : base(context)
+        {
+            _context = context;
+        }
+
+        public async Task<List<News>> GetAllNews(string category, string keyword)
+        {
+            var query = _context.News.AsQueryable();
+
+            if (!string.IsNullOrEmpty(category))
+            {
+                query = query.Where(n => n.Category == category);
+            }
+
+            if (!string.IsNullOrEmpty(keyword))
+            {
+                query = query.Where(n =>
+                    n.Title.Contains(keyword) ||
+                    n.Content.Contains(keyword) ||
+                    n.ShortDescription.Contains(keyword));
+            }
+
+            return await query.OrderByDescending(n => n.CreatedAt).ToListAsync();
+        }
+
+        public async Task<List<News>> GetLatestNews(int count)
+        {
+            return await _context.News
+                .OrderByDescending(n => n.PublishedDate)
+                .Take(count)
+                .ToListAsync();
+        }
+
+        public async Task<List<News>> GetNewsByAuthor(Guid authorId)
+        {
+            return await _context.News
+                .Where(n => n.AuthorId == authorId)
+                .OrderByDescending(n => n.CreatedAt)
+                .ToListAsync();
+        }
+
+        public async Task<List<News>> GetNewsByCategory(string category)
+        {
+            if (string.IsNullOrEmpty(category))
+            {
+                return await _context.News
+                    .OrderByDescending(n => n.CreatedAt)
+                    .ToListAsync();
+            }
+
+            return await _context.News
+                .Where(n => n.Category == category)
+                .OrderByDescending(n => n.CreatedAt)
+                .ToListAsync();
+        }
+
+
+
+        public async Task UpdateCommentsCount(Guid newsId, int count)
+        {
+            var news = await _context.News.FindAsync(newsId);
+            if (news != null)
+            {
+                news.CommentsCount = count;
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        public async Task<News> GetNewsWithDetails(Guid id)
+        {
+            return await _context.News
+                .Include(n => n.Author)
+                .Include(n => n.Comments)
+                .ThenInclude(c => c.Replies)
+                .Include(n => n.Comments)
+                .ThenInclude(c => c.CommentReactions)
+                .Include(n => n.Reactions)
+                .Include(n => n.Publications)
+                .ThenInclude(p => p.PublicationType)
+                .Include(n => n.Categories)
+                .FirstOrDefaultAsync(n => n.Id == id);
+        }
+    }
+}

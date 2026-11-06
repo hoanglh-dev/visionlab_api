@@ -1,0 +1,13 @@
+api.visionlab.ai.vn {
+    reverse_proxy api:8003
+}
+
+api.lumoscoffee.vn {
+    reverse_proxy lumos-api:8080
+}
+
+admin.lumoscoffee.vn {
+    reverse_proxy /api/* lumos-api:8080
+    reverse_proxy /hubs/* lumos-api:8080
+    reverse_proxy lumos-bo:80
+}

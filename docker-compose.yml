@@ -1,0 +1,48 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: visionlab-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required - see .env.example}"
+      MYSQL_DATABASE: "visionlab"
+    ports:
+      # Chỉ bind loopback: truy cập từ ngoài phải qua SSH tunnel.
+      - "127.0.0.1:33066:3306"
+    volumes:
+      - visionlab-db-data:/var/lib/mysql
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: visionlab-api
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Server=db;Port=3306;Database=visionlab;User=root;Password=${MYSQL_ROOT_PASSWORD};Charset=utf8mb4;
+    depends_on:
+      - db
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy-proxy
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+volumes:
+  visionlab-db-data:
+    external: true
+    name: visionlab-db-data-v2
+  caddy_data:
+  caddy_config:
