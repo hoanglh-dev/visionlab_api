@@ -13,5 +13,15 @@ namespace BusinessObject.Utilities.StorageService
         Task<Stream> DownloadFileFromStorage(string fileName, string filePath);
         Task<IEnumerable<string>> ListFilesFromStorage(string prefix);
         Task<bool> RemoveFileFromStorage(string fileUrl);
+
+        /// <summary>
+        /// Tạo URL PUT có chữ ký để client upload thẳng lên R2 (không đi qua API).
+        /// </summary>
+        (string UploadUrl, string ObjectUrl) GeneratePresignedUploadUrl(string folder, string fileName, string contentType);
+
+        /// <summary>
+        /// Kiểm tra URL có thuộc bucket public và đúng thư mục hay không.
+        /// </summary>
+        bool IsPublicUrlForFolder(string url, string folder);
     }
 }

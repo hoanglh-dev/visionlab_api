@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Amazon;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Microsoft.AspNetCore.Http;
@@ -17,10 +18,14 @@ namespace BusinessObject.Utilities.StorageService
 
         public R2StorageService(StorageSettings settings)
         {
+            // R2 chỉ hỗ trợ SigV4; mặc định SDK dùng SigV2 cho presigned URL.
+            AWSConfigsS3.UseSignatureVersion4 = true;
+
             var config = new AmazonS3Config
             {
                 ServiceURL = settings.Endpoint, // e.g. https://<account_id>.r2.cloudflarestorage.com
-                ForcePathStyle = true
+                ForcePathStyle = true,
+                SignatureVersion = "v4"
             };
             
             _s3Client = new AmazonS3Client(settings.AccessKey, settings.SecretKey, config);
@@ -140,6 +145,37 @@ namespace BusinessObject.Utilities.StorageService
             }
         }
 
+        public (string UploadUrl, string ObjectUrl) GeneratePresignedUploadUrl(string folder, string fileName, string contentType)
+        {
+            var objectName = GenerateObjectName(folder, fileName);
+
+            var request = new GetPreSignedUrlRequest
+            {
+                BucketName = _bucketName,
+                Key = objectName,
+                Verb = HttpVerb.PUT,
+                Expires = DateTime.UtcNow.AddMinutes(15),
+                ContentType = contentType
+            };
+
+            var uploadUrl = _s3Client.GetPreSignedURL(request);
+            return (uploadUrl, GenerateFileUrl(objectName));
+        }
+
+        public bool IsPublicUrlForFolder(string url, string folder)
+        {
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
+                return false;
+
+            if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            if (!string.Equals(uri.Host, _publicEndpoint, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            return uri.AbsolutePath.StartsWith($"/{folder}/", StringComparison.OrdinalIgnoreCase);
+        }
+
         private async Task UploadFile(IFormFile file, string objectName)
         {
             try
@@ -167,7 +203,8 @@ namespace BusinessObject.Utilities.StorageService
 
         private string GenerateObjectName(string filePath, string fileName)
         {
-            return $"{filePath}/{Guid.NewGuid():N}_{fileName}";
+            var safeFileName = Path.GetFileName(fileName);
+            return $"{filePath}/{Guid.NewGuid():N}_{safeFileName}";
         }
 
         private string GenerateFileUrl(string objectName)

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using BusinessObject.Models;
+using BusinessObject.DTOs.Storage;
 using BusinessObject.Services.NewsServices;
 using BusinessObject.Utilities.StorageService;
 using DataAccess.Repository.NewsRepository;
@@ -154,6 +155,109 @@ namespace API.Controller
                     Message = $"An error occurred: {ex.Message}"
                 });
             }
+        }
+
+        private static readonly string[] AllowedFolders = { "news", "members", "publications", "products" };
+        private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+
+        /// <summary>
+        /// Trả về URL PUT có chữ ký để client upload thẳng lên R2, không đi qua API.
+        /// </summary>
+        [HttpGet("presign")]
+        public IActionResult GetPresignedUploadUrl([FromQuery] string folder, [FromQuery] string fileName, [FromQuery] string contentType)
+        {
+            if (string.IsNullOrWhiteSpace(folder) || !AllowedFolders.Contains(folder.ToLowerInvariant()))
+            {
+                return BadRequest(new ResultModel
+                {
+                    IsSuccess = false,
+                    Code = 400,
+                    Message = $"Folder is not allowed. Allowed: {string.Join(", ", AllowedFolders)}"
+                });
+            }
+
+            var extension = Path.GetExtension(fileName ?? string.Empty).ToLowerInvariant();
+            if (string.IsNullOrEmpty(extension) || !AllowedExtensions.Contains(extension))
+            {
+                return BadRequest(new ResultModel
+                {
+                    IsSuccess = false,
+                    Code = 400,
+                    Message = $"File extension '{extension}' is not allowed. Allowed: {string.Join(", ", AllowedExtensions)}"
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(contentType) || !contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest(new ResultModel
+                {
+                    IsSuccess = false,
+                    Code = 400,
+                    Message = "Only image content types are allowed"
+                });
+            }
+
+            var (uploadUrl, objectUrl) = _storageService.GeneratePresignedUploadUrl(folder.ToLowerInvariant(), fileName!, contentType);
+
+            return Ok(new ResultModel
+            {
+                IsSuccess = true,
+                Code = 200,
+                Message = "Presigned URL generated",
+                Data = new { uploadUrl, objectUrl }
+            });
+        }
+
+        [HttpPost("attach/news/{newsId}")]
+        public async Task<IActionResult> AttachNewsImage([FromRoute] Guid newsId, [FromBody] AttachImageRequest request)
+        {
+            if (!_storageService.IsPublicUrlForFolder(request?.Url ?? string.Empty, "news"))
+            {
+                return BadRequest(new ResultModel { IsSuccess = false, Code = 400, Message = "Invalid image URL" });
+            }
+
+            var news = await _newsRepository.Get(newsId);
+            if (news == null)
+            {
+                return NotFound(new ResultModel { IsSuccess = false, Code = 404, Message = "News not found" });
+            }
+
+            news.ImageUrl = request!.Url;
+            await _newsRepository.Update(news);
+
+            return Ok(new ResultModel
+            {
+                IsSuccess = true,
+                Code = 200,
+                Message = "Image attached successfully",
+                Data = news.ImageUrl
+            });
+        }
+
+        [HttpPost("attach/members/{memberId}")]
+        public async Task<IActionResult> AttachMemberImage([FromRoute] Guid memberId, [FromBody] AttachImageRequest request)
+        {
+            if (!_storageService.IsPublicUrlForFolder(request?.Url ?? string.Empty, "members"))
+            {
+                return BadRequest(new ResultModel { IsSuccess = false, Code = 400, Message = "Invalid image URL" });
+            }
+
+            var member = await _memberRepository.Get(memberId);
+            if (member == null)
+            {
+                return NotFound(new ResultModel { IsSuccess = false, Code = 404, Message = "Member not found" });
+            }
+
+            member.ProfileImageUrl = request!.Url;
+            await _memberRepository.Update(member);
+
+            return Ok(new ResultModel
+            {
+                IsSuccess = true,
+                Code = 200,
+                Message = "Image attached successfully",
+                Data = member.ProfileImageUrl
+            });
         }
 
         [HttpDelete("{filePath}")]
