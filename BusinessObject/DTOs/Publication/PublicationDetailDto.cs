@@ -10,11 +10,12 @@ namespace BusinessObject.DTOs.Publication
         public string Title { get; set; }
         public string Authors { get; set; }
         public string Conference { get; set; }
+        public string? ConferenceFullName { get; set; }
         public int? ConferenceYear { get; set; }
         public string PublicationTypeName { get; set; }
         public DateOnly? PublishedDate { get; set; }
         public string Abstract { get; set; }
-        public string DOI { get; set; }
+        public string Doi { get; set; }
         public string URL { get; set; }
         public List<string> Keywords { get; set; }
         public List<PublicationAuthorDetailDto> AuthorsDetail { get; set; }

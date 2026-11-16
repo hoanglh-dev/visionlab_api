@@ -9,6 +9,8 @@ public partial class Publication
 
     public string? Code { get; set; }
 
+    public string? Doi { get; set; }
+
     public string Title { get; set; } = null!;
 
     public string? Slug { get; set; }

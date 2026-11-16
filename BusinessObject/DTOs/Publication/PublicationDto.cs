@@ -8,6 +8,7 @@ namespace BusinessObject.DTOs.Publication
         public Guid Id { get; set; }
         public string? Slug { get; set; }
         public string? Code { get; set; }
+        public string? Doi { get; set; }
         public string Title { get; set; } = null!;
         public string Authors { get; set; } = null!;
         public string? Conference { get; set; }

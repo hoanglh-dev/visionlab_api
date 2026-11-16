@@ -46,6 +46,7 @@ namespace BusinessObject.Services.PublicationServices
                 var publication = new Publication
                 {
                     Code = publicationDto.Code,
+                    Doi = publicationDto.Doi,
                     Title = publicationDto.Title,
                     Slug = await GenerateUniqueSlugAsync(publicationDto.Title),
                     Authors = publicationDto.Authors,
@@ -349,11 +350,12 @@ namespace BusinessObject.Services.PublicationServices
                     Title = publication.Title,
                     Authors = publication.Authors,
                     Conference = publication.Conference,
+                    ConferenceFullName = publication.ConferenceFullName,
                     ConferenceYear = publication.ConferenceYear,
                     PublicationTypeName = publication.PublicationType?.TypeName,
                     PublishedDate = publication.PublishedDate,
                     Abstract = publication.Abstract,
-                    DOI = publication.CodeUrl,
+                    Doi = publication.Doi ?? publication.Code,
                     URL = publication.PaperUrl,
                     Keywords = publication.Keywords.Select(k => k.KeywordName).ToList(),
                     AuthorsDetail = publication.PublicationAuthorRelations.Select(par => new PublicationAuthorDetailDto
@@ -542,6 +544,7 @@ namespace BusinessObject.Services.PublicationServices
 
                 // Update publication properties
                 publication.Code = publicationDto.Code;
+                publication.Doi = publicationDto.Doi ?? publication.Doi;
                 publication.Title = publicationDto.Title;
                 publication.Authors = publicationDto.Authors;
                 publication.Conference = publicationDto.Conference;
@@ -662,6 +665,7 @@ namespace BusinessObject.Services.PublicationServices
                 Id = publication.Id,
                 Slug = publication.Slug,
                 Code = publication.Code,
+                Doi = publication.Doi,
                 Title = publication.Title,
                 Authors = publication.Authors,
                 Conference = publication.Conference,

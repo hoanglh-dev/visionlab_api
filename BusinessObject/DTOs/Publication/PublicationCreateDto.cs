@@ -6,6 +6,7 @@ namespace BusinessObject.DTOs.Publication
     public class PublicationCreateDto
     {
         public string? Code { get; set; }
+        public string? Doi { get; set; }
         public string Title { get; set; } = null!;
         public string Authors { get; set; } = null!;
         public string? Conference { get; set; }
