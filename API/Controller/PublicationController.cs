@@ -27,6 +27,15 @@ namespace API.Controller
             return Ok(result);
         }
 
+        // Trang chủ chỉ cần vài publication mới nhất + tổng số, tránh tải toàn bộ danh sách (~150 KB).
+        [HttpGet("recent")]
+        public async Task<IActionResult> GetRecentPublications([FromQuery] int limit = 3)
+        {
+            Response.Headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600";
+            var result = await _publicationServices.GetRecentPublications(limit);
+            return Ok(result);
+        }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetPublicationById(string id)
         {

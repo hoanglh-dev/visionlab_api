@@ -286,6 +286,42 @@ namespace BusinessObject.Services.PublicationServices
             }
         }
 
+        public async Task<ResultModel> GetRecentPublications(int limit)
+        {
+            try
+            {
+                if (limit <= 0) limit = 3;
+                if (limit > 20) limit = 20;
+
+                var publications = await _publicationRepository.GetAllPublications(null, null);
+                var ordered = MapPublicationsToDto(publications)
+                    .OrderByDescending(p => p.PublishedDate)
+                    .ThenBy(p => p.Title)
+                    .ToList();
+
+                return new ResultModel
+                {
+                    IsSuccess = true,
+                    Code = 200,
+                    Message = "Recent publications retrieved successfully",
+                    Data = new
+                    {
+                        total = ordered.Count,
+                        items = ordered.Take(limit).ToList()
+                    }
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ResultModel
+                {
+                    IsSuccess = false,
+                    Code = 500,
+                    Message = ex.Message
+                };
+            }
+        }
+
         public async Task<ResultModel> GetPublicationById(string idOrSlug)
         {
             try
