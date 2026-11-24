@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "visionlab-api-staging",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "visionlab-d1-staging",
+      "database_id": "3e20afc3-0cc9-4ce0-967a-c2e03ceb314a"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "api-staging.visionlab.ai.vn",
+      "custom_domain": true
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "visionlab"
+    }
+  ],
+  "vars": {
+    "CORS_ORIGINS": "https://staging.visionlab.ai.vn,http://localhost:3000,http://localhost:3100,http://localhost:8787",
+    "PUBLIC_MEDIA_BASE": "https://media.visionlab.ai.vn",
+    "JWT_ISSUER": "MyAwesomeApp",
+    "R2_ENDPOINT": "https://240f34028f60de6380649b8721ebb0dc.r2.cloudflarestorage.com",
+    "R2_BUCKET": "visionlab",
+    "SITE_URL": "https://staging.visionlab.ai.vn",
+    "INDEXNOW_KEY": "ae323d59d5ac4d43b4d24727bb23e085",
+    "MEDIA_PREFIX": "staging/"
+  }
+}

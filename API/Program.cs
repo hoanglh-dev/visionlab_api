@@ -77,7 +77,7 @@ builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(builder =>
     {
-        builder.WithOrigins("http://localhost:3000", "http://localhost:8081", "https://visionlab-client.vercel.app", "https://visionlab.ai.vn")
+        builder.WithOrigins("http://localhost:3000", "http://localhost:8081", "https://visionlab-client.vercel.app", "https://visionlab.ai.vn", "https://visionlab-client.lhuyhoang18903.workers.dev", "https://staging.visionlab.ai.vn")
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .AllowCredentials()
