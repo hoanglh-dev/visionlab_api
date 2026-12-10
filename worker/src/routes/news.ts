@@ -284,7 +284,7 @@ export const newsRoutes = new Hono<AppEnv>()
         body.content,
         body.shortDescription ?? null,
         body.category ?? null,
-        body.publishedDate,
+        body.publishedDate || now,
         body.authorName ?? null,
         body.authorId ?? null,
         body.eventDate ?? null,
@@ -299,7 +299,10 @@ export const newsRoutes = new Hono<AppEnv>()
     const id = c.req.param("id");
     const body = await c.req.json<any>();
     const db = c.env.DB;
-    const existing = await db.prepare("SELECT Id FROM News WHERE Id = ?").bind(id).first();
+    const existing = await db
+      .prepare("SELECT Id, PublishedDate FROM News WHERE Id = ?")
+      .bind(id)
+      .first<{ Id: string; PublishedDate: string | null }>();
     if (!existing) return c.json(fail(404, "News not found"));
     if (body.category) {
       const cat = await db.prepare("SELECT Id FROM NewsCategory WHERE Name = ?").bind(body.category).first();
@@ -314,7 +317,7 @@ export const newsRoutes = new Hono<AppEnv>()
         body.content,
         body.shortDescription ?? null,
         body.category ?? null,
-        body.publishedDate,
+        body.publishedDate || existing.PublishedDate || now,
         body.authorName ?? null,
         body.authorId ?? null,
         body.eventDate ?? null,
