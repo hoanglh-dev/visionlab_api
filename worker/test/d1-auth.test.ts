@@ -1,7 +1,7 @@
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import worker from '../src/index';
-import { signToken } from '../src/lib/auth';
+import { hashPassword, signToken } from '../src/lib/auth';
 import { resolveBySlugOrId, uniqueSlug } from '../src/lib/db';
 
 const secret = 'test-secret-with-at-least-32-bytes!!';
@@ -37,15 +37,6 @@ const login = async (email: string, password: string) => {
   };
 };
 
-const legacyHash = async (password: string, salt: Uint8Array) => {
-  const encoder = new TextEncoder();
-  const passwordBytes = encoder.encode(password);
-  const combined = new Uint8Array(passwordBytes.length + salt.length);
-  combined.set(passwordBytes, 0);
-  combined.set(salt, passwordBytes.length);
-  return new Uint8Array(await crypto.subtle.digest('SHA-256', combined));
-};
-
 const storedPassword = async () => {
   const row = await db.prepare('SELECT Password FROM Account LIMIT 1').first();
   return new TextDecoder().decode(
@@ -54,13 +45,12 @@ const storedPassword = async () => {
 };
 
 const insertAccount = async (id: string, email: string, role: string, password = 'right-password') => {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const hash = await legacyHash(password, salt);
+  const { hash } = await hashPassword(password);
   await db
     .prepare(
       'INSERT INTO Account (Id, email, Password, Salt, Name, Role, TokenVersion) VALUES (?, ?, ?, ?, ?, ?, 0)',
     )
-    .bind(id, email, hash, salt, 'Test Account', role)
+    .bind(id, email, hash, new Uint8Array(0), 'Test Account', role)
     .run();
 };
 
@@ -107,7 +97,7 @@ describe('account login against D1', () => {
     expect(row.Count).toBe(1);
   });
 
-  it('accepts a legacy hash, sets an HttpOnly cookie and upgrades the hash', async () => {
+  it('accepts a password and sets an HttpOnly cookie', async () => {
     await insertAccount('acc-1', 'editor@example.com', 'Admin');
 
     const res = await login('editor@example.com', 'right-password');

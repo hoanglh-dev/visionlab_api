@@ -20,21 +20,6 @@ const keyFor = (secret: string) => encoder.encode(secret);
 const BCRYPT_ROUNDS = 10;
 const BCRYPT_HASH = /^\$2[aby]\$\d{2}\$/;
 
-const equalBytes = (a: Uint8Array, b: Uint8Array) => {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-  return diff === 0;
-};
-
-async function legacySha256(password: string, salt: Uint8Array) {
-  const passwordBytes = encoder.encode(password);
-  const combined = new Uint8Array(passwordBytes.length + salt.length);
-  combined.set(passwordBytes, 0);
-  combined.set(salt, passwordBytes.length);
-  return new Uint8Array(await crypto.subtle.digest("SHA-256", combined));
-}
-
 export async function hashPassword(password: string) {
   // bcrypt embeds its own random salt in the returned string.
   const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
@@ -48,22 +33,14 @@ export function needsRehash(storedHash: Uint8Array) {
   return !Number.isFinite(rounds) || rounds < BCRYPT_ROUNDS;
 }
 
-export async function verifyPassword(
-  password: string,
-  salt: Uint8Array,
-  storedHash: Uint8Array,
-) {
+export async function verifyPassword(password: string, storedHash: Uint8Array) {
   const text = decoder.decode(storedHash);
-  if (BCRYPT_HASH.test(text)) {
-    try {
-      return await bcrypt.compare(password, text);
-    } catch {
-      return false;
-    }
+  if (!BCRYPT_HASH.test(text)) return false;
+  try {
+    return await bcrypt.compare(password, text);
+  } catch {
+    return false;
   }
-  // Accounts created before the bcrypt rollout still use salted SHA-256.
-  const legacy = await legacySha256(password, salt);
-  return equalBytes(legacy, storedHash);
 }
 
 export async function signToken(

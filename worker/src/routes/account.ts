@@ -16,7 +16,6 @@ type AccountRow = {
   Id: string;
   email: string | null;
   Password: ArrayBuffer | Uint8Array | null;
-  Salt: ArrayBuffer | Uint8Array | null;
   Name: string | null;
   Role: string | null;
   TokenVersion: number | null;
@@ -100,14 +99,13 @@ export const accountRoutes = new Hono<AppEnv>()
     }
 
     const account = await c.env.DB.prepare(
-      "SELECT Id, email, Password, Salt, Name, Role, TokenVersion FROM Account WHERE lower(email) = ?",
+      "SELECT Id, email, Password, Name, Role, TokenVersion FROM Account WHERE lower(email) = ?",
     )
       .bind(email)
       .first<AccountRow>();
 
-    const salt = toBytes(account?.Salt ?? null) ?? new Uint8Array();
     const hash = toBytes(account?.Password ?? null);
-    if (!account || !hash || !(await verifyPassword(password, salt, hash))) {
+    if (!account || !hash || !(await verifyPassword(password, hash))) {
       await recordFailure(c.env.DB, attemptKey);
       return c.json(fail(401, "Invalid email or password"), 401);
     }
@@ -118,8 +116,8 @@ export const accountRoutes = new Hono<AppEnv>()
     if (needsRehash(hash)) {
       try {
         const upgraded = await hashPassword(password);
-        await c.env.DB.prepare("UPDATE Account SET Password = ?, Salt = ? WHERE Id = ?")
-          .bind(upgraded.hash, upgraded.salt, account.Id)
+        await c.env.DB.prepare("UPDATE Account SET Password = ? WHERE Id = ?")
+          .bind(upgraded.hash, account.Id)
           .run();
       } catch {
         // A failed upgrade must not turn a valid login into an error; retry next time.

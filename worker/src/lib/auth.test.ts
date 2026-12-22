@@ -17,16 +17,6 @@ const user = {
   tokenVersion: 0,
 };
 
-const encoder = new TextEncoder();
-
-const legacyHash = async (password: string, salt: Uint8Array) => {
-  const passwordBytes = encoder.encode(password);
-  const combined = new Uint8Array(passwordBytes.length + salt.length);
-  combined.set(passwordBytes, 0);
-  combined.set(salt, passwordBytes.length);
-  return new Uint8Array(await crypto.subtle.digest('SHA-256', combined));
-};
-
 describe('JWT sessions', () => {
   it('round-trips the user claims', async () => {
     const token = await signToken(secret, issuer, user);
@@ -50,9 +40,9 @@ describe('JWT sessions', () => {
 
 describe('password hashing', () => {
   it('accepts the right password and rejects a wrong one', async () => {
-    const { salt, hash } = await hashPassword('correct horse battery staple');
-    expect(await verifyPassword('correct horse battery staple', salt, hash)).toBe(true);
-    expect(await verifyPassword('correct horse battery stapl', salt, hash)).toBe(false);
+    const { hash } = await hashPassword('correct horse battery staple');
+    expect(await verifyPassword('correct horse battery staple', hash)).toBe(true);
+    expect(await verifyPassword('correct horse battery stapl', hash)).toBe(false);
   });
 
   it('produces a different bcrypt hash each time', async () => {
@@ -66,17 +56,9 @@ describe('password hashing', () => {
     expect(needsRehash(hash)).toBe(false);
   });
 
-  it('flags older hash formats and weaker bcrypt costs for rehashing', () => {
-    expect(needsRehash(encoder.encode('pbkdf2_sha256$210000$deadbeef'))).toBe(true);
+  it('flags weaker bcrypt costs for rehashing', () => {
+    const encoder = new TextEncoder();
     expect(needsRehash(encoder.encode('$2a$08$abcdefghijklmnopqrstuv'))).toBe(true);
-  });
-
-  it('still verifies legacy SHA-256 hashes and flags them for rehashing', async () => {
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const hash = await legacyHash('old password', salt);
-
-    expect(await verifyPassword('old password', salt, hash)).toBe(true);
-    expect(await verifyPassword('wrong password', salt, hash)).toBe(false);
-    expect(needsRehash(hash)).toBe(true);
+    expect(needsRehash(encoder.encode('not-a-bcrypt-hash'))).toBe(true);
   });
 });
