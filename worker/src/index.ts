@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { ZodError } from "zod";
 import type { AppEnv } from "./lib/types";
-import { fail } from "./lib/result";
+import { fail, failJson } from "./lib/result";
 import { memberRoutes } from "./routes/member";
 import { newsRoutes } from "./routes/news";
 import { publicationRoutes } from "./routes/publication";
@@ -57,9 +58,13 @@ app.route("/api/commentreaction", commentReactionRoutes);
 
 app.notFound((c) => c.json(fail(404, "Not found"), 404));
 app.onError((err, c) => {
-  if (err instanceof SyntaxError) return c.json(fail(400, "Invalid JSON body"), 400);
+  if (err instanceof SyntaxError) return failJson(c, 400, "Invalid JSON body");
+  if (err instanceof ZodError) {
+    const field = err.issues[0]?.path.join(".") || "body";
+    return failJson(c, 400, `Invalid ${field}`);
+  }
   console.error(err);
-  return c.json(fail(500, "Internal server error"), 500);
+  return failJson(c, 500, "Internal server error");
 });
 
 async function submitIndexNow(env: AppEnv["Bindings"]) {

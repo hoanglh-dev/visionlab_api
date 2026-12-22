@@ -39,6 +39,16 @@ describe('API guards', () => {
     expect(res.status).toBe(400);
   });
 
+  it('rejects an invalid login body', async () => {
+    const res = await call('/api/account/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'not-an-email' }),
+    });
+
+    expect(res.status).toBe(400);
+  });
+
   it('uses the real HTTP status for errors', async () => {
     const cases: Array<[string, RequestInit | undefined, number]> = [
       ['/api/search', undefined, 400],

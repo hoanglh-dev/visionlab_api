@@ -1,8 +1,21 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import type { AppEnv } from "../lib/types";
 import { failJson, ok } from "../lib/result";
 import { resolveBySlugOrId, timestamp, uniqueSlug } from "../lib/db";
+import { readJson } from "../lib/validate";
 import { requireAuth } from "../lib/auth";
+
+const memberBody = z.object({
+  fullName: z.string().trim().min(1),
+  email: z.string().trim().nullish(),
+  researchInterests: z.string().nullish(),
+  profileImageUrl: z.string().nullish(),
+  memberType: z.enum(["Student", "Faculty", "Alumni", "Other"]),
+  facultyDetails: z.record(z.string(), z.any()).nullish(),
+  studentDetails: z.record(z.string(), z.any()).nullish(),
+  alumnusDetails: z.record(z.string(), z.any()).nullish(),
+});
 
 export type MemberRow = {
   Id: string;
@@ -302,7 +315,7 @@ export const memberRoutes = new Hono<AppEnv>()
     return c.json(ok(data, "Get member successfully"));
   })
   .post("/", requireAuth, async (c) => {
-    const body = await c.req.json<any>();
+    const body = await readJson(c, memberBody);
     const db = c.env.DB;
     const id = crypto.randomUUID();
     const slug = await uniqueSlug(db, "Member", body.fullName);
@@ -345,7 +358,7 @@ export const memberRoutes = new Hono<AppEnv>()
   })
   .put("/:id", requireAuth, async (c) => {
     const id = c.req.param("id");
-    const body = await c.req.json<any>();
+    const body = await readJson(c, memberBody);
     const db = c.env.DB;
     const existing = await db.prepare("SELECT Id FROM Member WHERE Id = ?").bind(id).first();
     if (!existing) return failJson(c, 404, "Member not found");

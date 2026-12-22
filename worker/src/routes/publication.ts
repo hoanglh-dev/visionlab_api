@@ -1,9 +1,29 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import type { AppEnv } from "../lib/types";
 import { failJson, ok } from "../lib/result";
 import { isUuid } from "../lib/slug";
 import { timestamp, uniqueSlug } from "../lib/db";
+import { readJson } from "../lib/validate";
 import { requireAuth } from "../lib/auth";
+
+const publicationBody = z.object({
+  title: z.string().trim().min(1),
+  code: z.string().nullish(),
+  doi: z.string().nullish(),
+  authors: z.string().nullish(),
+  conference: z.string().nullish(),
+  conferenceFullName: z.string().nullish(),
+  conferenceYear: z.union([z.number(), z.string()]).nullish(),
+  publicationTypeId: z.string().nullish(),
+  publishedDate: z.string().nullish(),
+  abstract: z.string().nullish(),
+  paperUrl: z.string().nullish(),
+  codeUrl: z.string().nullish(),
+  newsId: z.string().nullish(),
+  keywords: z.array(z.string()).nullish(),
+  authorDetails: z.array(z.record(z.string(), z.any())).nullish(),
+});
 import { loadMemberDetails } from "./member";
 
 type PublicationRow = {
@@ -292,7 +312,7 @@ export const publicationRoutes = new Hono<AppEnv>()
     );
   })
   .post("/", requireAuth, async (c) => {
-    const body = await c.req.json<any>();
+    const body = await readJson(c, publicationBody);
     const db = c.env.DB;
     const id = crypto.randomUUID();
     const slug = await uniqueSlug(db, "Publication", body.title);
@@ -326,7 +346,7 @@ export const publicationRoutes = new Hono<AppEnv>()
   })
   .put("/:id", requireAuth, async (c) => {
     const id = c.req.param("id");
-    const body = await c.req.json<any>();
+    const body = await readJson(c, publicationBody);
     const db = c.env.DB;
     const existing = await db.prepare("SELECT Id FROM Publication WHERE Id = ?").bind(id).first();
     if (!existing) return failJson(c, 404, "Publication not found");

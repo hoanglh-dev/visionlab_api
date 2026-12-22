@@ -1,8 +1,23 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import type { AppEnv } from "../lib/types";
 import { failJson, ok } from "../lib/result";
 import { resolveBySlugOrId, timestamp, uniqueSlug } from "../lib/db";
+import { readJson } from "../lib/validate";
 import { requireAuth } from "../lib/auth";
+
+const newsBody = z.object({
+  title: z.string().trim().min(1),
+  content: z.string().nullish(),
+  shortDescription: z.string().nullish(),
+  category: z.string().nullish(),
+  publishedDate: z.string().nullish(),
+  authorName: z.string().nullish(),
+  authorId: z.string().nullish(),
+  eventDate: z.string().nullish(),
+  eventLocation: z.string().nullish(),
+  imageUrl: z.string().nullish(),
+});
 
 type NewsRow = {
   Id: string;
@@ -250,7 +265,7 @@ export const newsRoutes = new Hono<AppEnv>()
     return c.json(ok(await newsDetail(c, news), "News retrieved successfully"));
   })
   .post("/", requireAuth, async (c) => {
-    const body = await c.req.json<any>();
+    const body = await readJson(c, newsBody);
     const db = c.env.DB;
     if (body.category) {
       const cat = await db.prepare("SELECT Id FROM NewsCategory WHERE Name = ?").bind(body.category).first();
@@ -283,7 +298,7 @@ export const newsRoutes = new Hono<AppEnv>()
   })
   .put("/:id", requireAuth, async (c) => {
     const id = c.req.param("id");
-    const body = await c.req.json<any>();
+    const body = await readJson(c, newsBody);
     const db = c.env.DB;
     const existing = await db
       .prepare("SELECT Id, PublishedDate FROM News WHERE Id = ?")

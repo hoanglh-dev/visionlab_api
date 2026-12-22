@@ -1,6 +1,8 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import type { AppEnv } from "../lib/types";
 import { fail, failJson, ok } from "../lib/result";
+import { readJson } from "../lib/validate";
 import {
   hashPassword,
   needsRehash,
@@ -24,6 +26,18 @@ const MAX_ATTEMPTS = 10;
 const WINDOW_SECONDS = 15 * 60;
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
 const SESSION_COOKIE = "token";
+
+const loginBody = z.object({
+  email: z.string().trim().email(),
+  password: z.string().min(1),
+});
+
+const registerBody = z.object({
+  email: z.string().trim().email(),
+  password: z.string().min(8),
+  name: z.string().trim().min(1).optional(),
+  role: z.enum(["Admin", "Editor"]).optional(),
+});
 
 const toBytes = (value: AccountRow["Password"]): Uint8Array | null => {
   if (!value) return null;
@@ -76,10 +90,9 @@ async function clearFailures(db: D1Database, key: string) {
 
 export const accountRoutes = new Hono<AppEnv>()
   .post("/login", async (c) => {
-    const body = await c.req.json<{ email?: string; password?: string }>();
-    const email = body.email?.trim().toLowerCase();
-    const password = body.password ?? "";
-    if (!email || !password) return c.json(fail(400, "Email and password are required"), 400);
+    const body = await readJson(c, loginBody);
+    const email = body.email.toLowerCase();
+    const password = body.password;
 
     const attemptKey = email.toLowerCase();
     if (await isLockedOut(c.env.DB, attemptKey)) {
@@ -170,13 +183,8 @@ export const accountRoutes = new Hono<AppEnv>()
     return c.json(ok(null, "All sessions revoked"));
   })
   .post("/register", requireAuth, requireAdmin, async (c) => {
-    const body = await c.req.json<{ email?: string; password?: string; name?: string; role?: string }>();
-    const email = body.email?.trim().toLowerCase();
-    if (!email || !body.password) return c.json(fail(400, "Email and password are required"), 400);
-    if (!email.includes("@")) return c.json(fail(400, "Email is invalid"), 400);
-    if (body.password.length < 8) {
-      return c.json(fail(400, "Password must be at least 8 characters"), 400);
-    }
+    const body = await readJson(c, registerBody);
+    const email = body.email.toLowerCase();
 
     const exists = await c.env.DB.prepare("SELECT Id FROM Account WHERE lower(email) = ?")
       .bind(email)

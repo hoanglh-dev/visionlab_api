@@ -201,8 +201,28 @@ describe('account login against D1', () => {
   });
 });
 
-describe('media deletion', () => {
-  it('only deletes keys inside an upload folder', async () => {
+describe('write validation', () => {
+  it('rejects an invalid news body before touching the database', async () => {
+    await insertAccount('acc-1', 'editor@example.com', 'Admin');
+    const token = await signToken(secret, issuer, {
+      userid: 'acc-1',
+      email: 'editor@example.com',
+      name: 'Test Account',
+      role: 'Admin',
+      tokenVersion: 0,
+    });
+
+    const res = await call('/api/news', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: '{}',
+    });
+
+    expect(res.status).toBe(400);
+  });
+});
+
+describe('media deletion', () => {  it('only deletes keys inside an upload folder', async () => {
     await insertAccount('acc-1', 'editor@example.com', 'Admin');
     const token = await signToken(secret, issuer, {
       userid: 'acc-1',
