@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../lib/types";
-import { fail, ok } from "../lib/result";
-import { generateSlug, isUuid } from "../lib/slug";
+import { failJson, ok } from "../lib/result";
+import { resolveBySlugOrId, timestamp, uniqueSlug } from "../lib/db";
 import { requireAuth } from "../lib/auth";
 
 export type MemberRow = {
@@ -295,15 +295,8 @@ export const memberRoutes = new Hono<AppEnv>()
   })
   .get("/:id", async (c) => {
     const idOrSlug = c.req.param("id");
-    const db = c.env.DB;
-    let member: MemberRow | null = null;
-    if (isUuid(idOrSlug)) {
-      member = await db.prepare("SELECT * FROM Member WHERE Id = ?").bind(idOrSlug).first<MemberRow>();
-    }
-    if (!member) {
-      member = await db.prepare("SELECT * FROM Member WHERE Slug = ?").bind(idOrSlug).first<MemberRow>();
-    }
-    if (!member) return c.json(fail(404, "Member not found"));
+    const member = await resolveBySlugOrId<MemberRow>(c.env.DB, "Member", idOrSlug);
+    if (!member) return failJson(c, 404, "Member not found");
 
     const data = await memberDetail(c, member);
     return c.json(ok(data, "Get member successfully"));
@@ -312,12 +305,8 @@ export const memberRoutes = new Hono<AppEnv>()
     const body = await c.req.json<any>();
     const db = c.env.DB;
     const id = crypto.randomUUID();
-    let slug = generateSlug(body.fullName);
-    let suffix = 2;
-    while (await db.prepare("SELECT 1 FROM Member WHERE Slug = ?").bind(slug).first()) {
-      slug = `${generateSlug(body.fullName)}-${suffix++}`;
-    }
-    const now = new Date().toISOString().slice(0, 19).replace("T", " ");
+    const slug = await uniqueSlug(db, "Member", body.fullName);
+    const now = timestamp();
     const statements = [
       db.prepare(
         `INSERT INTO Member (Id, FullName, Email, ResearchInterests, ProfileImageUrl, MemberType, CreatedAt, Slug)
@@ -359,8 +348,8 @@ export const memberRoutes = new Hono<AppEnv>()
     const body = await c.req.json<any>();
     const db = c.env.DB;
     const existing = await db.prepare("SELECT Id FROM Member WHERE Id = ?").bind(id).first();
-    if (!existing) return c.json(fail(404, "Member not found"));
-    const now = new Date().toISOString().slice(0, 19).replace("T", " ");
+    if (!existing) return failJson(c, 404, "Member not found");
+    const now = timestamp();
     const statements = [
       db.prepare(
         `UPDATE Member SET FullName = ?, Email = ?, ResearchInterests = ?, ProfileImageUrl = ?, MemberType = ?, UpdatedAt = ? WHERE Id = ?`,
@@ -402,7 +391,7 @@ export const memberRoutes = new Hono<AppEnv>()
   .delete("/:id", requireAuth, async (c) => {
     const id = c.req.param("id");
     const existing = await c.env.DB.prepare("SELECT Id FROM Member WHERE Id = ?").bind(id).first();
-    if (!existing) return c.json(fail(404, "Member not found"));
+    if (!existing) return failJson(c, 404, "Member not found");
     await c.env.DB.batch([
       c.env.DB.prepare("DELETE FROM Faculty WHERE Id = ?").bind(id),
       c.env.DB.prepare("DELETE FROM Student WHERE Id = ?").bind(id),

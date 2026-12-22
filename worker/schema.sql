@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS "Account" (
   "TokenVersion" INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_account_email" ON "Account" (lower("email"));
+
 CREATE TABLE IF NOT EXISTS "LoginAttempt" (
   "Key" TEXT PRIMARY KEY NOT NULL,
   "Count" INTEGER NOT NULL DEFAULT 0,

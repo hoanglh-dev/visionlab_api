@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../lib/types";
-import { fail, ok } from "../lib/result";
+import { failJson, ok } from "../lib/result";
 import { requireAuth } from "../lib/auth";
 
 const FOLDERS = ["news", "members", "publications", "products"];
@@ -113,15 +113,15 @@ export const imageUploadRoutes = new Hono<AppEnv>()
     const fileName = c.req.query("fileName") ?? "";
     const contentType = c.req.query("contentType") ?? "";
     if (!FOLDERS.includes(folder)) {
-      return c.json(fail(400, `Folder is not allowed. Allowed: ${FOLDERS.join(", ")}`));
+      return failJson(c, 400, `Folder is not allowed. Allowed: ${FOLDERS.join(", ")}`);
     }
     const dot = fileName.lastIndexOf(".");
     const extension = dot >= 0 ? fileName.slice(dot).toLowerCase() : "";
     if (!EXTENSIONS.includes(extension)) {
-      return c.json(fail(400, `File extension '${extension}' is not allowed.`));
+      return failJson(c, 400, `File extension '${extension}' is not allowed.`);
     }
     if (!contentType.startsWith("image/")) {
-      return c.json(fail(400, "Only image content types are allowed"));
+      return failJson(c, 400, "Only image content types are allowed");
     }
     const safeName = fileName.replace(/[\\/]/g, "_");
     const prefix = c.env.MEDIA_PREFIX ?? "";
@@ -134,10 +134,10 @@ export const imageUploadRoutes = new Hono<AppEnv>()
     const url = body.url ?? "";
     const key = keyFromPublicUrl(c.env, url);
     const prefix = c.env.MEDIA_PREFIX ?? "";
-    if (!key || !key.startsWith(`${prefix}news/`)) return c.json(fail(400, "Invalid image URL"));
+    if (!key || !key.startsWith(`${prefix}news/`)) return failJson(c, 400, "Invalid image URL");
     const newsId = c.req.param("newsId");
     const exists = await c.env.DB.prepare("SELECT Id FROM News WHERE Id = ?").bind(newsId).first();
-    if (!exists) return c.json(fail(404, "News not found"));
+    if (!exists) return failJson(c, 404, "News not found");
     await c.env.DB.prepare("UPDATE News SET ImageUrl = ?, UpdatedAt = CURRENT_TIMESTAMP WHERE Id = ?")
       .bind(url, newsId)
       .run();
@@ -148,10 +148,10 @@ export const imageUploadRoutes = new Hono<AppEnv>()
     const url = body.url ?? "";
     const key = keyFromPublicUrl(c.env, url);
     const prefix = c.env.MEDIA_PREFIX ?? "";
-    if (!key || !key.startsWith(`${prefix}members/`)) return c.json(fail(400, "Invalid image URL"));
+    if (!key || !key.startsWith(`${prefix}members/`)) return failJson(c, 400, "Invalid image URL");
     const memberId = c.req.param("memberId");
     const exists = await c.env.DB.prepare("SELECT Id FROM Member WHERE Id = ?").bind(memberId).first();
-    if (!exists) return c.json(fail(404, "Member not found"));
+    if (!exists) return failJson(c, 404, "Member not found");
     await c.env.DB.prepare("UPDATE Member SET ProfileImageUrl = ?, UpdatedAt = CURRENT_TIMESTAMP WHERE Id = ?")
       .bind(url, memberId)
       .run();
@@ -160,7 +160,14 @@ export const imageUploadRoutes = new Hono<AppEnv>()
   .delete("/*", requireAuth, async (c) => {
     const raw = c.req.path.replace(/^\/api\/imageupload\//, "");
     const key = decodeURIComponent(raw);
-    if (!key || key.includes("..")) return c.json(fail(400, "Invalid image path"));
-    await c.env.MEDIA?.delete(key);
+    if (!key || key.includes("..")) return failJson(c, 400, "Invalid image path");
+    const prefix = c.env.MEDIA_PREFIX ?? "";
+    if (!FOLDERS.some((folder) => key.startsWith(`${prefix}${folder}/`))) {
+      return failJson(c, 400, "Image path is not allowed");
+    }
+    if (!c.env.MEDIA) return failJson(c, 503, "Media storage is unavailable");
+    const object = await c.env.MEDIA.head(key);
+    if (!object) return failJson(c, 404, "Image not found");
+    await c.env.MEDIA.delete(key);
     return c.json(ok(null, "Image deleted successfully"));
   });

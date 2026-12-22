@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../lib/types";
-import { fail, ok } from "../lib/result";
-import { generateSlug, isUuid } from "../lib/slug";
+import { failJson, ok } from "../lib/result";
+import { isUuid } from "../lib/slug";
+import { timestamp, uniqueSlug } from "../lib/db";
 import { requireAuth } from "../lib/auth";
 import { loadMemberDetails } from "./member";
 
@@ -264,7 +265,7 @@ export const publicationRoutes = new Hono<AppEnv>()
         .bind(idOrSlug)
         .first<PublicationRow>();
     }
-    if (!row) return c.json(fail(404, "Publication not found"));
+    if (!row) return failJson(c, 404, "Publication not found");
     const [item] = await enrich(c.env.DB, [row]);
     return c.json(
       ok(
@@ -294,12 +295,8 @@ export const publicationRoutes = new Hono<AppEnv>()
     const body = await c.req.json<any>();
     const db = c.env.DB;
     const id = crypto.randomUUID();
-    let slug = generateSlug(body.title);
-    let suffix = 2;
-    while (await db.prepare("SELECT 1 FROM Publication WHERE Slug = ?").bind(slug).first()) {
-      slug = `${generateSlug(body.title)}-${suffix++}`;
-    }
-    const now = new Date().toISOString().slice(0, 19).replace("T", " ");
+    const slug = await uniqueSlug(db, "Publication", body.title);
+    const now = timestamp();
     const statements: D1PreparedStatement[] = [
       db.prepare(
         `INSERT INTO Publication (Id, Code, Doi, Title, Slug, Authors, Conference, ConferenceFullName, ConferenceYear, PublicationTypeId, PublishedDate, Abstract, PaperUrl, CodeUrl, NewsId, CreatedAt)
@@ -332,8 +329,8 @@ export const publicationRoutes = new Hono<AppEnv>()
     const body = await c.req.json<any>();
     const db = c.env.DB;
     const existing = await db.prepare("SELECT Id FROM Publication WHERE Id = ?").bind(id).first();
-    if (!existing) return c.json(fail(404, "Publication not found"));
-    const now = new Date().toISOString().slice(0, 19).replace("T", " ");
+    if (!existing) return failJson(c, 404, "Publication not found");
+    const now = timestamp();
     const statements: D1PreparedStatement[] = [
       db.prepare(
         `UPDATE Publication SET Code = ?, Doi = ?, Title = ?, Authors = ?, Conference = ?, ConferenceFullName = ?, ConferenceYear = ?, PublicationTypeId = ?, PublishedDate = ?, Abstract = ?, PaperUrl = ?, CodeUrl = ?, NewsId = ?, UpdatedAt = ? WHERE Id = ?`,
@@ -364,7 +361,7 @@ export const publicationRoutes = new Hono<AppEnv>()
   .delete("/:id", requireAuth, async (c) => {
     const id = c.req.param("id");
     const existing = await c.env.DB.prepare("SELECT Id FROM Publication WHERE Id = ?").bind(id).first();
-    if (!existing) return c.json(fail(404, "Publication not found"));
+    if (!existing) return failJson(c, 404, "Publication not found");
     await c.env.DB.batch([
       c.env.DB.prepare("DELETE FROM PublicationAuthorRelation WHERE PublicationId = ?").bind(id),
       c.env.DB.prepare("DELETE FROM PublicationKeywordRelation WHERE PublicationId = ?").bind(id),
@@ -411,7 +408,7 @@ async function appendRelations(
       statements.push(
         db
           .prepare("INSERT INTO PublicationKeyword (Id, KeywordName, CreatedAt) VALUES (?, ?, ?)")
-          .bind(keywordId, keyword, new Date().toISOString().slice(0, 19).replace("T", " ")),
+          .bind(keywordId, keyword, timestamp()),
       );
       row = { Id: keywordId };
     }

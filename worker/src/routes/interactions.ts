@@ -1,9 +1,8 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../lib/types";
-import { fail, ok } from "../lib/result";
+import { failJson, ok } from "../lib/result";
+import { timestamp } from "../lib/db";
 import { requireAuth } from "../lib/auth";
-
-const now = () => new Date().toISOString().slice(0, 19).replace("T", " ");
 
 const commentDto = (r: any) => ({
   id: r.Id,
@@ -58,7 +57,7 @@ export const commentRoutes = new Hono<AppEnv>()
     )
       .bind(c.req.param("id"))
       .first<any>();
-    if (!row) return c.json(fail(404, "Comment not found"));
+    if (!row) return failJson(c, 404, "Comment not found");
     return c.json(ok(commentDto(row)));
   })
   .post("/", requireAuth, async (c) => {
@@ -67,7 +66,7 @@ export const commentRoutes = new Hono<AppEnv>()
     await c.env.DB.prepare(
       "INSERT INTO Comments (Id, NewsId, AuthorName, Content, Token, IsDeleted, CreatedAt) VALUES (?, ?, ?, ?, ?, 0, ?)",
     )
-      .bind(id, body.newsId, body.authorName ?? null, body.content, body.token ?? null, now())
+      .bind(id, body.newsId, body.authorName ?? null, body.content, body.token ?? null, timestamp())
       .run();
     return c.json(ok(id, "Comment created", 201));
   })
@@ -78,7 +77,7 @@ export const commentRoutes = new Hono<AppEnv>()
     )
       .bind(id)
       .first();
-    if (!existing) return c.json(fail(404, "Comment not found"));
+    if (!existing) return failJson(c, 404, "Comment not found");
     const body = await c.req.json<any>();
     await c.env.DB.prepare(
       "UPDATE Comments SET Content = ?, AuthorName = ?, Token = ? WHERE Id = ?",
@@ -92,7 +91,7 @@ export const commentRoutes = new Hono<AppEnv>()
     const existing = await c.env.DB.prepare("SELECT Id FROM Comments WHERE Id = ?")
       .bind(id)
       .first();
-    if (!existing) return c.json(fail(404, "Comment not found"));
+    if (!existing) return failJson(c, 404, "Comment not found");
     await c.env.DB.prepare("DELETE FROM Comments WHERE Id = ?").bind(id).run();
     return c.json(ok(null, "Comment deleted"));
   });
@@ -112,7 +111,7 @@ export const replyRoutes = new Hono<AppEnv>()
     )
       .bind(c.req.param("id"))
       .first<any>();
-    if (!row) return c.json(fail(404, "Reply not found"));
+    if (!row) return failJson(c, 404, "Reply not found");
     return c.json(ok(replyDto(row)));
   })
   .post("/", requireAuth, async (c) => {
@@ -121,7 +120,7 @@ export const replyRoutes = new Hono<AppEnv>()
     await c.env.DB.prepare(
       "INSERT INTO Replies (Id, CommentId, AuthorName, Content, Token, IsDeleted, CreatedAt) VALUES (?, ?, ?, ?, ?, 0, ?)",
     )
-      .bind(id, body.commentId, body.authorName ?? null, body.content, body.token ?? null, now())
+      .bind(id, body.commentId, body.authorName ?? null, body.content, body.token ?? null, timestamp())
       .run();
     return c.json(ok(id, "Reply created", 201));
   })
@@ -130,7 +129,7 @@ export const replyRoutes = new Hono<AppEnv>()
     const existing = await c.env.DB.prepare("SELECT Id FROM Replies WHERE Id = ?")
       .bind(id)
       .first();
-    if (!existing) return c.json(fail(404, "Reply not found"));
+    if (!existing) return failJson(c, 404, "Reply not found");
     const body = await c.req.json<any>();
     await c.env.DB.prepare(
       "UPDATE Replies SET Content = ?, AuthorName = ?, Token = ? WHERE Id = ?",
@@ -144,7 +143,7 @@ export const replyRoutes = new Hono<AppEnv>()
     const existing = await c.env.DB.prepare("SELECT Id FROM Replies WHERE Id = ?")
       .bind(id)
       .first();
-    if (!existing) return c.json(fail(404, "Reply not found"));
+    if (!existing) return failJson(c, 404, "Reply not found");
     await c.env.DB.prepare("DELETE FROM Replies WHERE Id = ?").bind(id).run();
     return c.json(ok(null, "Reply deleted"));
   });
@@ -164,7 +163,7 @@ export const reactionRoutes = new Hono<AppEnv>()
     )
       .bind(c.req.param("id"))
       .first<any>();
-    if (!row) return c.json(fail(404, "Reaction not found"));
+    if (!row) return failJson(c, 404, "Reaction not found");
     return c.json(ok(reactionDto(row)));
   })
   .post("/", requireAuth, async (c) => {
@@ -173,7 +172,7 @@ export const reactionRoutes = new Hono<AppEnv>()
     await c.env.DB.prepare(
       "INSERT INTO Reactions (Id, NewsId, ReactionType, Token, IsDeleted, CreatedAt) VALUES (?, ?, ?, ?, 0, ?)",
     )
-      .bind(id, body.newsId, body.reactionType, body.token ?? null, now())
+      .bind(id, body.newsId, body.reactionType, body.token ?? null, timestamp())
       .run();
     return c.json(ok(id, "Reaction created", 201));
   })
@@ -182,7 +181,7 @@ export const reactionRoutes = new Hono<AppEnv>()
     const existing = await c.env.DB.prepare("SELECT Id FROM Reactions WHERE Id = ?")
       .bind(id)
       .first();
-    if (!existing) return c.json(fail(404, "Reaction not found"));
+    if (!existing) return failJson(c, 404, "Reaction not found");
     const body = await c.req.json<any>();
     await c.env.DB.prepare(
       "UPDATE Reactions SET ReactionType = ?, Token = ? WHERE Id = ?",
@@ -196,7 +195,7 @@ export const reactionRoutes = new Hono<AppEnv>()
     const existing = await c.env.DB.prepare("SELECT Id FROM Reactions WHERE Id = ?")
       .bind(id)
       .first();
-    if (!existing) return c.json(fail(404, "Reaction not found"));
+    if (!existing) return failJson(c, 404, "Reaction not found");
     await c.env.DB.prepare("DELETE FROM Reactions WHERE Id = ?").bind(id).run();
     return c.json(ok(null, "Reaction deleted"));
   });
@@ -216,7 +215,7 @@ export const commentReactionRoutes = new Hono<AppEnv>()
     )
       .bind(c.req.param("id"))
       .first<any>();
-    if (!row) return c.json(fail(404, "Comment reaction not found"));
+    if (!row) return failJson(c, 404, "Comment reaction not found");
     return c.json(ok(commentReactionDto(row)));
   })
   .post("/", requireAuth, async (c) => {
@@ -225,7 +224,7 @@ export const commentReactionRoutes = new Hono<AppEnv>()
     await c.env.DB.prepare(
       "INSERT INTO CommentReactions (Id, CommentId, ReactionType, Token, IsDeleted, CreatedAt) VALUES (?, ?, ?, ?, 0, ?)",
     )
-      .bind(id, body.commentId, body.reactionType, body.token ?? null, now())
+      .bind(id, body.commentId, body.reactionType, body.token ?? null, timestamp())
       .run();
     return c.json(ok(id, "Comment reaction created", 201));
   })
@@ -234,7 +233,7 @@ export const commentReactionRoutes = new Hono<AppEnv>()
     const existing = await c.env.DB.prepare("SELECT Id FROM CommentReactions WHERE Id = ?")
       .bind(id)
       .first();
-    if (!existing) return c.json(fail(404, "Comment reaction not found"));
+    if (!existing) return failJson(c, 404, "Comment reaction not found");
     const body = await c.req.json<any>();
     await c.env.DB.prepare(
       "UPDATE CommentReactions SET ReactionType = ?, Token = ? WHERE Id = ?",
@@ -248,7 +247,7 @@ export const commentReactionRoutes = new Hono<AppEnv>()
     const existing = await c.env.DB.prepare("SELECT Id FROM CommentReactions WHERE Id = ?")
       .bind(id)
       .first();
-    if (!existing) return c.json(fail(404, "Comment reaction not found"));
+    if (!existing) return failJson(c, 404, "Comment reaction not found");
     await c.env.DB.prepare("DELETE FROM CommentReactions WHERE Id = ?").bind(id).run();
     return c.json(ok(null, "Comment reaction deleted"));
   });

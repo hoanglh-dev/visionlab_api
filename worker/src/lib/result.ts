@@ -1,3 +1,5 @@
+import type { ContentfulStatusCode } from "hono/utils/http-status";
+
 export type Env = {
   DB: D1Database;
   MEDIA?: R2Bucket;
@@ -38,3 +40,11 @@ export const fail = (code: number, message: string): ResultModel<null> => ({
   responseFailed: null,
   message,
 });
+
+type JsonContext = {
+  json: (body: unknown, status?: ContentfulStatusCode) => Response;
+};
+
+// Same envelope as fail(), but the HTTP status matches the body code.
+export const failJson = (c: JsonContext, code: number, message: string) =>
+  c.json(fail(code, message), code as ContentfulStatusCode);

@@ -1,11 +1,11 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../lib/types";
-import { fail, ok } from "../lib/result";
+import { failJson, ok } from "../lib/result";
 import { loadMemberDetails } from "./member";
 
 export const searchRoutes = new Hono<AppEnv>().get("/", async (c) => {
   const keyword = c.req.query("keyword")?.trim() ?? "";
-  if (!keyword) return c.json(fail(400, "Search keyword is required"));
+  if (!keyword) return failJson(c, 400, "Search keyword is required");
   const like = `%${keyword}%`;
   const db = c.env.DB;
 

@@ -39,6 +39,17 @@ describe('API guards', () => {
     expect(res.status).toBe(400);
   });
 
+  it('uses the real HTTP status for errors', async () => {
+    const cases: Array<[string, RequestInit | undefined, number]> = [
+      ['/api/search', undefined, 400],
+      ['/api/news', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }, 401],
+      ['/api/does-not-exist', undefined, 404],
+    ];
+    for (const [path, init, status] of cases) {
+      expect((await call(path, init)).status).toBe(status);
+    }
+  });
+
   it('rejects a token signed with another secret', async () => {
     const token = await signToken('another-secret-with-32-bytes-long!!!', 'visionlab-test', {
       userid: '1',

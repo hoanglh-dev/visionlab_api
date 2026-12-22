@@ -1,22 +1,8 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../lib/types";
-import { fail, ok } from "../lib/result";
-import { generateSlug } from "../lib/slug";
+import { failJson, ok } from "../lib/result";
+import { timestamp, uniqueSlug } from "../lib/db";
 import { requireAuth } from "../lib/auth";
-
-async function uniqueSlug(db: D1Database, table: string, title: string) {
-  const base = generateSlug(title);
-  let slug = base;
-  let suffix = 2;
-  while (
-    await db.prepare(`SELECT 1 FROM ${table} WHERE Slug = ?`).bind(slug).first()
-  ) {
-    slug = `${base}-${suffix++}`;
-  }
-  return slug;
-}
-
-const now = () => new Date().toISOString().slice(0, 19).replace("T", " ");
 
 export const productRoutes = new Hono<AppEnv>()
   .get("/", async (c) => {
@@ -42,7 +28,7 @@ export const productRoutes = new Hono<AppEnv>()
     const row = await c.env.DB.prepare("SELECT * FROM Product WHERE Id = ? OR Slug = ?")
       .bind(id, id)
       .first<any>();
-    if (!row) return c.json(fail(404, "Product not found"));
+    if (!row) return failJson(c, 404, "Product not found");
     return c.json(
       ok(
         {
@@ -64,7 +50,7 @@ export const productRoutes = new Hono<AppEnv>()
     await c.env.DB.prepare(
       "INSERT INTO Product (Id, Title, ProductUrl, Description, CreatedAt, Slug) VALUES (?, ?, ?, ?, ?, ?)",
     )
-      .bind(id, body.title ?? null, body.productUrl ?? null, body.description ?? null, now(), slug)
+      .bind(id, body.title ?? null, body.productUrl ?? null, body.description ?? null, timestamp(), slug)
       .run();
     return c.json(ok(id, "Product created successfully", 201));
   })
@@ -73,7 +59,7 @@ export const productRoutes = new Hono<AppEnv>()
     const exists = await c.env.DB.prepare("SELECT Id FROM Product WHERE Id = ?")
       .bind(id)
       .first();
-    if (!exists) return c.json(fail(404, "Product not found"));
+    if (!exists) return failJson(c, 404, "Product not found");
     const body = await c.req.json<any>();
     await c.env.DB.prepare(
       "UPDATE Product SET Title = ?, ProductUrl = ?, Description = ? WHERE Id = ?",
@@ -87,7 +73,7 @@ export const productRoutes = new Hono<AppEnv>()
     const exists = await c.env.DB.prepare("SELECT Id FROM Product WHERE Id = ?")
       .bind(id)
       .first();
-    if (!exists) return c.json(fail(404, "Product not found"));
+    if (!exists) return failJson(c, 404, "Product not found");
     await c.env.DB.prepare("DELETE FROM Product WHERE Id = ?").bind(id).run();
     return c.json(ok(null, "Product deleted successfully"));
   });
@@ -116,7 +102,7 @@ export const publicationTypeRoutes = new Hono<AppEnv>()
     )
       .bind(c.req.param("typeName"))
       .first<any>();
-    if (!row) return c.json(fail(404, "Publication type not found"));
+    if (!row) return failJson(c, 404, "Publication type not found");
     return c.json(
       ok({
         id: row.Id,
@@ -131,7 +117,7 @@ export const publicationTypeRoutes = new Hono<AppEnv>()
     const row = await c.env.DB.prepare("SELECT * FROM PublicationType WHERE Id = ?")
       .bind(c.req.param("id"))
       .first<any>();
-    if (!row) return c.json(fail(404, "Publication type not found"));
+    if (!row) return failJson(c, 404, "Publication type not found");
     return c.json(
       ok({
         id: row.Id,
@@ -148,7 +134,7 @@ export const publicationTypeRoutes = new Hono<AppEnv>()
     await c.env.DB.prepare(
       "INSERT INTO PublicationType (Id, TypeName, Description, CreatedAt) VALUES (?, ?, ?, ?)",
     )
-      .bind(id, body.typeName, body.description ?? null, now())
+      .bind(id, body.typeName, body.description ?? null, timestamp())
       .run();
     return c.json(ok(id, "Publication type created successfully", 201));
   })
@@ -157,12 +143,12 @@ export const publicationTypeRoutes = new Hono<AppEnv>()
     const exists = await c.env.DB.prepare("SELECT Id FROM PublicationType WHERE Id = ?")
       .bind(id)
       .first();
-    if (!exists) return c.json(fail(404, "Publication type not found"));
+    if (!exists) return failJson(c, 404, "Publication type not found");
     const body = await c.req.json<any>();
     await c.env.DB.prepare(
       "UPDATE PublicationType SET TypeName = ?, Description = ?, UpdatedAt = ? WHERE Id = ?",
     )
-      .bind(body.typeName, body.description ?? null, now(), id)
+      .bind(body.typeName, body.description ?? null, timestamp(), id)
       .run();
     return c.json(ok(null, "Publication type updated successfully"));
   })
@@ -171,7 +157,7 @@ export const publicationTypeRoutes = new Hono<AppEnv>()
     const exists = await c.env.DB.prepare("SELECT Id FROM PublicationType WHERE Id = ?")
       .bind(id)
       .first();
-    if (!exists) return c.json(fail(404, "Publication type not found"));
+    if (!exists) return failJson(c, 404, "Publication type not found");
     await c.env.DB.prepare("DELETE FROM PublicationType WHERE Id = ?").bind(id).run();
     return c.json(ok(null, "Publication type deleted successfully"));
   });
@@ -199,7 +185,7 @@ export const newsCategoryRoutes = new Hono<AppEnv>()
     const row = await c.env.DB.prepare("SELECT * FROM NewsCategory WHERE Slug = ?")
       .bind(c.req.param("slug"))
       .first<any>();
-    if (!row) return c.json(fail(404, "Category not found"));
+    if (!row) return failJson(c, 404, "Category not found");
     return c.json(
       ok({
         id: row.Id,
@@ -215,7 +201,7 @@ export const newsCategoryRoutes = new Hono<AppEnv>()
     const row = await c.env.DB.prepare("SELECT * FROM NewsCategory WHERE Name = ?")
       .bind(c.req.param("name"))
       .first<any>();
-    if (!row) return c.json(fail(404, "Category not found"));
+    if (!row) return failJson(c, 404, "Category not found");
     return c.json(
       ok({
         id: row.Id,
@@ -231,7 +217,7 @@ export const newsCategoryRoutes = new Hono<AppEnv>()
     const row = await c.env.DB.prepare("SELECT * FROM NewsCategory WHERE Id = ?")
       .bind(c.req.param("id"))
       .first<any>();
-    if (!row) return c.json(fail(404, "Category not found"));
+    if (!row) return failJson(c, 404, "Category not found");
     return c.json(
       ok({
         id: row.Id,
@@ -249,7 +235,7 @@ export const newsCategoryRoutes = new Hono<AppEnv>()
     await c.env.DB.prepare(
       "INSERT INTO NewsCategory (Id, Name, Slug, Description, CreatedAt) VALUES (?, ?, ?, ?, ?)",
     )
-      .bind(id, body.name, body.slug, body.description ?? null, now())
+      .bind(id, body.name, body.slug, body.description ?? null, timestamp())
       .run();
     return c.json(ok(id, "Category created successfully", 201));
   })
@@ -258,12 +244,12 @@ export const newsCategoryRoutes = new Hono<AppEnv>()
     const exists = await c.env.DB.prepare("SELECT Id FROM NewsCategory WHERE Id = ?")
       .bind(id)
       .first();
-    if (!exists) return c.json(fail(404, "Category not found"));
+    if (!exists) return failJson(c, 404, "Category not found");
     const body = await c.req.json<any>();
     await c.env.DB.prepare(
       "UPDATE NewsCategory SET Name = ?, Slug = ?, Description = ?, UpdatedAt = ? WHERE Id = ?",
     )
-      .bind(body.name, body.slug, body.description ?? null, now(), id)
+      .bind(body.name, body.slug, body.description ?? null, timestamp(), id)
       .run();
     return c.json(ok(null, "Category updated successfully"));
   })
@@ -272,7 +258,7 @@ export const newsCategoryRoutes = new Hono<AppEnv>()
     const exists = await c.env.DB.prepare("SELECT Id FROM NewsCategory WHERE Id = ?")
       .bind(id)
       .first();
-    if (!exists) return c.json(fail(404, "Category not found"));
+    if (!exists) return failJson(c, 404, "Category not found");
     await c.env.DB.prepare("DELETE FROM NewsCategory WHERE Id = ?").bind(id).run();
     return c.json(ok(null, "Category deleted successfully"));
   });

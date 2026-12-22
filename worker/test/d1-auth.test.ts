@@ -9,16 +9,17 @@ const issuer = 'visionlab-test';
 let mf: Miniflare;
 let db: any;
 
-const env = () =>
+const env = (overrides: Record<string, unknown> = {}) =>
   ({
     DB: db,
     JWT_SECRET: secret,
     JWT_ISSUER: issuer,
     CORS_ORIGINS: 'http://localhost:3000',
+    ...overrides,
   }) as any;
 
-const call = (path: string, init?: RequestInit) =>
-  worker.fetch(new Request('https://example.com' + path, init), env(), {} as any);
+const call = (path: string, init?: RequestInit, overrides?: Record<string, unknown>) =>
+  worker.fetch(new Request('https://example.com' + path, init), env(overrides), {} as any);
 
 const login = async (email: string, password: string) => {
   const res = await call('/api/account/login', {
@@ -75,6 +76,7 @@ beforeAll(async () => {
       'CREATE TABLE Account (Id TEXT PRIMARY KEY, email TEXT, Password BLOB, Salt BLOB, Name TEXT, Role TEXT, TokenVersion INTEGER NOT NULL DEFAULT 0)',
     )
     .run();
+  await db.prepare('CREATE UNIQUE INDEX idx_account_email ON Account(lower(email))').run();
   await db
     .prepare(
       'CREATE TABLE LoginAttempt (Key TEXT PRIMARY KEY, Count INTEGER NOT NULL DEFAULT 0, WindowStart INTEGER NOT NULL)',
@@ -119,6 +121,12 @@ describe('account login against D1', () => {
     const me = await call('/api/account/me', { headers: { cookie: 'token=' + res.token } });
     expect(me.status).toBe(200);
     expect((await me.json() as any).data.email).toBe('editor@example.com');
+  });
+
+  it('matches the email case-insensitively', async () => {
+    await insertAccount('acc-1', 'editor@example.com', 'Admin');
+
+    expect((await login('Editor@Example.COM', 'right-password')).status).toBe(200);
   });
 
   it('revokes every session by bumping the token version', async () => {
@@ -178,10 +186,63 @@ describe('account login against D1', () => {
     });
     expect(created.status).toBe(200);
 
+    const duplicate = await call('/api/account/register', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + admin, 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'EDITOR@example.com', password: 'long-enough-password' }),
+    });
+    expect(duplicate.status).toBe(409);
+
     const row = await db
       .prepare('SELECT Role FROM Account WHERE email = ?')
       .bind('new@example.com')
       .first();
     expect(row.Role).toBe('Editor');
+  });
+});
+
+describe('media deletion', () => {
+  it('only deletes keys inside an upload folder', async () => {
+    await insertAccount('acc-1', 'editor@example.com', 'Admin');
+    const token = await signToken(secret, issuer, {
+      userid: 'acc-1',
+      email: 'editor@example.com',
+      name: 'Test Account',
+      role: 'Admin',
+      tokenVersion: 0,
+    });
+    const headers = { authorization: 'Bearer ' + token };
+
+    const outside = await call('/api/imageupload/private/secret.txt', { method: 'DELETE', headers });
+    expect(outside.status).toBe(400);
+
+    const noBinding = await call(
+      '/api/imageupload/news/photo.png',
+      { method: 'DELETE', headers },
+      { MEDIA: undefined },
+    );
+    expect(noBinding.status).toBe(503);
+
+    const missing = await call(
+      '/api/imageupload/news/missing.png',
+      { method: 'DELETE', headers },
+      { MEDIA: { head: async () => null, delete: async () => undefined } },
+    );
+    expect(missing.status).toBe(404);
+
+    const deleted: string[] = [];
+    const media = {
+      head: async (key: string) => ({ key }),
+      delete: async (key: string) => {
+        deleted.push(key);
+      },
+    };
+    const done = await call(
+      '/api/imageupload/news/photo.png',
+      { method: 'DELETE', headers },
+      { MEDIA: media },
+    );
+    expect(done.status).toBe(200);
+    expect(deleted).toEqual(['news/photo.png']);
   });
 });

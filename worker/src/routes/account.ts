@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../lib/types";
-import { fail, ok } from "../lib/result";
+import { fail, failJson, ok } from "../lib/result";
 import {
   hashPassword,
   needsRehash,
@@ -77,7 +77,7 @@ async function clearFailures(db: D1Database, key: string) {
 export const accountRoutes = new Hono<AppEnv>()
   .post("/login", async (c) => {
     const body = await c.req.json<{ email?: string; password?: string }>();
-    const email = body.email?.trim();
+    const email = body.email?.trim().toLowerCase();
     const password = body.password ?? "";
     if (!email || !password) return c.json(fail(400, "Email and password are required"), 400);
 
@@ -87,7 +87,7 @@ export const accountRoutes = new Hono<AppEnv>()
     }
 
     const account = await c.env.DB.prepare(
-      "SELECT Id, email, Password, Salt, Name, Role, TokenVersion FROM Account WHERE email = ?",
+      "SELECT Id, email, Password, Salt, Name, Role, TokenVersion FROM Account WHERE lower(email) = ?",
     )
       .bind(email)
       .first<AccountRow>();
@@ -171,26 +171,33 @@ export const accountRoutes = new Hono<AppEnv>()
   })
   .post("/register", requireAuth, requireAdmin, async (c) => {
     const body = await c.req.json<{ email?: string; password?: string; name?: string; role?: string }>();
-    const email = body.email?.trim();
+    const email = body.email?.trim().toLowerCase();
     if (!email || !body.password) return c.json(fail(400, "Email and password are required"), 400);
     if (!email.includes("@")) return c.json(fail(400, "Email is invalid"), 400);
     if (body.password.length < 8) {
       return c.json(fail(400, "Password must be at least 8 characters"), 400);
     }
 
-    const exists = await c.env.DB.prepare("SELECT Id FROM Account WHERE email = ?")
+    const exists = await c.env.DB.prepare("SELECT Id FROM Account WHERE lower(email) = ?")
       .bind(email)
       .first();
-    if (exists) return c.json(fail(409, "Email already exists"), 409);
+    if (exists) return failJson(c, 409, "Email already exists");
 
     const { salt, hash } = await hashPassword(body.password);
     const id = crypto.randomUUID();
     const role = body.role === "Admin" ? "Admin" : "Editor";
-    await c.env.DB.prepare(
-      "INSERT INTO Account (Id, email, Password, Salt, Name, Role) VALUES (?, ?, ?, ?, ?, ?)",
-    )
-      .bind(id, email, hash, salt, body.name ?? null, role)
-      .run();
+    try {
+      await c.env.DB.prepare(
+        "INSERT INTO Account (Id, email, Password, Salt, Name, Role) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+        .bind(id, email, hash, salt, body.name ?? null, role)
+        .run();
+    } catch (err) {
+      if (err instanceof Error && /UNIQUE constraint failed/i.test(err.message)) {
+        return failJson(c, 409, "Email already exists");
+      }
+      throw err;
+    }
 
     return c.json(ok(null, "Register successful"));
   });

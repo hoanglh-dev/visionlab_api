@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../lib/types";
-import { fail, ok } from "../lib/result";
-import { generateSlug, isUuid } from "../lib/slug";
+import { failJson, ok } from "../lib/result";
+import { resolveBySlugOrId, timestamp, uniqueSlug } from "../lib/db";
 import { requireAuth } from "../lib/auth";
 
 type NewsRow = {
@@ -41,17 +41,7 @@ const mapNews = (n: NewsRow) => ({
 });
 
 async function resolveNews(db: D1Database, idOrSlug: string) {
-  if (isUuid(idOrSlug)) {
-    const row = await db
-      .prepare("SELECT * FROM News WHERE Id = ?")
-      .bind(idOrSlug)
-      .first<NewsRow>();
-    if (row) return row;
-  }
-  return db
-    .prepare("SELECT * FROM News WHERE Slug = ?")
-    .bind(idOrSlug)
-    .first<NewsRow>();
+  return resolveBySlugOrId<NewsRow>(db, "News", idOrSlug);
 }
 
 async function newsDetail(c: any, news: NewsRow) {
@@ -218,13 +208,13 @@ export const newsRoutes = new Hono<AppEnv>()
   })
   .get("/category/:category", async (c) => {
     const category = c.req.param("category");
-    if (!category) return c.json(fail(400, "Category cannot be empty"));
+    if (!category) return failJson(c, 400, "Category cannot be empty");
     const exists = await c.env.DB.prepare(
       "SELECT Id FROM NewsCategory WHERE Name = ?",
     )
       .bind(category)
       .first();
-    if (!exists) return c.json(fail(404, "Category not found"));
+    if (!exists) return failJson(c, 404, "Category not found");
     const rows = await c.env.DB.prepare(
       "SELECT * FROM News WHERE Category = ? ORDER BY CreatedAt DESC",
     )
@@ -239,7 +229,7 @@ export const newsRoutes = new Hono<AppEnv>()
     const author = await c.env.DB.prepare("SELECT Id FROM Member WHERE Id = ?")
       .bind(authorId)
       .first();
-    if (!author) return c.json(fail(404, "Author not found"));
+    if (!author) return failJson(c, 404, "Author not found");
     const rows = await c.env.DB.prepare(
       "SELECT * FROM News WHERE AuthorId = ? ORDER BY CreatedAt DESC",
     )
@@ -251,12 +241,12 @@ export const newsRoutes = new Hono<AppEnv>()
   })
   .get("/detail/:id", async (c) => {
     const news = await resolveNews(c.env.DB, c.req.param("id"));
-    if (!news) return c.json(fail(404, "News not found"));
+    if (!news) return failJson(c, 404, "News not found");
     return c.json(ok(await newsDetail(c, news), "News details retrieved successfully"));
   })
   .get("/:id", async (c) => {
     const news = await resolveNews(c.env.DB, c.req.param("id"));
-    if (!news) return c.json(fail(404, "News not found"));
+    if (!news) return failJson(c, 404, "News not found");
     return c.json(ok(await newsDetail(c, news), "News retrieved successfully"));
   })
   .post("/", requireAuth, async (c) => {
@@ -264,15 +254,11 @@ export const newsRoutes = new Hono<AppEnv>()
     const db = c.env.DB;
     if (body.category) {
       const cat = await db.prepare("SELECT Id FROM NewsCategory WHERE Name = ?").bind(body.category).first();
-      if (!cat) return c.json(fail(400, "The specified category does not exist"));
+      if (!cat) return failJson(c, 400, "The specified category does not exist");
     }
     const id = crypto.randomUUID();
-    let slug = generateSlug(body.title);
-    let suffix = 2;
-    while (await db.prepare("SELECT 1 FROM News WHERE Slug = ?").bind(slug).first()) {
-      slug = `${generateSlug(body.title)}-${suffix++}`;
-    }
-    const now = new Date().toISOString().slice(0, 19).replace("T", " ");
+    const slug = await uniqueSlug(db, "News", body.title);
+    const now = timestamp();
     await db.prepare(
       `INSERT INTO News (Id, Title, Slug, Content, ShortDescription, Category, PublishedDate, AuthorName, AuthorId, EventDate, EventLocation, ImageUrl, CreatedAt, CommentsCount)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
@@ -303,12 +289,12 @@ export const newsRoutes = new Hono<AppEnv>()
       .prepare("SELECT Id, PublishedDate FROM News WHERE Id = ?")
       .bind(id)
       .first<{ Id: string; PublishedDate: string | null }>();
-    if (!existing) return c.json(fail(404, "News not found"));
+    if (!existing) return failJson(c, 404, "News not found");
     if (body.category) {
       const cat = await db.prepare("SELECT Id FROM NewsCategory WHERE Name = ?").bind(body.category).first();
-      if (!cat) return c.json(fail(400, "The specified category does not exist"));
+      if (!cat) return failJson(c, 400, "The specified category does not exist");
     }
-    const now = new Date().toISOString().slice(0, 19).replace("T", " ");
+    const now = timestamp();
     await db.prepare(
       `UPDATE News SET Title = ?, Content = ?, ShortDescription = ?, Category = ?, PublishedDate = ?, AuthorName = ?, AuthorId = ?, EventDate = ?, EventLocation = ?, ImageUrl = ?, UpdatedAt = ? WHERE Id = ?`,
     )
@@ -332,9 +318,9 @@ export const newsRoutes = new Hono<AppEnv>()
   .delete("/:id", requireAuth, async (c) => {
     const id = c.req.param("id");
     const existing = await c.env.DB.prepare("SELECT Id FROM News WHERE Id = ?").bind(id).first();
-    if (!existing) return c.json(fail(404, "News not found"));
+    if (!existing) return failJson(c, 404, "News not found");
     const linked = await c.env.DB.prepare("SELECT Id FROM Publication WHERE NewsId = ? LIMIT 1").bind(id).first();
-    if (linked) return c.json(fail(400, "Cannot delete news as it is linked to publications"));
+    if (linked) return failJson(c, 400, "Cannot delete news as it is linked to publications");
     await c.env.DB.prepare("DELETE FROM News WHERE Id = ?").bind(id).run();
     return c.json(ok(null, "News deleted successfully"));
   });
