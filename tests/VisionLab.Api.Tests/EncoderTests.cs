@@ -1,0 +1,37 @@
+using BusinessObject.Utilities;
+
+namespace VisionLab.Api.Tests;
+
+public class EncoderTests
+{
+    [Fact]
+    public void Password_hash_round_trips()
+    {
+        var hashed = Encoder.CreateHashPassword("correct horse battery staple");
+
+        Assert.True(Encoder.VerifyPasswordHashed("correct horse battery staple", hashed.Salt, hashed.HashedPassword));
+        Assert.False(Encoder.VerifyPasswordHashed("wrong password", hashed.Salt, hashed.HashedPassword));
+    }
+
+    [Fact]
+    public void Salt_is_random_for_each_hash()
+    {
+        var first = Encoder.CreateHashPassword("same password");
+        var second = Encoder.CreateHashPassword("same password");
+
+        Assert.NotEqual(Convert.ToHexString(first.Salt), Convert.ToHexString(second.Salt));
+        Assert.NotEqual(Convert.ToHexString(first.HashedPassword), Convert.ToHexString(second.HashedPassword));
+    }
+
+    [Fact]
+    public void Random_password_honours_the_requested_length()
+        => Assert.Equal(20, Encoder.GenerateRandomPassword(20).Length);
+
+    [Fact]
+    public void Random_password_uses_the_allowed_alphabet()
+    {
+        const string allowed = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()";
+
+        Assert.All(Encoder.GenerateRandomPassword(64), ch => Assert.Contains(ch, allowed));
+    }
+}

@@ -24,17 +24,18 @@ flowchart LR
   worker --> d1[(D1)]
   worker --> r2[(R2 media)]
   legacy[ASP.NET Core API<br/>earlier implementation] --> mysql[(MySQL)]
+  legacy -.-> r2
 ```
 
-The Worker is the live service. The ASP.NET Core path is kept as a reference for the original data model and authorization rules.
+The Worker is the live service. The ASP.NET Core path is kept as a reference for the original data model and authentication setup.
 
 ## .NET project layout
 
 | Project | Responsibility |
 | --- | --- |
-| `API/` | Controllers, JWT authentication, startup and the Docker entry point |
-| `BusinessObject/` | Domain models, services and password hashing |
-| `DataAccess/` | EF Core repositories and the MySQL context |
+| `API/` | Controllers, JWT authentication and startup |
+| `BusinessObject/` | Domain services and password hashing |
+| `DataAccess/` | EF Core repositories, entity models and the MySQL context |
 
 ## API surface
 
@@ -45,9 +46,11 @@ The Worker is the live service. The ASP.NET Core path is kept as a reference for
 | `/api/publication`, `/api/publicationtype` | Research catalog and filters |
 | `/api/news`, `/api/newscategory` | Lab news |
 | `/api/product` | Applications and products |
-| `/api/comment`, `/api/reply`, `/api/reaction` | Reader interactions |
+| `/api/comment`, `/api/reply`, `/api/reaction`, `/api/commentreaction` | Reader interactions |
 | `/api/imageupload` | Presigned R2 uploads (authenticated) |
 | `/api/search` | Cross-record search |
+
+Read endpoints are public. Create, update and delete endpoints require a bearer JWT.
 
 When an editor omits a publication date, the API keeps the existing date on update and supplies the current time on creation. The [local regression check](worker/scripts/test_news_create.mjs) exercises both paths.
 

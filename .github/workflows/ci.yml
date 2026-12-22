@@ -39,4 +39,4 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 9.0.x
-      - run: dotnet build labapi.sln -c Release --nologo
+      - run: dotnet test labapi.sln -c Release --nologo
