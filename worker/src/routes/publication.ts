@@ -65,7 +65,7 @@ async function enrich(db: D1Database, rows: PublicationRow[]) {
   const ids = rows.map((row) => row.Id);
   const placeholders = ids.map(() => "?").join(",");
 
-  const [authors, keywords, details] = await Promise.all([
+  const [authors, keywords] = await Promise.all([
     db
       .prepare(
         `SELECT par.PublicationId, par.MemberId, par.AuthorOrder,
@@ -87,8 +87,11 @@ async function enrich(db: D1Database, rows: PublicationRow[]) {
       )
       .bind(...ids)
       .all<{ PublicationId: string; KeywordName: string }>(),
-    loadMemberDetails(db),
   ]);
+  const details = await loadMemberDetails(
+    db,
+    (authors.results ?? []).map((row: any) => row.MemberId as string),
+  );
 
   const authorsByPublication = new Map<string, any[]>();
   for (const row of authors.results ?? []) {

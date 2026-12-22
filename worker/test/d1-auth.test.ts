@@ -2,6 +2,7 @@ import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import worker from '../src/index';
 import { signToken } from '../src/lib/auth';
+import { resolveBySlugOrId, uniqueSlug } from '../src/lib/db';
 
 const secret = 'test-secret-with-at-least-32-bytes!!';
 const issuer = 'visionlab-test';
@@ -219,6 +220,23 @@ describe('write validation', () => {
     });
 
     expect(res.status).toBe(400);
+  });
+});
+
+describe('db helpers', () => {
+  it('generates unique slugs and resolves by id or slug', async () => {
+    await db.prepare('CREATE TABLE Member (Id TEXT PRIMARY KEY, Slug TEXT)').run();
+    try {
+      await db.prepare('INSERT INTO Member (Id, Slug) VALUES (?, ?)').bind('123e4567-e89b-12d3-a456-426614174000', 'hello-world').run();
+
+      expect(await uniqueSlug(db, 'Member', 'Hello World')).toBe('hello-world-2');
+      expect(await resolveBySlugOrId<{ Id: string }>(db, 'Member', '123e4567-e89b-12d3-a456-426614174000')).toMatchObject({ Id: '123e4567-e89b-12d3-a456-426614174000' });
+      expect(await resolveBySlugOrId<{ Id: string }>(db, 'Member', 'hello-world')).toMatchObject({
+        Id: '123e4567-e89b-12d3-a456-426614174000',
+      });
+    } finally {
+      await db.prepare('DROP TABLE Member').run();
+    }
   });
 });
 

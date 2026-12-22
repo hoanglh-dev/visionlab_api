@@ -111,11 +111,20 @@ export function mapMember(
   };
 }
 
-export async function loadMemberDetails(db: D1Database) {
+export async function loadMemberDetails(db: D1Database, memberIds: string[]) {
+  const ids = [...new Set(memberIds.filter(Boolean))];
+  if (!ids.length) {
+    return {
+      faculty: new Map<string, FacultyRow>(),
+      students: new Map<string, StudentRow>(),
+      alumni: new Map<string, AlumniRow>(),
+    };
+  }
+  const placeholders = ids.map(() => "?").join(",");
   const [faculty, students, alumni] = await Promise.all([
-    db.prepare("SELECT * FROM Faculty").all<FacultyRow>(),
-    db.prepare("SELECT * FROM Student").all<StudentRow>(),
-    db.prepare("SELECT * FROM Alumni").all<AlumniRow>(),
+    db.prepare(`SELECT * FROM Faculty WHERE Id IN (${placeholders})`).bind(...ids).all<FacultyRow>(),
+    db.prepare(`SELECT * FROM Student WHERE Id IN (${placeholders})`).bind(...ids).all<StudentRow>(),
+    db.prepare(`SELECT * FROM Alumni WHERE Id IN (${placeholders})`).bind(...ids).all<AlumniRow>(),
   ]);
   return {
     faculty: new Map((faculty.results ?? []).map((r) => [r.Id, r])),
@@ -233,7 +242,7 @@ export const memberRoutes = new Hono<AppEnv>()
       .bind(...params)
       .all<MemberRow>();
 
-    const details = await loadMemberDetails(c.env.DB);
+    const details = await loadMemberDetails(c.env.DB, (rows.results ?? []).map((m) => m.Id));
     const members = (rows.results ?? []).map((m) =>
       mapMember(
         m,
@@ -295,7 +304,7 @@ export const memberRoutes = new Hono<AppEnv>()
     )
       .bind(memberType)
       .all<MemberRow>();
-    const details = await loadMemberDetails(c.env.DB);
+    const details = await loadMemberDetails(c.env.DB, (rows.results ?? []).map((m) => m.Id));
     const members = (rows.results ?? []).map((m) =>
       mapMember(
         m,

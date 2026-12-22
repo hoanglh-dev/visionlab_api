@@ -73,7 +73,7 @@ export const searchRoutes = new Hono<AppEnv>().get("/", async (c) => {
     }, new Map<string, string[]>());
   }
 
-  const details = await loadMemberDetails(db);
+  const details = await loadMemberDetails(db, (memberRows.results ?? []).map((m) => m.Id));
   const members = (memberRows.results ?? []).map((m) => ({
     id: m.Id,
     fullName: m.FullName,
