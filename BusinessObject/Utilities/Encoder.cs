@@ -96,7 +96,7 @@ namespace BusinessObject.Utilities
                 issuer: issuer,
                 audience: issuer,
                 claims: claims,
-                expires: DateTime.Now.AddYears(1),
+                expires: DateTime.Now.AddDays(7),
                 signingCredentials: credentials
             );
 

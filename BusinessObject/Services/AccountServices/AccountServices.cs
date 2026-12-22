@@ -20,14 +20,14 @@ namespace BusinessObject.Services.AccountServices
                 var account = await _accountRepository.GetByEmail(email);
                 if (account == null)
                 {
-                    return new ResultModel { IsSuccess = false, Code = 400, Message = "Email not found" };
+                    return new ResultModel { IsSuccess = false, Code = 400, Message = "Invalid email or password" };
                 }
                 if (!Encoder.VerifyPasswordHashed(password, account.Salt, account.Password))
                 {
-                    return new ResultModel { IsSuccess = false, Code = 400, Message = "Password is incorrect" };
+                    return new ResultModel { IsSuccess = false, Code = 400, Message = "Invalid email or password" };
                 }
                 var token = Encoder.GenerateJWT(account);
-                    return new ResultModel { IsSuccess = true, Code = 200, Message = "Login successful", Data = new { Token = token, Account = account } };
+                    return new ResultModel { IsSuccess = true, Code = 200, Message = "Login successful", Data = new { Token = token, Account = new { account.Id, account.Email, account.Name } } };
             }
             catch (Exception ex)
             {
