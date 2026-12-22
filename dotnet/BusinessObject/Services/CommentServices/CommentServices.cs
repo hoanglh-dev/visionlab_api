@@ -73,7 +73,7 @@ namespace BusinessObject.Services.CommentServices
             var existing = await _commentRepository.Get(id);
             if (existing == null || (existing.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment not found" };
-            if (!isAdmin && existing.OwnerId != userId)
+            if (!Ownership.CanModify(existing.OwnerId, userId, isAdmin))
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
 
             existing.Content = commentUpdateDto.Content;
@@ -87,7 +87,7 @@ namespace BusinessObject.Services.CommentServices
             var comment = await _commentRepository.Get(id);
             if (comment == null || (comment.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment not found" };
-            if (!isAdmin && comment.OwnerId != userId)
+            if (!Ownership.CanModify(comment.OwnerId, userId, isAdmin))
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
             return await _commentRepository.ExecuteInTransactionAsync(async () =>
             {

@@ -65,7 +65,7 @@ namespace BusinessObject.Services.ReactionServices
             var existing = await _reactionRepository.Get(id);
             if (existing == null || (existing.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Reaction not found" };
-            if (!isAdmin && existing.OwnerId != userId)
+            if (!Ownership.CanModify(existing.OwnerId, userId, isAdmin))
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
 
             existing.ReactionType = reactionUpdateDto.ReactionType;
@@ -79,7 +79,7 @@ namespace BusinessObject.Services.ReactionServices
             var reaction = await _reactionRepository.Get(id);
             if (reaction == null || (reaction.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Reaction not found" };
-            if (!isAdmin && reaction.OwnerId != userId)
+            if (!Ownership.CanModify(reaction.OwnerId, userId, isAdmin))
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
             reaction.IsDeleted = true;
             await _reactionRepository.Update(reaction);

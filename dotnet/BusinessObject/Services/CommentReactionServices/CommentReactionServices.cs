@@ -1,3 +1,4 @@
+using BusinessObject.Helpers;
 
 using BusinessObject.DTOs.CommentReaction;
 using BusinessObject.Models;
@@ -53,7 +54,7 @@ namespace BusinessObject.Services.CommentReactionServices
             var existing = await _commentReactionRepository.Get(id);
             if (existing == null || (existing.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment reaction not found" };
-            if (!isAdmin && existing.OwnerId != userId)
+            if (!Ownership.CanModify(existing.OwnerId, userId, isAdmin))
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
             
             existing.ReactionType = commentReactionUpdateDto.ReactionType;
@@ -67,7 +68,7 @@ namespace BusinessObject.Services.CommentReactionServices
             var commentReaction = await _commentReactionRepository.Get(id);
             if (commentReaction == null)
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment reaction not found" };
-            if (!isAdmin && commentReaction.OwnerId != userId)
+            if (!Ownership.CanModify(commentReaction.OwnerId, userId, isAdmin))
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
             commentReaction.IsDeleted = true;
             await _commentReactionRepository.Update(commentReaction);
