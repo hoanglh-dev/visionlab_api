@@ -1,8 +1,12 @@
 # VisionLab · Research publishing API
 
+[![CI](https://github.com/hoanglh-dev/visionlab_api/actions/workflows/ci.yml/badge.svg)](https://github.com/hoanglh-dev/visionlab_api/actions/workflows/ci.yml)
+
 [Live website](https://visionlab.ai.vn/) · [Web client](https://github.com/hoanglh-dev/visionlab_client)
 
 The lab manages publications, authors and news in one catalog. The current API runs on Cloudflare Workers with Hono, D1 and R2. The original ASP.NET Core and MySQL implementation remains in this repository to show how the data model and routes evolved.
+
+Started in 2025 as the lab's ASP.NET Core API, it now runs on Cloudflare Workers. The public history was consolidated for release, so the commit list is shorter than the development timeline.
 
 ## Explore the migration
 

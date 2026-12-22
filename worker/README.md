@@ -11,6 +11,7 @@ npm ci
 node -e "require('fs').writeFileSync('.dev.vars', 'JWT_SECRET='+require('crypto').randomBytes(32).toString('hex'), {flag:'wx',mode:0o600})"
 npm run db:migrate:local
 npm run typecheck
+npm test
 npm run dev
 ```
 
