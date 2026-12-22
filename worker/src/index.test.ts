@@ -29,6 +29,16 @@ describe('API guards', () => {
     expect(res.status).toBe(401);
   });
 
+  it('rejects malformed JSON with a 400', async () => {
+    const res = await call('/api/account/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{',
+    });
+
+    expect(res.status).toBe(400);
+  });
+
   it('rejects a token signed with another secret', async () => {
     const token = await signToken('another-secret-with-32-bytes-long!!!', 'visionlab-test', {
       userid: '1',

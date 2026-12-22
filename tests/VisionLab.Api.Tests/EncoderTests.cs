@@ -26,19 +26,6 @@ public class EncoderTests
     }
 
     [Fact]
-    public void Legacy_sha256_hash_is_verified_and_flagged_for_rehash()
-    {
-        var salt = RandomNumberGenerator.GetBytes(16);
-        const string password = "old password";
-        var combined = Encoding.UTF8.GetBytes(password).Concat(salt).ToArray();
-        var legacy = SHA256.HashData(combined);
-
-        Assert.True(Encoder.VerifyPasswordHashed(password, salt, legacy));
-        Assert.False(Encoder.VerifyPasswordHashed("wrong password", salt, legacy));
-        Assert.True(Encoder.NeedsRehash(legacy));
-    }
-
-    [Fact]
     public void Random_password_honours_the_requested_length()
         => Assert.Equal(20, Encoder.GenerateRandomPassword(20).Length);
 

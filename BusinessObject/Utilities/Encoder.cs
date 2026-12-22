@@ -45,7 +45,10 @@ namespace BusinessObject.Utilities
         public static bool NeedsRehash(byte[]? storedPassword)
         {
             if (storedPassword == null || storedPassword.Length == 0) return true;
-            return !Encoding.UTF8.GetString(storedPassword).StartsWith("$2");
+            string text = Encoding.UTF8.GetString(storedPassword);
+            if (!text.StartsWith("$2")) return true;
+            string[] parts = text.Split('$');
+            return parts.Length < 3 || !int.TryParse(parts[2], out int cost) || cost < BcryptWorkFactor;
         }
 
         public static bool VerifyPasswordHashed(string password, byte[]? salt, byte[]? storedPassword)
@@ -55,21 +58,10 @@ namespace BusinessObject.Utilities
             if (storedPassword == null) return false;
 
             string stored = Encoding.UTF8.GetString(storedPassword);
-            if (stored.StartsWith("$2"))
-            {
-                try { return BCrypt.Net.BCrypt.Verify(password, stored); }
-                catch (BCrypt.Net.SaltParseException) { return false; }
-            }
+            if (!stored.StartsWith("$2")) return false;
 
-            // Legacy salted SHA-256 hashes, upgraded after the next successful login.
-            byte[] combinedBytes = CombineBytes(Encoding.UTF8.GetBytes(password), salt ?? Array.Empty<byte>());
-            return storedPassword.AsSpan().SequenceEqual(LegacyHashPassword(combinedBytes));
-        }
-
-        private static byte[] LegacyHashPassword(byte[] passwordCombined)
-        {
-            using var sha256 = SHA256.Create();
-            return sha256.ComputeHash(passwordCombined);
+            try { return BCrypt.Net.BCrypt.Verify(password, stored); }
+            catch (BCrypt.Net.SaltParseException) { return false; }
         }
 
         private static byte[] CombineBytes(byte[] first, byte[] second)

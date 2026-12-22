@@ -57,8 +57,9 @@ app.route("/api/commentreaction", commentReactionRoutes);
 
 app.notFound((c) => c.json(fail(404, "Not found"), 404));
 app.onError((err, c) => {
+  if (err instanceof SyntaxError) return c.json(fail(400, "Invalid JSON body"), 400);
   console.error(err);
-  return c.json(fail(500, err instanceof Error ? err.message : "Internal error"), 500);
+  return c.json(fail(500, "Internal server error"), 500);
 });
 
 async function submitIndexNow(env: AppEnv["Bindings"]) {
