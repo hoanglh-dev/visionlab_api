@@ -2,10 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using BusinessObject.Models;
+
 using BusinessObject.DTOs.Comment;
+using BusinessObject.Models;
 using DataAccess.Models;
-using DataAccess.Repository.CommentRepository;
+using DataAccess.Repositories.CommentRepository;
 
 namespace BusinessObject.Services.CommentServices
 {

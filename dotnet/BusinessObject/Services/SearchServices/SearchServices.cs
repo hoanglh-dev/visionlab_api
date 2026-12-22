@@ -1,11 +1,12 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+
 using BusinessObject.DTOs.Search;
 using BusinessObject.Models;
-using DataAccess.Repository.MemberRepository;
-using DataAccess.Repository.NewsRepository;
-using DataAccess.Repository.PublicationRepository;
+using DataAccess.Repositories.MemberRepository;
+using DataAccess.Repositories.NewsRepository;
+using DataAccess.Repositories.PublicationRepository;
 
 namespace BusinessObject.Services.SearchServices
 {

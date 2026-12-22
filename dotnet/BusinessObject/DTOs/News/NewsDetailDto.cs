@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+
+using BusinessObject.DTOs.Comment;
+using BusinessObject.DTOs.CommentReaction;
 using BusinessObject.DTOs.NewsComment;
 using BusinessObject.DTOs.Publication;
-using BusinessObject.DTOs.Comment;
-using BusinessObject.DTOs.Reply;
 using BusinessObject.DTOs.Reaction;
-using BusinessObject.DTOs.CommentReaction;
+using BusinessObject.DTOs.Reply;
 
 namespace BusinessObject.DTOs.News
 {

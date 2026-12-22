@@ -1,12 +1,13 @@
 using System;
-using BusinessObject.Helpers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+
 using BusinessObject.DTOs.Member;
+using BusinessObject.Helpers;
 using BusinessObject.Models;
 using DataAccess.Models;
-using DataAccess.Repository.MemberRepository;
+using DataAccess.Repositories.MemberRepository;
 
 namespace BusinessObject.Services.MemberServices
 {

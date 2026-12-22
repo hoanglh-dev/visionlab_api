@@ -1,14 +1,15 @@
 using System;
-using BusinessObject.Helpers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+
 using BusinessObject.DTOs.Publication;
+using BusinessObject.Helpers;
 using BusinessObject.Models;
 using DataAccess.Models;
-using DataAccess.Repository.MemberRepository;
-using DataAccess.Repository.PublicationRepository;
-using DataAccess.Repository.PublicationTypeRepository;
+using DataAccess.Repositories.MemberRepository;
+using DataAccess.Repositories.PublicationRepository;
+using DataAccess.Repositories.PublicationTypeRepository;
 
 namespace BusinessObject.Services.PublicationServices
 {

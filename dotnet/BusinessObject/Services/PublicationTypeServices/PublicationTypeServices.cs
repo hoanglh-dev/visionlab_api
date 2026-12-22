@@ -2,10 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+
 using BusinessObject.DTOs.PublicationType;
 using BusinessObject.Models;
 using DataAccess.Models;
-using DataAccess.Repository.PublicationTypeRepository;
+using DataAccess.Repositories.PublicationTypeRepository;
 
 namespace BusinessObject.Services.PublicationTypeServices
 {

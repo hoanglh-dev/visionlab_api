@@ -2,7 +2,8 @@ using BusinessObject.DTOs;
 using BusinessObject.Models;
 using BusinessObject.Utilities;
 using DataAccess.Models;
-using DataAccess.Repository.AccountRepository;
+using DataAccess.Repositories.AccountRepository;
+
 namespace BusinessObject.Services.AccountServices
 {
     public class AccountServices : IAccountServices

@@ -2,10 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using BusinessObject.Models;
+
 using BusinessObject.DTOs.Reaction;
+using BusinessObject.Models;
 using DataAccess.Models;
-using DataAccess.Repository.ReactionRepository;
+using DataAccess.Repositories.ReactionRepository;
 
 namespace BusinessObject.Services.ReactionServices
 {

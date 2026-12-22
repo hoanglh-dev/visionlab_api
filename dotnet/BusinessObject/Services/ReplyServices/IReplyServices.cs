@@ -1,8 +1,9 @@
-using BusinessObject.Models;
-using BusinessObject.DTOs.Reply;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+
+using BusinessObject.DTOs.Reply;
+using BusinessObject.Models;
 
 namespace BusinessObject.Services.ReplyServices
 {

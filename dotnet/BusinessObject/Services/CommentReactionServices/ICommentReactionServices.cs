@@ -1,8 +1,9 @@
-using BusinessObject.Models;
-using BusinessObject.DTOs.CommentReaction;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+
+using BusinessObject.DTOs.CommentReaction;
+using BusinessObject.Models;
 
 namespace BusinessObject.Services.CommentReactionServices
 {

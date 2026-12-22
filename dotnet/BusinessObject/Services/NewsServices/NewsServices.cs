@@ -1,21 +1,22 @@
 using System;
-using BusinessObject.Helpers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using BusinessObject.Models;
-using BusinessObject.Services.NewsServices;
-using DataAccess.Repository.NewsRepository;
+
+using BusinessObject.DTOs.Comment;
+using BusinessObject.DTOs.CommentReaction;
 using BusinessObject.DTOs.News;
-using DataAccess.Models;
-using DataAccess.Repository.MemberRepository;
-using DataAccess.Repository.NewsCategoryRepository;
 using BusinessObject.DTOs.NewsComment;
 using BusinessObject.DTOs.Publication;
-using BusinessObject.DTOs.Comment;
-using BusinessObject.DTOs.Reply;
 using BusinessObject.DTOs.Reaction;
-using BusinessObject.DTOs.CommentReaction;
+using BusinessObject.DTOs.Reply;
+using BusinessObject.Helpers;
+using BusinessObject.Models;
+using BusinessObject.Services.NewsServices;
+using DataAccess.Models;
+using DataAccess.Repositories.MemberRepository;
+using DataAccess.Repositories.NewsCategoryRepository;
+using DataAccess.Repositories.NewsRepository;
 
 namespace BusinessObject.Services.NewsServices
 {

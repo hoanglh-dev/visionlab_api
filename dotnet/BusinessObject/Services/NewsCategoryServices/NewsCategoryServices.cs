@@ -2,10 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+
 using BusinessObject.DTOs.NewsCategory;
 using BusinessObject.Models;
 using DataAccess.Models;
-using DataAccess.Repository.NewsCategoryRepository;
+using DataAccess.Repositories.NewsCategoryRepository;
 
 namespace BusinessObject.Services.NewsCategoryServices
 {

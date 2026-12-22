@@ -2,10 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using BusinessObject.Models;
+
 using BusinessObject.DTOs.Reply;
+using BusinessObject.Models;
 using DataAccess.Models;
-using DataAccess.Repository.ReplyRepository;
+using DataAccess.Repositories.ReplyRepository;
 
 namespace BusinessObject.Services.ReplyServices
 {
