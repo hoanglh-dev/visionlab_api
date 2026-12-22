@@ -24,7 +24,6 @@ namespace BusinessObject.DTOs.Search
     {
         public Guid Id { get; set; }
         public string? FullName { get; set; }
-        public string? Email { get; set; }
         public string? MemberType { get; set; }
         public string? ResearchInterests { get; set; }
         public string? ProfileImageUrl { get; set; }

@@ -324,7 +324,6 @@ namespace BusinessObject.Services.NewsServices
                 {
                     Id = news.Author.Id,
                     FullName = news.Author.FullName,
-                    Email = news.Author.Email,
                     ResearchInterests = news.Author.ResearchInterests,
                     ProfilePictureUrl = news.Author.ProfileImageUrl
                 } : null,

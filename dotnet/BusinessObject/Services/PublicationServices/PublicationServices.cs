@@ -315,7 +315,6 @@ namespace BusinessObject.Services.PublicationServices
                 {
                     MemberId = par.Member.Id,
                     FullName = par.Member.FullName,
-                    Email = par.Member.Email,
                     MemberType = par.Member.MemberType,
                     ProfileImageUrl = par.Member.ProfileImageUrl,
                     AuthorOrder = par.AuthorOrder,
@@ -586,7 +585,6 @@ namespace BusinessObject.Services.PublicationServices
                     {
                         MemberId = par.MemberId,
                         FullName = par.Member?.FullName ?? "Unknown",
-                        Email = par.Member?.Email,
                         AuthorOrder = par.AuthorOrder,
                         IsCorrespondingAuthor = par.IsCorrespondingAuthor,
                         IsEqualContribution = par.IsEqualContribution

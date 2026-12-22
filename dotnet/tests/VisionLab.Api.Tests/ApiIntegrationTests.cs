@@ -84,6 +84,21 @@ public class ApiIntegrationTests : IClassFixture<VisionLabApiFactory>
     }
 
     [Fact]
+    public async Task Public_member_response_does_not_expose_email()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/api/Member");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.DoesNotContain(
+            "email",
+            await response.Content.ReadAsStringAsync(),
+            StringComparison.OrdinalIgnoreCase
+        );
+    }
+
+    [Fact]
     public async Task Only_admins_can_register_accounts()
     {
         var editor = await _factory.CreateAuthenticatedClientAsync(

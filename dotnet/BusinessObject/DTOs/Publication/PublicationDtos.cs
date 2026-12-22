@@ -59,7 +59,6 @@ namespace BusinessObject.DTOs.Publication
     {
         public Guid MemberId { get; set; }
         public string? FullName { get; set; }
-        public string? Email { get; set; }
         public string? MemberType { get; set; }
         public string? ProfileImageUrl { get; set; }
         public int AuthorOrder { get; set; }
@@ -130,7 +129,6 @@ namespace BusinessObject.DTOs.Publication
     {
         public Guid MemberId { get; set; }
         public string? FullName { get; set; }
-        public string? Email { get; set; }
         public int AuthorOrder { get; set; }
         public bool? IsCorrespondingAuthor { get; set; }
         public bool? IsEqualContribution { get; set; }

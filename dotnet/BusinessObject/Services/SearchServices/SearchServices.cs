@@ -48,7 +48,6 @@ namespace BusinessObject.Services.SearchServices
             {
                 Id = m.Id,
                 FullName = m.FullName,
-                Email = m.Email,
                 MemberType = m.MemberType,
                 ResearchInterests = m.ResearchInterests,
                 ProfileImageUrl = m.ProfileImageUrl,
