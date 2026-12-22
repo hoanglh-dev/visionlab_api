@@ -1,5 +1,5 @@
-
 using BusinessObject.DTOs.Comment;
+using BusinessObject.Models;
 using BusinessObject.Services.CommentServices;
 
 using Microsoft.AspNetCore.Authorization;
@@ -17,6 +17,18 @@ namespace API.Controllers
             _commentServices = commentServices;
         }
 
+        private (string UserId, string Name, bool IsAdmin) CurrentUser()
+        {
+            return (
+                User.FindFirst("userid")?.Value ?? string.Empty,
+                User.FindFirst("name")?.Value ?? "Anonymous",
+                User.FindFirst("role")?.Value == "Admin"
+            );
+        }
+
+        private IActionResult FromResult(ResultModel result) =>
+            result.IsSuccess ? Ok(result) : StatusCode(result.Code, result);
+
         [HttpGet("news/{newsId}")]
         public async Task<IActionResult> GetAllCommentsByNewsId(Guid newsId)
         {
@@ -31,27 +43,31 @@ namespace API.Controllers
             return Ok(result);
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> CreateComment([FromBody] CommentCreateDto commentCreateDto)
         {
-            var result = await _commentServices.CreateComment(commentCreateDto);
-            return Ok(result);
+            var user = CurrentUser();
+            var result = await _commentServices.CreateComment(commentCreateDto, user.UserId, user.Name);
+            return FromResult(result);
         }
 
         [Authorize]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateComment(Guid id, [FromBody] CommentUpdateDto commentUpdateDto)
         {
-            var result = await _commentServices.UpdateComment(id, commentUpdateDto);
-            return Ok(result);
+            var user = CurrentUser();
+            var result = await _commentServices.UpdateComment(id, commentUpdateDto, user.UserId, user.IsAdmin);
+            return FromResult(result);
         }
 
         [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteComment(Guid id)
         {
-            var result = await _commentServices.DeleteComment(id);
-            return Ok(result);
+            var user = CurrentUser();
+            var result = await _commentServices.DeleteComment(id, user.UserId, user.IsAdmin);
+            return FromResult(result);
         }
     }
 }

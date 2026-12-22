@@ -144,6 +144,34 @@ public class ApiIntegrationTests : IClassFixture<VisionLabApiFactory>
     }
 
     [Fact]
+    public async Task Comment_ownership_is_enforced_and_token_is_not_exposed()
+    {
+        var newsId = await _factory.SeedNewsAsync();
+        var author = await _factory.CreateAuthenticatedClientAsync("author@example.com", "Password123!", "Editor");
+        var other = await _factory.CreateAuthenticatedClientAsync("other@example.com", "Password123!", "Editor");
+        var admin = await _factory.CreateAuthenticatedClientAsync();
+
+        var created = await author.PostAsJsonAsync("/api/Comment", new { newsId, content = "hello" });
+        var createdBody = await created.Content.ReadFromJsonAsync<JsonElement>();
+        var commentId = createdBody.GetProperty("data").GetGuid();
+
+        var updateByOther = await other.PutAsJsonAsync($"/api/Comment/{commentId}", new { content = "hijacked" });
+        Assert.Equal(HttpStatusCode.Forbidden, updateByOther.StatusCode);
+
+        var deleteByOther = await other.DeleteAsync($"/api/Comment/{commentId}");
+        Assert.Equal(HttpStatusCode.Forbidden, deleteByOther.StatusCode);
+
+        var updateByAuthor = await author.PutAsJsonAsync($"/api/Comment/{commentId}", new { content = "edited" });
+        Assert.Equal(HttpStatusCode.OK, updateByAuthor.StatusCode);
+
+        var read = await author.GetAsync($"/api/Comment/{commentId}");
+        Assert.DoesNotContain("token", (await read.Content.ReadAsStringAsync()).ToLowerInvariant());
+
+        var deleteByAdmin = await admin.DeleteAsync($"/api/Comment/{commentId}");
+        Assert.Equal(HttpStatusCode.OK, deleteByAdmin.StatusCode);
+    }
+
+    [Fact]
     public async Task Login_is_rate_limited()
     {
         using var factory = new VisionLabApiFactory();

@@ -8,8 +8,8 @@ namespace BusinessObject.Services.CommentServices
     {
         Task<ResultModel> GetAllCommentsByNewsId(Guid newsId);
         Task<ResultModel> GetCommentById(Guid id);
-        Task<ResultModel> CreateComment(CommentCreateDto commentCreateDto);
-        Task<ResultModel> UpdateComment(Guid id, CommentUpdateDto commentUpdateDto);
-        Task<ResultModel> DeleteComment(Guid id);
+        Task<ResultModel> CreateComment(CommentCreateDto commentCreateDto, string userId, string authorName);
+        Task<ResultModel> UpdateComment(Guid id, CommentUpdateDto commentUpdateDto, string userId, bool isAdmin);
+        Task<ResultModel> DeleteComment(Guid id, string userId, bool isAdmin);
     }
 }

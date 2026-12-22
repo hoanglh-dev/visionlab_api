@@ -32,15 +32,15 @@ namespace BusinessObject.Services.CommentServices
             return new ResultModel { IsSuccess = true, Code = 200, Data = commentDto };
         }
 
-        public async Task<ResultModel> CreateComment(CommentCreateDto commentCreateDto)
+        public async Task<ResultModel> CreateComment(CommentCreateDto commentCreateDto, string userId, string authorName)
         {
             var comment = new Comment
             {
                 Id = Guid.NewGuid(),
                 NewsId = commentCreateDto.NewsId,
-                AuthorName = commentCreateDto.AuthorName,
+                AuthorName = authorName,
                 Content = commentCreateDto.Content,
-                Token = commentCreateDto.Token,
+                Token = userId,
                 CreatedAt = DateTime.Now,
                 IsDeleted = false
             };
@@ -49,25 +49,27 @@ namespace BusinessObject.Services.CommentServices
             return new ResultModel { IsSuccess = true, Code = 201, Message = "Comment created", Data = comment.Id };
         }
 
-        public async Task<ResultModel> UpdateComment(Guid id, CommentUpdateDto commentUpdateDto)
+        public async Task<ResultModel> UpdateComment(Guid id, CommentUpdateDto commentUpdateDto, string userId, bool isAdmin)
         {
             var existing = await _commentRepository.Get(id);
             if (existing == null || (existing.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment not found" };
+            if (!isAdmin && existing.Token != userId)
+                return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
 
             existing.Content = commentUpdateDto.Content;
-            existing.AuthorName = commentUpdateDto.AuthorName;
-            existing.Token = commentUpdateDto.Token;
 
             await _commentRepository.Update(existing);
             return new ResultModel { IsSuccess = true, Code = 200, Message = "Comment updated" };
         }
 
-        public async Task<ResultModel> DeleteComment(Guid id)
+        public async Task<ResultModel> DeleteComment(Guid id, string userId, bool isAdmin)
         {
             var comment = await _commentRepository.Get(id);
             if (comment == null )
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment not found" };
+            if (!isAdmin && comment.Token != userId)
+                return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
             await _commentRepository.Remove(comment);
             return new ResultModel { IsSuccess = true, Code = 200, Message = "Comment deleted" };
         }
@@ -80,7 +82,6 @@ namespace BusinessObject.Services.CommentServices
                 NewsId = comment.NewsId,
                 AuthorName = comment.AuthorName,
                 Content = comment.Content,
-                Token = comment.Token,
                 IsDeleted = comment.IsDeleted,
                 CreatedAt = comment.CreatedAt
             };

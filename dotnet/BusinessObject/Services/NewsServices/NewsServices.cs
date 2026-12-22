@@ -333,7 +333,6 @@ namespace BusinessObject.Services.NewsServices
                     Id = c.Id,
                     NewsId = c.NewsId,
                     AuthorName = c.AuthorName,
-                    Token = c.Token,
                     Content = c.Content,
                     CreatedAt = c.CreatedAt
                 }).ToList() ?? new List<CommentDto>(),

@@ -96,6 +96,24 @@ public class VisionLabApiFactory : WebApplicationFactory<Program>
         return client;
     }
 
+    public async Task<Guid> SeedNewsAsync()
+    {
+        await EnsureDatabaseAsync();
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<VisionlabContext>();
+        var news = new News
+        {
+            Id = Guid.NewGuid(),
+            Title = "Comment Target",
+            Content = "Body",
+            PublishedDate = DateTime.Now,
+            CreatedAt = DateTime.Now,
+        };
+        db.News.Add(news);
+        await db.SaveChangesAsync();
+        return news.Id;
+    }
+
     public async Task<(Guid MemberId, Guid PublicationId)> SeedMemberWithPublicationAsync()
     {
         await EnsureDatabaseAsync();
