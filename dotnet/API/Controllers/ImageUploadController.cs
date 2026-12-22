@@ -1,17 +1,12 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 
 using BusinessObject.DTOs.Storage;
 using BusinessObject.Models;
-using BusinessObject.Services.NewsServices;
 using BusinessObject.Utilities.StorageService;
+
 using DataAccess.Repositories.MemberRepository;
 using DataAccess.Repositories.NewsRepository;
+
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers

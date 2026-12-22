@@ -1,18 +1,13 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 using BusinessObject.DTOs.Comment;
 using BusinessObject.DTOs.CommentReaction;
 using BusinessObject.DTOs.News;
-using BusinessObject.DTOs.NewsComment;
 using BusinessObject.DTOs.Publication;
 using BusinessObject.DTOs.Reaction;
 using BusinessObject.DTOs.Reply;
 using BusinessObject.Helpers;
 using BusinessObject.Models;
-using BusinessObject.Services.NewsServices;
+
 using DataAccess.Models;
 using DataAccess.Repositories.MemberRepository;
 using DataAccess.Repositories.NewsCategoryRepository;

@@ -1,9 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 using DataAccess.Models;
 using DataAccess.Repositories.GenericRepository;
+
 using Microsoft.EntityFrameworkCore;
 
 namespace DataAccess.Repositories.ProductRepository

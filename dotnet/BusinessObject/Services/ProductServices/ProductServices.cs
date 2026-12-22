@@ -1,10 +1,8 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 
 using BusinessObject.DTOs.Product;
 using BusinessObject.Helpers;
 using BusinessObject.Models;
+
 using DataAccess.Models;
 using DataAccess.Repositories.ProductRepository;
 

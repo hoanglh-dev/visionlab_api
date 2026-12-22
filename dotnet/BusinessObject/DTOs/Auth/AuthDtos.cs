@@ -1,10 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Threading.Tasks;
 
-using Microsoft.AspNetCore.Http;
 
 namespace BusinessObject.DTOs
 
@@ -31,5 +25,10 @@ namespace BusinessObject.DTOs
         public required byte[] Salt { get; set; }
         public required byte[] HashedPassword { get; set; }
     }
+    
+}
+
+namespace BusinessObject.DTOs.Auth
+{
     
 }

@@ -1,9 +1,5 @@
-using System;
-using System.Collections.Generic;
-
 using BusinessObject.DTOs.Comment;
 using BusinessObject.DTOs.CommentReaction;
-using BusinessObject.DTOs.NewsComment;
 using BusinessObject.DTOs.Publication;
 using BusinessObject.DTOs.Reaction;
 using BusinessObject.DTOs.Reply;
@@ -64,5 +60,58 @@ namespace BusinessObject.DTOs.News
         public string Name { get; set; } = null!;
         public string? Slug { get; set; }
         public string? Description { get; set; }
+    }
+}
+
+namespace BusinessObject.DTOs.News
+{
+    public class NewsReqDto
+    {
+        public string Title { get; set; } = null!;
+        public string Content { get; set; } = null!;
+        public string? ShortDescription { get; set; }
+        public Guid? AuthorId { get; set; }
+        public string? AuthorName { get; set; }
+        public DateTime PublishedDate { get; set; }
+        public string? Category { get; set; }
+        public DateOnly? EventDate { get; set; }
+        public string? EventLocation { get; set; }
+        public string? ImageUrl { get; set; }
+    }
+}
+
+namespace BusinessObject.DTOs.News
+{
+    public class NewsResDto
+    {
+         public Guid Id { get; set; }
+         public string? Slug { get; set; }
+
+    public string Title { get; set; } = null!;
+
+    public string Content { get; set; } = null!;
+
+    public string? ShortDescription { get; set; }
+
+    public Guid? AuthorId { get; set; }
+
+    public string? AuthorName { get; set; }
+
+    public DateTime PublishedDate { get; set; }
+
+    public string? Category { get; set; }
+
+    public DateOnly? EventDate { get; set; }
+
+    public string? EventLocation { get; set; }
+
+    public string? ImageUrl { get; set; }
+
+    public int? CommentsCount { get; set; }
+
+    public DateTime? CreatedAt { get; set; }
+
+    public DateTime? UpdatedAt { get; set; }
+
     }
 }

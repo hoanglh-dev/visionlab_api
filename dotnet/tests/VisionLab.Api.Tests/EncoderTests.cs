@@ -1,6 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
-
 using Encoder = BusinessObject.Utilities.Encoder;
 
 namespace VisionLab.Api.Tests;

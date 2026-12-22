@@ -1,9 +1,7 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 
 using BusinessObject.DTOs.Search;
 using BusinessObject.Models;
+
 using DataAccess.Repositories.MemberRepository;
 using DataAccess.Repositories.NewsRepository;
 using DataAccess.Repositories.PublicationRepository;

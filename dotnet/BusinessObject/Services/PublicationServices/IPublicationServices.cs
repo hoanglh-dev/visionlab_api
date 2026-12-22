@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 using BusinessObject.DTOs.Publication;
 using BusinessObject.Models;
