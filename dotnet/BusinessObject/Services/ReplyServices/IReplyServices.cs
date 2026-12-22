@@ -8,8 +8,8 @@ namespace BusinessObject.Services.ReplyServices
     {
         Task<ResultModel> GetAllRepliesByCommentId(Guid commentId);
         Task<ResultModel> GetReplyById(Guid id);
-        Task<ResultModel> CreateReply(ReplyCreateDto replyCreateDto);
-        Task<ResultModel> UpdateReply(Guid id, ReplyUpdateDto replyUpdateDto);
-        Task<ResultModel> DeleteReply(Guid id);
+        Task<ResultModel> CreateReply(ReplyCreateDto replyCreateDto, string userId, string authorName);
+        Task<ResultModel> UpdateReply(Guid id, ReplyUpdateDto replyUpdateDto, string userId, bool isAdmin);
+        Task<ResultModel> DeleteReply(Guid id, string userId, bool isAdmin);
     }
 }

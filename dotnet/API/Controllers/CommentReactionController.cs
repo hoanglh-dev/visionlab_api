@@ -1,5 +1,5 @@
-
 using BusinessObject.DTOs.CommentReaction;
+using BusinessObject.Models;
 using BusinessObject.Services.CommentReactionServices;
 
 using Microsoft.AspNetCore.Authorization;
@@ -17,6 +17,17 @@ namespace API.Controllers
             _commentReactionServices = commentReactionServices;
         }
 
+        private (string UserId, bool IsAdmin) CurrentUser()
+        {
+            return (
+                User.FindFirst("userid")?.Value ?? string.Empty,
+                User.FindFirst("role")?.Value == "Admin"
+            );
+        }
+
+        private IActionResult FromResult(ResultModel result) =>
+            result.IsSuccess ? Ok(result) : StatusCode(result.Code, result);
+
         [HttpGet("comment/{commentId}")]
         public async Task<IActionResult> GetAllCommentReactionsByCommentId(Guid commentId)
         {
@@ -31,27 +42,31 @@ namespace API.Controllers
             return Ok(result);
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> CreateCommentReaction([FromBody] CommentReactionCreateDto commentReactionCreateDto)
         {
-            var result = await _commentReactionServices.CreateCommentReaction(commentReactionCreateDto);
-            return Ok(result);
+            var user = CurrentUser();
+            var result = await _commentReactionServices.CreateCommentReaction(commentReactionCreateDto, user.UserId);
+            return FromResult(result);
         }
 
         [Authorize]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateCommentReaction(Guid id, [FromBody] CommentReactionUpdateDto commentReactionUpdateDto)
         {
-            var result = await _commentReactionServices.UpdateCommentReaction(id, commentReactionUpdateDto);
-            return Ok(result);
+            var user = CurrentUser();
+            var result = await _commentReactionServices.UpdateCommentReaction(id, commentReactionUpdateDto, user.UserId, user.IsAdmin);
+            return FromResult(result);
         }
 
         [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCommentReaction(Guid id)
         {
-            var result = await _commentReactionServices.DeleteCommentReaction(id);
-            return Ok(result);
+            var user = CurrentUser();
+            var result = await _commentReactionServices.DeleteCommentReaction(id, user.UserId, user.IsAdmin);
+            return FromResult(result);
         }
     }
-} 
+}

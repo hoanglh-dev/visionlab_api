@@ -1,5 +1,5 @@
-
 using BusinessObject.DTOs.Reply;
+using BusinessObject.Models;
 using BusinessObject.Services.ReplyServices;
 
 using Microsoft.AspNetCore.Authorization;
@@ -17,6 +17,18 @@ namespace API.Controllers
             _replyServices = replyServices;
         }
 
+        private (string UserId, string Name, bool IsAdmin) CurrentUser()
+        {
+            return (
+                User.FindFirst("userid")?.Value ?? string.Empty,
+                User.FindFirst("name")?.Value ?? "Anonymous",
+                User.FindFirst("role")?.Value == "Admin"
+            );
+        }
+
+        private IActionResult FromResult(ResultModel result) =>
+            result.IsSuccess ? Ok(result) : StatusCode(result.Code, result);
+
         [HttpGet("comment/{commentId}")]
         public async Task<IActionResult> GetAllRepliesByCommentId(Guid commentId)
         {
@@ -31,27 +43,31 @@ namespace API.Controllers
             return Ok(result);
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> CreateReply([FromBody] ReplyCreateDto replyCreateDto)
         {
-            var result = await _replyServices.CreateReply(replyCreateDto);
-            return Ok(result);
+            var user = CurrentUser();
+            var result = await _replyServices.CreateReply(replyCreateDto, user.UserId, user.Name);
+            return FromResult(result);
         }
 
         [Authorize]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateReply(Guid id, [FromBody] ReplyUpdateDto replyUpdateDto)
         {
-            var result = await _replyServices.UpdateReply(id, replyUpdateDto);
-            return Ok(result);
+            var user = CurrentUser();
+            var result = await _replyServices.UpdateReply(id, replyUpdateDto, user.UserId, user.IsAdmin);
+            return FromResult(result);
         }
 
         [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteReply(Guid id)
         {
-            var result = await _replyServices.DeleteReply(id);
-            return Ok(result);
+            var user = CurrentUser();
+            var result = await _replyServices.DeleteReply(id, user.UserId, user.IsAdmin);
+            return FromResult(result);
         }
     }
 }

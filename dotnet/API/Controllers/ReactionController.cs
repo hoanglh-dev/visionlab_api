@@ -1,5 +1,5 @@
-
 using BusinessObject.DTOs.Reaction;
+using BusinessObject.Models;
 using BusinessObject.Services.ReactionServices;
 
 using Microsoft.AspNetCore.Authorization;
@@ -17,6 +17,17 @@ namespace API.Controllers
             _reactionServices = reactionServices;
         }
 
+        private (string UserId, bool IsAdmin) CurrentUser()
+        {
+            return (
+                User.FindFirst("userid")?.Value ?? string.Empty,
+                User.FindFirst("role")?.Value == "Admin"
+            );
+        }
+
+        private IActionResult FromResult(ResultModel result) =>
+            result.IsSuccess ? Ok(result) : StatusCode(result.Code, result);
+
         [HttpGet("news/{newsId}")]
         public async Task<IActionResult> GetAllReactionsByNewsId(Guid newsId)
         {
@@ -31,27 +42,31 @@ namespace API.Controllers
             return Ok(result);
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> CreateReaction([FromBody] ReactionCreateDto reactionCreateDto)
         {
-            var result = await _reactionServices.CreateReaction(reactionCreateDto);
-            return Ok(result);
+            var user = CurrentUser();
+            var result = await _reactionServices.CreateReaction(reactionCreateDto, user.UserId);
+            return FromResult(result);
         }
 
         [Authorize]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateReaction(Guid id, [FromBody] ReactionUpdateDto reactionUpdateDto)
         {
-            var result = await _reactionServices.UpdateReaction(id, reactionUpdateDto);
-            return Ok(result);
+            var user = CurrentUser();
+            var result = await _reactionServices.UpdateReaction(id, reactionUpdateDto, user.UserId, user.IsAdmin);
+            return FromResult(result);
         }
 
         [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteReaction(Guid id)
         {
-            var result = await _reactionServices.DeleteReaction(id);
-            return Ok(result);
+            var user = CurrentUser();
+            var result = await _reactionServices.DeleteReaction(id, user.UserId, user.IsAdmin);
+            return FromResult(result);
         }
     }
 }

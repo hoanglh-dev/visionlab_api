@@ -32,14 +32,14 @@ namespace BusinessObject.Services.ReactionServices
             return new ResultModel { IsSuccess = true, Code = 200, Data = reactionDto };
         }
 
-        public async Task<ResultModel> CreateReaction(ReactionCreateDto reactionCreateDto)
+        public async Task<ResultModel> CreateReaction(ReactionCreateDto reactionCreateDto, string userId)
         {
             var reaction = new Reaction
             {
                 Id = Guid.NewGuid(),
                 NewsId = reactionCreateDto.NewsId,
                 ReactionType = reactionCreateDto.ReactionType,
-                Token = reactionCreateDto.Token,
+                Token = userId,
                 CreatedAt = DateTime.Now,
                 IsDeleted = false
             };
@@ -48,24 +48,27 @@ namespace BusinessObject.Services.ReactionServices
             return new ResultModel { IsSuccess = true, Code = 201, Message = "Reaction created", Data = reaction.Id };
         }
 
-        public async Task<ResultModel> UpdateReaction(Guid id, ReactionUpdateDto reactionUpdateDto)
+        public async Task<ResultModel> UpdateReaction(Guid id, ReactionUpdateDto reactionUpdateDto, string userId, bool isAdmin)
         {
             var existing = await _reactionRepository.Get(id);
             if (existing == null || (existing.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Reaction not found" };
+            if (!isAdmin && existing.Token != userId)
+                return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
 
             existing.ReactionType = reactionUpdateDto.ReactionType;
-            existing.Token = reactionUpdateDto.Token;
 
             await _reactionRepository.Update(existing);
             return new ResultModel { IsSuccess = true, Code = 200, Message = "Reaction updated" };
         }
 
-        public async Task<ResultModel> DeleteReaction(Guid id)
+        public async Task<ResultModel> DeleteReaction(Guid id, string userId, bool isAdmin)
         {
             var reaction = await _reactionRepository.Get(id);
             if (reaction == null || (reaction.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Reaction not found" };
+            if (!isAdmin && reaction.Token != userId)
+                return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
             reaction.IsDeleted = true;
             await _reactionRepository.Update(reaction);
             return new ResultModel { IsSuccess = true, Code = 200, Message = "Reaction deleted" };
@@ -78,7 +81,6 @@ namespace BusinessObject.Services.ReactionServices
                 Id = reaction.Id,
                 NewsId = reaction.NewsId,
                 ReactionType = reaction.ReactionType,
-                Token = reaction.Token,
                 IsDeleted = reaction.IsDeleted,
                 CreatedAt = reaction.CreatedAt
             };

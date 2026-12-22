@@ -8,8 +8,8 @@ namespace BusinessObject.Services.ReactionServices
     {
         Task<ResultModel> GetAllReactionsByNewsId(Guid newsId);
         Task<ResultModel> GetReactionById(Guid id);
-        Task<ResultModel> CreateReaction(ReactionCreateDto reactionCreateDto);
-        Task<ResultModel> UpdateReaction(Guid id, ReactionUpdateDto reactionUpdateDto);
-        Task<ResultModel> DeleteReaction(Guid id);
+        Task<ResultModel> CreateReaction(ReactionCreateDto reactionCreateDto, string userId);
+        Task<ResultModel> UpdateReaction(Guid id, ReactionUpdateDto reactionUpdateDto, string userId, bool isAdmin);
+        Task<ResultModel> DeleteReaction(Guid id, string userId, bool isAdmin);
     }
 }

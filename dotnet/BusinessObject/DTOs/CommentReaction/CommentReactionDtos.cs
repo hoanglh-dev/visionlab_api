@@ -1,33 +1,27 @@
-
+using System.ComponentModel.DataAnnotations;
 
 namespace BusinessObject.DTOs.CommentReaction
 {
     public class CommentReactionCreateDto
     {
         public Guid CommentId { get; set; }
-        public string ReactionType { get; set; } = null!;
-        public string? Token { get; set; }
-    }
-}
 
-namespace BusinessObject.DTOs.CommentReaction
-{
+        [Required]
+        public string ReactionType { get; set; } = null!;
+    }
+
     public class CommentReactionDto
     {
         public Guid Id { get; set; }
         public Guid CommentId { get; set; }
         public string ReactionType { get; set; } = null!;
-        public string? Token { get; set; }
         public bool? IsDeleted { get; set; }
         public DateTime? CreatedAt { get; set; }
     }
-}
 
-namespace BusinessObject.DTOs.CommentReaction
-{
     public class CommentReactionUpdateDto
     {
+        [Required]
         public string ReactionType { get; set; } = null!;
-        public string? Token { get; set; }
     }
 }

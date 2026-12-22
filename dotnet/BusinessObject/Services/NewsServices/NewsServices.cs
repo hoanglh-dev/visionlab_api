@@ -345,7 +345,6 @@ namespace BusinessObject.Services.NewsServices
                             CommentId = r.CommentId,
                             AuthorName = r.AuthorName,
                             Content = r.Content,
-                            Token = r.Token,
                             IsDeleted = r.IsDeleted,
                             CreatedAt = r.CreatedAt
                         }) ?? Enumerable.Empty<ReplyDto>())
@@ -357,7 +356,6 @@ namespace BusinessObject.Services.NewsServices
                         Id = r.Id,
                         NewsId = r.NewsId,
                         ReactionType = r.ReactionType,
-                        Token = r.Token,
                         IsDeleted = r.IsDeleted,
                         CreatedAt = r.CreatedAt
                     }).ToList() ?? new List<ReactionDto>(),
@@ -369,7 +367,6 @@ namespace BusinessObject.Services.NewsServices
                             Id = cr.Id,
                             CommentId = cr.CommentId,
                             ReactionType = cr.ReactionType,
-                            Token = cr.Token,
                             IsDeleted = cr.IsDeleted,
                             CreatedAt = cr.CreatedAt
                         }) ?? Enumerable.Empty<CommentReactionDto>())
