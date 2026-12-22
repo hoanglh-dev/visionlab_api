@@ -25,7 +25,7 @@ namespace API.Controllers
             }
 
             var result = await _searchServices.SearchAll(keyword);
-            return Ok(result);
+            return this.FromResult(result);
         }
     }
 } 

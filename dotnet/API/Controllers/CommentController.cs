@@ -33,14 +33,14 @@ namespace API.Controllers
         public async Task<IActionResult> GetAllCommentsByNewsId(Guid newsId)
         {
             var result = await _commentServices.GetAllCommentsByNewsId(newsId);
-            return Ok(result);
+            return this.FromResult(result);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetCommentById(Guid id)
         {
             var result = await _commentServices.GetCommentById(id);
-            return Ok(result);
+            return this.FromResult(result);
         }
 
         [Authorize]

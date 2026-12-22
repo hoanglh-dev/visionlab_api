@@ -22,14 +22,14 @@ namespace API.Controllers
         public async Task<IActionResult> GetAllProducts()
         {
             var result = await _productServices.GetAllProducts();
-            return StatusCode(result.Code, result);
+            return this.FromResult(result);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetProductById(string id)
         {
             var result = await _productServices.GetProductById(id);
-            return StatusCode(result.Code, result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -37,7 +37,7 @@ namespace API.Controllers
         public async Task<IActionResult> CreateProduct([FromBody] ProductCreateDto productDto)
         {
             var result = await _productServices.CreateProduct(productDto);
-            return StatusCode(result.Code, result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -45,7 +45,7 @@ namespace API.Controllers
         public async Task<IActionResult> UpdateProduct(Guid id, [FromBody] ProductUpdateDto productDto)
         {
             var result = await _productServices.UpdateProduct(id, productDto);
-            return StatusCode(result.Code, result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -53,7 +53,7 @@ namespace API.Controllers
         public async Task<IActionResult> DeleteProduct(Guid id)
         {
             var result = await _productServices.DeleteProduct(id);
-            return StatusCode(result.Code, result);
+            return this.FromResult(result);
         }
     }
 } 

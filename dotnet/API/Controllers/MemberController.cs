@@ -22,21 +22,21 @@ namespace API.Controllers
         public async Task<IActionResult> GetAllMembers([FromQuery] string? memberType = null, [FromQuery] string? keyword = null)
         {
             var result = await _memberServices.GetAllMembers(memberType, keyword);
-            return Ok(result);
+            return this.FromResult(result);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetMemberById(string id)
         {
             var result = await _memberServices.GetMemberById(id);
-            return Ok(result);
+            return this.FromResult(result);
         }
 
         [HttpGet("type/{memberType}")]
         public async Task<IActionResult> GetMembersByType(string memberType)
         {
             var result = await _memberServices.GetMembersByType(memberType);
-            return Ok(result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -44,7 +44,7 @@ namespace API.Controllers
         public async Task<IActionResult> CreateMember(MemberCreateDto memberDto)
         {
             var result = await _memberServices.CreateMember(memberDto);
-            return Ok(result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -52,7 +52,7 @@ namespace API.Controllers
         public async Task<IActionResult> UpdateMember(Guid id, MemberUpdateDto memberDto)
         {
             var result = await _memberServices.UpdateMember(id, memberDto);
-            return Ok(result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -60,7 +60,7 @@ namespace API.Controllers
         public async Task<IActionResult> DeleteMember(Guid id)
         {
             var result = await _memberServices.DeleteMember(id);
-            return Ok(result);
+            return this.FromResult(result);
         }
     }
 }

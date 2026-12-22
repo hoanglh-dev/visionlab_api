@@ -22,21 +22,21 @@ namespace API.Controllers
         public async Task<IActionResult> GetAllPublicationTypes()
         {
             var result = await _publicationTypeServices.GetAllPublicationTypes();
-            return Ok(result);
+            return this.FromResult(result);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetPublicationTypeById(Guid id)
         {
             var result = await _publicationTypeServices.GetPublicationTypeById(id);
-            return Ok(result);
+            return this.FromResult(result);
         }
 
         [HttpGet("name/{typeName}")]
         public async Task<IActionResult> GetPublicationTypeByName(string typeName)
         {
             var result = await _publicationTypeServices.GetPublicationTypeByName(typeName);
-            return Ok(result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -44,7 +44,7 @@ namespace API.Controllers
         public async Task<IActionResult> CreatePublicationType(PublicationTypeCreateDto typeDto)
         {
             var result = await _publicationTypeServices.CreatePublicationType(typeDto);
-            return Ok(result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -52,7 +52,7 @@ namespace API.Controllers
         public async Task<IActionResult> UpdatePublicationType(Guid id, PublicationTypeDto typeDto)
         {
             var result = await _publicationTypeServices.UpdatePublicationType(id, typeDto);
-            return Ok(result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -60,7 +60,7 @@ namespace API.Controllers
         public async Task<IActionResult> DeletePublicationType(Guid id)
         {
             var result = await _publicationTypeServices.DeletePublicationType(id);
-            return Ok(result);
+            return this.FromResult(result);
         }
     }
 }

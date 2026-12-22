@@ -22,28 +22,28 @@ namespace API.Controllers
         public async Task<IActionResult> GetAllCategories()
         {
             var result = await _newsCategoryServices.GetAllCategories();
-            return Ok(result);
+            return this.FromResult(result);
         }
         
         [HttpGet("{id}")]
         public async Task<IActionResult> GetCategoryById(Guid id)
         {
             var result = await _newsCategoryServices.GetCategoryById(id);
-            return Ok(result);
+            return this.FromResult(result);
         }
         
         [HttpGet("slug/{slug}")]
         public async Task<IActionResult> GetCategoryBySlug(string slug)
         {
             var result = await _newsCategoryServices.GetCategoryBySlug(slug);
-            return Ok(result);
+            return this.FromResult(result);
         }
         
         [HttpGet("name/{name}")]
         public async Task<IActionResult> GetCategoryByName(string name)
         {
             var result = await _newsCategoryServices.GetCategoryByName(name);
-            return Ok(result);
+            return this.FromResult(result);
         }
         
         [Authorize]
@@ -51,7 +51,7 @@ namespace API.Controllers
         public async Task<IActionResult> CreateCategory(NewsCategoryCreateDto categoryDto)
         {
             var result = await _newsCategoryServices.CreateCategory(categoryDto);
-            return Ok(result);
+            return this.FromResult(result);
         }
         
         [Authorize]
@@ -59,7 +59,7 @@ namespace API.Controllers
         public async Task<IActionResult> UpdateCategory(Guid id, NewsCategoryUpdateDto categoryDto)
         {
             var result = await _newsCategoryServices.UpdateCategory(id, categoryDto);
-            return Ok(result);
+            return this.FromResult(result);
         }
         
         [Authorize]
@@ -67,7 +67,7 @@ namespace API.Controllers
         public async Task<IActionResult> DeleteCategory(Guid id)
         {
             var result = await _newsCategoryServices.DeleteCategory(id);
-            return Ok(result);
+            return this.FromResult(result);
         }
     }
 } 

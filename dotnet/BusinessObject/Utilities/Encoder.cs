@@ -7,7 +7,7 @@ namespace BusinessObject.Utilities
 {
     public class Encoder
     {
-        private const int BcryptWorkFactor = 10;
+        private const int BcryptWorkFactor = 12;
 
         public static CreateHashPasswordDTO CreateHashPassword(string password)
         {

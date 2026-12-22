@@ -22,14 +22,14 @@ namespace API.Controllers
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
             var result = await _accountServices.Login(request.Email, request.Password);
-            return Ok(result);
+            return this.FromResult(result);
         }
         [Authorize(Policy = "Admin")]
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
             var result = await _accountServices.Register(request);
-            return Ok(result);
+            return this.FromResult(result);
         }
     }
 }

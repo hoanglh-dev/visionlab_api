@@ -1,10 +1,5 @@
-
 namespace BusinessObject.Helpers
 {
-    public class AppConfig
-    {
-        public JwtSettings JwtSettings { get; set; } = new();
-    }
     public class JwtSettings
     {
         public string SecretKey { get; set; } = string.Empty;
