@@ -1,5 +1,6 @@
 using BusinessObject.DTOs;
 using BusinessObject.Models;
+using BusinessObject.Services.TokenServices;
 using BusinessObject.Utilities;
 
 using DataAccess.Models;
@@ -10,9 +11,11 @@ namespace BusinessObject.Services.AccountServices
     public class AccountServices : IAccountServices
     {
         private readonly IAccountRepository _accountRepository;
-        public AccountServices(IAccountRepository accountRepository)
+        private readonly IJwtTokenService _jwtTokenService;
+        public AccountServices(IAccountRepository accountRepository, IJwtTokenService jwtTokenService)
         {
             _accountRepository = accountRepository;
+            _jwtTokenService = jwtTokenService;
         }
 
         public async Task<ResultModel> Login(string email, string password)
@@ -33,7 +36,7 @@ namespace BusinessObject.Services.AccountServices
                 account.Salt = upgraded.Salt;
                 await _accountRepository.Update(account);
             }
-            var token = Encoder.GenerateJWT(account);
+            var token = _jwtTokenService.Generate(account);
                 return new ResultModel { IsSuccess = true, Code = 200, Message = "Login successful", Data = new { Token = token, Account = new { account.Id, account.Email, account.Name, Role = string.IsNullOrWhiteSpace(account.Role) ? "Editor" : account.Role } } };
         }
 

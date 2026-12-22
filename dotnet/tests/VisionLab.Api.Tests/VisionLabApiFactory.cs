@@ -20,12 +20,6 @@ public class VisionLabApiFactory : WebApplicationFactory<Program>
 
     private static bool _databaseReady;
 
-    public VisionLabApiFactory()
-    {
-        Environment.SetEnvironmentVariable("JwtSettings__SecretKey", JwtSecret);
-        Environment.SetEnvironmentVariable("JwtSettings__Issuer", "visionlab-test");
-    }
-
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");

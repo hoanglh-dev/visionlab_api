@@ -1,29 +1,12 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
 using BusinessObject.DTOs;
-using BusinessObject.Helpers;
-
-using DataAccess.Models;
-
-using Microsoft.IdentityModel.Tokens;
 
 namespace BusinessObject.Utilities
 {
     public class Encoder
     {
-        private static readonly JwtSecurityTokenHandler _tokenHandler = new JwtSecurityTokenHandler();
-        private static readonly AppConfig _appConfig;
-
-        static Encoder()
-        {
-            _appConfig = ConfigurationHelper.LoadConfiguration();
-            _tokenHandler = new JwtSecurityTokenHandler();
-        }
-
-
         private const int BcryptWorkFactor = 10;
 
         public static CreateHashPasswordDTO CreateHashPassword(string password)
@@ -63,33 +46,6 @@ namespace BusinessObject.Utilities
             catch (BCrypt.Net.SaltParseException) { return false; }
         }
 
-
-        public static string GenerateJWT(Account user)
-        {
-            var key = _appConfig.JwtSettings.SecretKey;
-            var issuer = _appConfig.JwtSettings.Issuer;
-
-            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
-            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
-
-            var claims = new List<Claim>
-        {
-            new Claim("userid", user.Id.ToString()),
-            new Claim("email", user.Email ?? string.Empty),
-            new Claim("name", user.Name ?? string.Empty),
-            new Claim("role", string.IsNullOrWhiteSpace(user.Role) ? "Editor" : user.Role),
-        };
-
-            var token = new JwtSecurityToken(
-                issuer: issuer,
-                audience: issuer,
-                claims: claims,
-                expires: DateTime.Now.AddDays(7),
-                signingCredentials: credentials
-            );
-
-            return _tokenHandler.WriteToken(token);
-        }
 
         public static string GenerateRandomPassword(int length = 12)
         {

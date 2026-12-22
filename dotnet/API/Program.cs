@@ -3,6 +3,8 @@ using System.Text;
 using API.Middleware;
 
 using BusinessObject.Services.AccountServices;
+using BusinessObject.Services.TokenServices;
+using BusinessObject.Helpers;
 using BusinessObject.Services.CommentReactionServices;
 using BusinessObject.Services.CommentServices;
 using BusinessObject.Services.MemberServices;
@@ -105,7 +107,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateAudience = true,
             ValidateIssuerSigningKey = true,
             ValidIssuer = builder.Configuration["JwtSettings:Issuer"],
-            ValidAudience = builder.Configuration["JwtSettings:Issuer"],
+            ValidAudience = builder.Configuration["JwtSettings:Audience"],
+            ClockSkew = TimeSpan.Zero,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JwtSettings:SecretKey"] ?? throw new InvalidOperationException("JWT Secret Key is not configured.")))
         };
     });
@@ -144,6 +147,8 @@ builder.Services.AddSingleton(storageSettings);
 builder.Services.AddSingleton<IStorageService, R2StorageService>();
 
 // Add Services
+builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
+builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IAccountServices, AccountServices>();
 builder.Services.AddScoped<INewsServices, NewsServices>();
 builder.Services.AddScoped<IPublicationServices, PublicationServices>();
