@@ -126,9 +126,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 }
                 var current = await db.Accounts
                     .Where(a => a.Id == accountId)
-                    .Select(a => a.TokenVersion)
+                    .Select(a => (int?)a.TokenVersion)
                     .FirstOrDefaultAsync();
-                if (current != tokenVersion) context.Fail("Unauthorized");
+                if (current == null || current != tokenVersion) context.Fail("Unauthorized");
             }
         };
     });

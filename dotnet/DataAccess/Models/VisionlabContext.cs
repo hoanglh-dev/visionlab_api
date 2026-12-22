@@ -13,6 +13,27 @@ public partial class VisionlabContext : DbContext
     {
     }
 
+    public override int SaveChanges()
+    {
+        BumpVersions();
+        return base.SaveChanges();
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        BumpVersions();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    // Every modified versioned entity moves forward, whatever repository path wrote it.
+    private void BumpVersions()
+    {
+        foreach (var entry in ChangeTracker.Entries<IVersioned>())
+        {
+            if (entry.State == EntityState.Modified) entry.Entity.Version++;
+        }
+    }
+
     public virtual DbSet<Account> Accounts { get; set; }
     public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
     public virtual DbSet<Alumnus> Alumni { get; set; }

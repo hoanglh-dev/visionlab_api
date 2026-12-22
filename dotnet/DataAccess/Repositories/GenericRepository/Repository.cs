@@ -48,7 +48,6 @@ var idProperty = entity.GetType().GetProperty("Id")
 
         public virtual async Task<bool> Update(T entity)
         {
-            if (entity is IVersioned versioned) versioned.Version++;
             _ = _entities.Update(entity);
             _ = await context.SaveChangesAsync();
 #pragma warning disable CS8605 // Unboxing a possibly null value.
