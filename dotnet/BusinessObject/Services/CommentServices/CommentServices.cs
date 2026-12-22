@@ -1,5 +1,6 @@
 
 using BusinessObject.DTOs.Comment;
+using BusinessObject.Helpers;
 using BusinessObject.Models;
 
 using DataAccess.Models;
@@ -18,12 +19,23 @@ namespace BusinessObject.Services.CommentServices
             _newsRepository = newsRepository;
         }
 
-        public async Task<ResultModel> GetAllCommentsByNewsId(Guid newsId)
+        public async Task<ResultModel> GetAllCommentsByNewsId(Guid newsId, int page = 1, int pageSize = 20)
         {
-            var comments = await _commentRepository.GetAllCommentsByNewsId(newsId);
-            var filtered = comments.Where(c => c.NewsId == newsId && (c.IsDeleted == null || c.IsDeleted == false)).ToList();
-            var commentDtos = filtered.Select(c => MapToDto(c)).ToList();
-            return new ResultModel { IsSuccess = true, Code = 200, Data = commentDtos };
+            var (currentPage, size, skip, take) = PageQuery.Normalize(page, pageSize);
+            var (comments, total) = await _commentRepository.GetAllCommentsByNewsId(newsId, skip, take);
+            var commentDtos = comments.Select(c => MapToDto(c)).ToList();
+            return new ResultModel
+            {
+                IsSuccess = true,
+                Code = 200,
+                Data = new PagedResult<CommentDto>
+                {
+                    Items = commentDtos,
+                    Page = currentPage,
+                    PageSize = size,
+                    Total = total
+                }
+            };
         }
 
         public async Task<ResultModel> GetCommentById(Guid id)

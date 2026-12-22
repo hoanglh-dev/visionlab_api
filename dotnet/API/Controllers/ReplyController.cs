@@ -22,9 +22,9 @@ namespace API.Controllers
             result.IsSuccess ? Ok(result) : StatusCode(result.Code, result);
 
         [HttpGet("comment/{commentId}")]
-        public async Task<IActionResult> GetAllRepliesByCommentId(Guid commentId)
+        public async Task<IActionResult> GetAllRepliesByCommentId(Guid commentId, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
-            var result = await _replyServices.GetAllRepliesByCommentId(commentId);
+            var result = await _replyServices.GetAllRepliesByCommentId(commentId, page, pageSize);
             return this.FromResult(result);
         }
 

@@ -1,5 +1,6 @@
 
 using BusinessObject.DTOs.Reaction;
+using BusinessObject.Helpers;
 using BusinessObject.Models;
 
 using DataAccess.Models;
@@ -15,12 +16,23 @@ namespace BusinessObject.Services.ReactionServices
             _reactionRepository = reactionRepository;
         }
 
-        public async Task<ResultModel> GetAllReactionsByNewsId(Guid newsId)
+        public async Task<ResultModel> GetAllReactionsByNewsId(Guid newsId, int page = 1, int pageSize = 20)
         {
-            var reactions = await _reactionRepository.GetAllReactionsByNewsId(newsId);
-            var filtered = reactions.Where(r => r.NewsId == newsId && (r.IsDeleted == null || r.IsDeleted == false)).ToList();
-            var reactionDtos = filtered.Select(r => MapToDto(r)).ToList();
-            return new ResultModel { IsSuccess = true, Code = 200, Data = reactionDtos };
+            var (currentPage, size, skip, take) = PageQuery.Normalize(page, pageSize);
+            var (reactions, total) = await _reactionRepository.GetAllReactionsByNewsId(newsId, skip, take);
+            var reactionDtos = reactions.Select(r => MapToDto(r)).ToList();
+            return new ResultModel
+            {
+                IsSuccess = true,
+                Code = 200,
+                Data = new PagedResult<ReactionDto>
+                {
+                    Items = reactionDtos,
+                    Page = currentPage,
+                    PageSize = size,
+                    Total = total
+                }
+            };
         }
 
         public async Task<ResultModel> GetReactionById(Guid id)

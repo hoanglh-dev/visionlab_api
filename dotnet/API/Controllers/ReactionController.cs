@@ -22,9 +22,9 @@ namespace API.Controllers
             result.IsSuccess ? Ok(result) : StatusCode(result.Code, result);
 
         [HttpGet("news/{newsId}")]
-        public async Task<IActionResult> GetAllReactionsByNewsId(Guid newsId)
+        public async Task<IActionResult> GetAllReactionsByNewsId(Guid newsId, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
-            var result = await _reactionServices.GetAllReactionsByNewsId(newsId);
+            var result = await _reactionServices.GetAllReactionsByNewsId(newsId, page, pageSize);
             return this.FromResult(result);
         }
 

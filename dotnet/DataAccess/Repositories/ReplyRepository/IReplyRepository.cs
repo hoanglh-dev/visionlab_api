@@ -5,6 +5,6 @@ namespace DataAccess.Repositories.ReplyRepository
 {
     public interface IReplyRepository : IRepository<Reply>
     {
-        Task<IEnumerable<Reply>> GetAllRepliesByCommentId(Guid commentId);
+        Task<(List<Reply> Items, int Total)> GetAllRepliesByCommentId(Guid commentId, int skip, int take);
     }
 }

@@ -13,9 +13,14 @@ namespace DataAccess.Repositories.ReactionRepository
             _context = context;
         }
 
-        public async Task<IEnumerable<Reaction>> GetAllReactionsByNewsId(Guid newsId)
+        public async Task<(List<Reaction> Items, int Total)> GetAllReactionsByNewsId(Guid newsId, int skip, int take)
         {
-            return await _context.Reactions.Where(r => r.NewsId == newsId).ToListAsync();
+            var query = _context.Reactions
+                .Where(r => r.NewsId == newsId && (r.IsDeleted == null || r.IsDeleted == false))
+                .AsNoTracking();
+            var total = await query.CountAsync();
+            var items = await query.Skip(skip).Take(take).ToListAsync();
+            return (items, total);
         }
     }
 }

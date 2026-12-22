@@ -13,9 +13,14 @@ namespace DataAccess.Repositories.CommentRepository
             _context = context;
         }
 
-        public async Task<IEnumerable<Comment>> GetAllCommentsByNewsId(Guid newsId)
+        public async Task<(List<Comment> Items, int Total)> GetAllCommentsByNewsId(Guid newsId, int skip, int take)
         {
-            return await _context.Comments.Where(c => c.NewsId == newsId).ToListAsync();
+            var query = _context.Comments
+                .Where(c => c.NewsId == newsId && (c.IsDeleted == null || c.IsDeleted == false))
+                .AsNoTracking();
+            var total = await query.CountAsync();
+            var items = await query.Skip(skip).Take(take).ToListAsync();
+            return (items, total);
         }
     }
 }

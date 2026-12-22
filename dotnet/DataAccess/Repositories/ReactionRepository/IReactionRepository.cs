@@ -5,6 +5,6 @@ namespace DataAccess.Repositories.ReactionRepository
 {
     public interface IReactionRepository : IRepository<Reaction>
     {
-        Task<IEnumerable<Reaction>> GetAllReactionsByNewsId(Guid newsId);
+        Task<(List<Reaction> Items, int Total)> GetAllReactionsByNewsId(Guid newsId, int skip, int take);
     }
 }

@@ -171,6 +171,11 @@ public class ApiIntegrationTests : IClassFixture<VisionLabApiFactory>
         var createdBody = await created.Content.ReadFromJsonAsync<JsonElement>();
         var commentId = createdBody.GetProperty("data").GetGuid();
 
+        var listed = await author.GetAsync($"/api/Comment/news/{newsId}?page=1&pageSize=1");
+        var listedBody = await listed.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(1, listedBody.GetProperty("data").GetProperty("items").GetArrayLength());
+        Assert.Equal(1, listedBody.GetProperty("data").GetProperty("pageSize").GetInt32());
+
         using (var afterCreate = _factory.Services.CreateScope())
         {
             var db = afterCreate.ServiceProvider.GetRequiredService<VisionlabContext>();

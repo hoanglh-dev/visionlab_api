@@ -1,5 +1,6 @@
 
 using BusinessObject.DTOs.Reply;
+using BusinessObject.Helpers;
 using BusinessObject.Models;
 
 using DataAccess.Models;
@@ -15,12 +16,23 @@ namespace BusinessObject.Services.ReplyServices
             _replyRepository = replyRepository;
         }
 
-        public async Task<ResultModel> GetAllRepliesByCommentId(Guid commentId)
+        public async Task<ResultModel> GetAllRepliesByCommentId(Guid commentId, int page = 1, int pageSize = 20)
         {
-            var replies = await _replyRepository.GetAllRepliesByCommentId(commentId);
-            var filtered = replies.Where(r => r.CommentId == commentId && (r.IsDeleted == null || r.IsDeleted == false)).ToList();
-            var replyDtos = filtered.Select(r => MapToDto(r)).ToList();
-            return new ResultModel { IsSuccess = true, Code = 200, Data = replyDtos };
+            var (currentPage, size, skip, take) = PageQuery.Normalize(page, pageSize);
+            var (replies, total) = await _replyRepository.GetAllRepliesByCommentId(commentId, skip, take);
+            var replyDtos = replies.Select(r => MapToDto(r)).ToList();
+            return new ResultModel
+            {
+                IsSuccess = true,
+                Code = 200,
+                Data = new PagedResult<ReplyDto>
+                {
+                    Items = replyDtos,
+                    Page = currentPage,
+                    PageSize = size,
+                    Total = total
+                }
+            };
         }
 
         public async Task<ResultModel> GetReplyById(Guid id)
