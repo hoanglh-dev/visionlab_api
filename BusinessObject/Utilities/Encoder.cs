@@ -115,20 +115,5 @@ namespace BusinessObject.Utilities
             return new string(result);
         }
 
-        public static string? DecodeToken(string jwtToken, string claimType)
-        {
-            if (string.IsNullOrEmpty(jwtToken) || string.IsNullOrEmpty(claimType))
-                return null;
-
-            try
-            {
-                var token = _tokenHandler.ReadJwtToken(jwtToken);
-                return token.Claims.FirstOrDefault(c => c.Type == claimType)?.Value;
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
     }
 }

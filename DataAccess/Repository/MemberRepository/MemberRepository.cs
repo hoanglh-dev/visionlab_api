@@ -126,23 +126,8 @@ namespace DataAccess.Repository.MemberRepository
                 .FirstOrDefaultAsync(m => m.Id == id);
         }
 
-        public async Task RemoveStudent(Student student)
-        {
-            _context.Students.Remove(student);
-            await _context.SaveChangesAsync();
-        }
 
-        public async Task RemoveFaculty(Faculty faculty)
-        {
-            _context.Faculties.Remove(faculty);
-            await _context.SaveChangesAsync();
-        }
 
-        public async Task RemoveAlumnus(Alumnus alumnus)
-        {
-            _context.Alumni.Remove(alumnus);
-            await _context.SaveChangesAsync();
-        }
 
         public async Task Update(Member member)
         {

@@ -37,3 +37,5 @@ npm run db:migrate:remote
 Existing accounts were migrated as `Admin`. Accounts created through `/api/account/register` default to `Editor` unless an admin passes `"role": "Admin"`. Every authenticated account can manage content; only admins can create accounts.
 
 Login is limited to 10 failed attempts per email in a 15 minute window. Passwords use bcrypt, and the session is an HttpOnly cookie with a revocable token version.
+
+Comment and reaction mutations require an authenticated editor, and editors may moderate any entry; the anonymous `Token` field is kept for display, not authorization.

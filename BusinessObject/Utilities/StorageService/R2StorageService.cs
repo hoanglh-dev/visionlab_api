@@ -62,63 +62,7 @@ namespace BusinessObject.Utilities.StorageService
             return GenerateFileUrl(objectName);
         }
 
-        public async Task<Stream> DownloadFileFromStorage(string fileName, string filePath)
-        {
-            if (string.IsNullOrEmpty(fileName) || string.IsNullOrEmpty(filePath))
-                throw new ArgumentException("Invalid file name or path.");
 
-            var objectName = $"{filePath}/{fileName}";
-            var memoryStream = new MemoryStream();
-
-            try
-            {
-                var request = new GetObjectRequest
-                {
-                    BucketName = _bucketName,
-                    Key = objectName
-                };
-
-                using (var response = await _s3Client.GetObjectAsync(request))
-                {
-                    await response.ResponseStream.CopyToAsync(memoryStream);
-                }
-                memoryStream.Seek(0, SeekOrigin.Begin);
-            }
-            catch (AmazonS3Exception ex)
-            {
-                throw new Exception($"Error downloading file from R2 storage: {ex.Message}", ex);
-            }
-
-            return memoryStream;
-        }
-
-        public async Task<IEnumerable<string>> ListFilesFromStorage(string prefix)
-        {
-            if (string.IsNullOrEmpty(prefix)) 
-                throw new ArgumentException("Prefix cannot be empty", nameof(prefix));
-
-            var objectNames = new List<string>();
-            try
-            {
-                var request = new ListObjectsV2Request
-                {
-                    BucketName = _bucketName,
-                    Prefix = prefix
-                };
-
-                var response = await _s3Client.ListObjectsV2Async(request);
-                foreach (var obj in response.S3Objects)
-                {
-                    objectNames.Add(obj.Key.Replace(prefix + "/", ""));
-                }
-            }
-            catch (AmazonS3Exception ex)
-            {
-                throw new Exception($"Error listing files from R2 storage: {ex.Message}", ex);
-            }
-
-            return objectNames;
-        }
 
         public async Task<bool> RemoveFileFromStorage(string fileUrl)
         {

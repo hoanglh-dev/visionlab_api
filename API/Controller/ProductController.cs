@@ -5,7 +5,7 @@ using BusinessObject.Services.ProductServices;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 
-namespace API.Controllers
+namespace API.Controller
 {
     [Route("api/[controller]")]
     [ApiController]

@@ -13,8 +13,5 @@ namespace DataAccess.Repository.MemberRepository
         Task<List<Member>> GetMembersByType(string memberType);
         Task<Member> GetMemberById(Guid id);
         Task<Member?> GetBySlug(string slug);
-        Task RemoveStudent(Student student);
-        Task RemoveFaculty(Faculty faculty);
-        Task RemoveAlumnus(Alumnus alumnus);
     }
 }

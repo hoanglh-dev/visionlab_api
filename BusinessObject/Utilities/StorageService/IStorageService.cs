@@ -10,8 +10,6 @@ namespace BusinessObject.Utilities.StorageService
     {
         Task<List<string>> UploadFilesToStorage(List<IFormFile> files, string filePath);
         Task<string> UploadOneFileToStorage(IFormFile file, string filePath);
-        Task<Stream> DownloadFileFromStorage(string fileName, string filePath);
-        Task<IEnumerable<string>> ListFilesFromStorage(string prefix);
         Task<bool> RemoveFileFromStorage(string fileUrl);
 
         /// <summary>
