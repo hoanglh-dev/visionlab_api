@@ -23,13 +23,6 @@ namespace DataAccess.Repositories.ProductRepository
             return (items, total);
         }
 
-        public new async Task<IEnumerable<Product>> GetAll()
-        {
-            // Mới nhất trước để trang public và admin hiển thị đúng thứ tự.
-            return await _context.Products
-                .OrderByDescending(p => p.CreatedAt)
-                .ToListAsync();
-        }
 
         public async Task<Product?> GetBySlug(string slug)
         {

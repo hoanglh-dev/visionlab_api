@@ -1,5 +1,4 @@
 using BusinessObject.DTOs.Comment;
-using BusinessObject.Models;
 using BusinessObject.Services.CommentServices;
 
 using API.Extensions;
@@ -17,9 +16,6 @@ namespace API.Controllers
         {
             _commentServices = commentServices;
         }
-
-        private IActionResult FromResult(ResultModel result) =>
-            result.IsSuccess ? Ok(result) : StatusCode(result.Code, result);
 
         [HttpGet("news/{newsId}")]
         public async Task<IActionResult> GetAllCommentsByNewsId(Guid newsId, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
@@ -41,7 +37,7 @@ namespace API.Controllers
         {
             var user = User.CurrentUser();
             var result = await _commentServices.CreateComment(commentCreateDto, user.UserId, user.Name);
-            return FromResult(result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -50,7 +46,7 @@ namespace API.Controllers
         {
             var user = User.CurrentUser();
             var result = await _commentServices.UpdateComment(id, commentUpdateDto, user.UserId, user.IsAdmin);
-            return FromResult(result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -59,7 +55,7 @@ namespace API.Controllers
         {
             var user = User.CurrentUser();
             var result = await _commentServices.DeleteComment(id, user.UserId, user.IsAdmin);
-            return FromResult(result);
+            return this.FromResult(result);
         }
     }
 }

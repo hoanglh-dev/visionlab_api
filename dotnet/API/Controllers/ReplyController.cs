@@ -1,5 +1,4 @@
 using BusinessObject.DTOs.Reply;
-using BusinessObject.Models;
 using BusinessObject.Services.ReplyServices;
 
 using API.Extensions;
@@ -17,9 +16,6 @@ namespace API.Controllers
         {
             _replyServices = replyServices;
         }
-
-        private IActionResult FromResult(ResultModel result) =>
-            result.IsSuccess ? Ok(result) : StatusCode(result.Code, result);
 
         [HttpGet("comment/{commentId}")]
         public async Task<IActionResult> GetAllRepliesByCommentId(Guid commentId, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
@@ -41,7 +37,7 @@ namespace API.Controllers
         {
             var user = User.CurrentUser();
             var result = await _replyServices.CreateReply(replyCreateDto, user.UserId, user.Name);
-            return FromResult(result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -50,7 +46,7 @@ namespace API.Controllers
         {
             var user = User.CurrentUser();
             var result = await _replyServices.UpdateReply(id, replyUpdateDto, user.UserId, user.IsAdmin);
-            return FromResult(result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -59,7 +55,7 @@ namespace API.Controllers
         {
             var user = User.CurrentUser();
             var result = await _replyServices.DeleteReply(id, user.UserId, user.IsAdmin);
-            return FromResult(result);
+            return this.FromResult(result);
         }
     }
 }

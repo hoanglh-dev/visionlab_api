@@ -1,5 +1,4 @@
 using BusinessObject.DTOs.Reaction;
-using BusinessObject.Models;
 using BusinessObject.Services.ReactionServices;
 
 using API.Extensions;
@@ -17,9 +16,6 @@ namespace API.Controllers
         {
             _reactionServices = reactionServices;
         }
-
-        private IActionResult FromResult(ResultModel result) =>
-            result.IsSuccess ? Ok(result) : StatusCode(result.Code, result);
 
         [HttpGet("news/{newsId}")]
         public async Task<IActionResult> GetAllReactionsByNewsId(Guid newsId, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
@@ -41,7 +37,7 @@ namespace API.Controllers
         {
             var user = User.CurrentUser();
             var result = await _reactionServices.CreateReaction(reactionCreateDto, user.UserId);
-            return FromResult(result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -50,7 +46,7 @@ namespace API.Controllers
         {
             var user = User.CurrentUser();
             var result = await _reactionServices.UpdateReaction(id, reactionUpdateDto, user.UserId, user.IsAdmin);
-            return FromResult(result);
+            return this.FromResult(result);
         }
 
         [Authorize]
@@ -59,7 +55,7 @@ namespace API.Controllers
         {
             var user = User.CurrentUser();
             var result = await _reactionServices.DeleteReaction(id, user.UserId, user.IsAdmin);
-            return FromResult(result);
+            return this.FromResult(result);
         }
     }
 }

@@ -6,6 +6,9 @@ namespace BusinessObject.DTOs.Search
         public List<PublicationSearchResult> Publications { get; set; } = new List<PublicationSearchResult>();
         public List<MemberSearchResult> Members { get; set; } = new List<MemberSearchResult>();
         public List<NewsSearchResult> News { get; set; } = new List<NewsSearchResult>();
+        public int PublicationTotal { get; set; }
+        public int MemberTotal { get; set; }
+        public int NewsTotal { get; set; }
     }
 
     public class PublicationSearchResult

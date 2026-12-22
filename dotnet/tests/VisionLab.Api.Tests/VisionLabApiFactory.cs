@@ -13,10 +13,13 @@ namespace VisionLab.Api.Tests;
 
 public class VisionLabApiFactory : WebApplicationFactory<Program>
 {
-    public const string ConnectionString =
-        "Server=127.0.0.1;Port=33077;Database=visionlab_review;User=root;Password=visionlab-review-local;Charset=utf8mb4;";
+    public static readonly string ConnectionString =
+        Environment.GetEnvironmentVariable("VISIONLAB_TEST_MYSQL")
+        ?? "Server=127.0.0.1;Port=33077;Database=visionlab_review;User=root;Password=visionlab-review-local;Charset=utf8mb4;";
 
-    public const string JwtSecret = "integration-test-secret-with-32-bytes!!";
+    public static readonly string JwtSecret =
+        Environment.GetEnvironmentVariable("VISIONLAB_TEST_JWT")
+        ?? "integration-test-secret-with-32-bytes!!";
 
     private static bool _databaseReady;
 

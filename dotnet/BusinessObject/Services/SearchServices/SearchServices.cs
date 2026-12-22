@@ -31,7 +31,8 @@ namespace BusinessObject.Services.SearchServices
             var result = new SearchResultDto();
 
             // Search publications
-            var (publications, _) = await _publicationRepository.GetAllPublications(null, keyword, null, skip, take);
+            var (publications, publicationTotal) = await _publicationRepository.GetAllPublications(null, keyword, null, skip, take);
+            result.PublicationTotal = publicationTotal;
             result.Publications = publications.Select(p => new PublicationSearchResult
             {
                 Id = p.Id,
@@ -45,7 +46,8 @@ namespace BusinessObject.Services.SearchServices
             }).ToList();
 
             // Search members
-            var (members, _) = await _memberRepository.GetAllMembers(null, keyword, skip, take);
+            var (members, memberTotal) = await _memberRepository.GetAllMembers(null, keyword, skip, take);
+            result.MemberTotal = memberTotal;
             result.Members = members.Select(m => new MemberSearchResult
             {
                 Id = m.Id,
@@ -80,7 +82,8 @@ namespace BusinessObject.Services.SearchServices
             }).ToList();
 
             // Search news
-            var news = (await _newsRepository.GetAllNews(null, keyword, skip, take)).Items;
+            var (news, newsTotal) = await _newsRepository.GetAllNews(null, keyword, skip, take);
+            result.NewsTotal = newsTotal;
             result.News = news.Select(n => new NewsSearchResult
             {
                 Id = n.Id,
