@@ -33,9 +33,9 @@ namespace API.Controllers
         }
 
         [HttpGet("type/{memberType}")]
-        public async Task<IActionResult> GetMembersByType(string memberType)
+        public async Task<IActionResult> GetMembersByType(string memberType, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
-            var result = await _memberServices.GetMembersByType(memberType);
+            var result = await _memberServices.GetMembersByType(memberType, page, pageSize);
             return this.FromResult(result);
         }
 

@@ -72,7 +72,7 @@ namespace DataAccess.Repositories.MemberRepository
                 .FirstOrDefaultAsync(m => m.Email == email);
         }
 
-        public async Task<List<Member>> GetMembersByType(string memberType)
+        public async Task<(List<Member> Items, int Total)> GetMembersByType(string memberType, int skip, int take)
         {
             var query = _context.Members
                 .Where(m => m.MemberType == memberType);
@@ -96,7 +96,9 @@ namespace DataAccess.Repositories.MemberRepository
                     .ThenBy(m => m.FullName);
             }
 
-            return await query.AsNoTracking().ToListAsync();
+            var total = await query.CountAsync();
+            var items = await query.AsNoTracking().Skip(skip).Take(take).ToListAsync();
+            return (items, total);
         }
 
         public async new Task<Member?> Get(Guid id)

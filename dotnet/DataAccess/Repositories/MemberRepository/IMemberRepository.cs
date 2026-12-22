@@ -8,7 +8,7 @@ namespace DataAccess.Repositories.MemberRepository
     {
         Task<List<Member>> GetAllMembers(string? memberType = null, string? keyword = null);
         Task<Member?> GetMemberByEmail(string email);
-        Task<List<Member>> GetMembersByType(string memberType);
+        Task<(List<Member> Items, int Total)> GetMembersByType(string memberType, int skip, int take);
         Task<Member?> GetMemberById(Guid id);
         Task<Member?> GetBySlug(string slug);
         Task ChangeMemberType(Member member, Student? student, Faculty? faculty, Alumnus? alumnus);

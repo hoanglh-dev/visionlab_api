@@ -108,6 +108,25 @@ public class VisionLabApiFactory : WebApplicationFactory<Program>
         return news.Id;
     }
 
+    public async Task SeedMembersAsync(string memberType, int count)
+    {
+        await EnsureDatabaseAsync();
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<VisionlabContext>();
+        for (var i = 0; i < count; i++)
+        {
+            db.Members.Add(new Member
+            {
+                Id = Guid.NewGuid(),
+                FullName = $"Seed {memberType} {Guid.NewGuid():N}",
+                MemberType = memberType,
+                Slug = $"seed-{Guid.NewGuid():N}",
+                CreatedAt = DateTime.Now,
+            });
+        }
+        await db.SaveChangesAsync();
+    }
+
     public async Task<(Guid MemberId, Guid PublicationId)> SeedMemberWithPublicationAsync()
     {
         await EnsureDatabaseAsync();

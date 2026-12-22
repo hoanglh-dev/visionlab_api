@@ -335,7 +335,7 @@ namespace BusinessObject.Services.MemberServices
             };
         }
 
-        public async Task<ResultModel> GetMembersByType(string memberType)
+        public async Task<ResultModel> GetMembersByType(string memberType, int page = 1, int pageSize = 20)
         {
             // Validate member type
             if (memberType != "Student" && memberType != "Faculty" && memberType != "Alumni")
@@ -348,7 +348,8 @@ namespace BusinessObject.Services.MemberServices
                 };
             }
 
-            var members = await _memberRepository.GetMembersByType(memberType);
+            var (currentPage, size, skip, take) = PageQuery.Normalize(page, pageSize);
+            var (members, total) = await _memberRepository.GetMembersByType(memberType, skip, take);
             var memberDtos = members.Select(m => MapMemberToDto(m)).ToList();
 
             return new ResultModel
@@ -356,7 +357,13 @@ namespace BusinessObject.Services.MemberServices
                 IsSuccess = true,
                 Code = 200,
                 Message = "Members retrieved successfully",
-                Data = memberDtos
+                Data = new PagedResult<MemberDto>
+                {
+                    Items = memberDtos,
+                    Page = currentPage,
+                    PageSize = size,
+                    Total = total
+                }
             };
         }
 
