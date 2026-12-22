@@ -1,8 +1,10 @@
 ﻿namespace DataAccess.Models;
 
-public partial class Member
+public partial class Member : IVersioned
 {
     public Guid Id { get; set; }
+
+    public int Version { get; set; }
 
     public string FullName { get; set; } = null!;
 

@@ -1,8 +1,10 @@
 ﻿namespace DataAccess.Models;
 
-public partial class Publication
+public partial class Publication : IVersioned
 {
     public Guid Id { get; set; }
+
+    public int Version { get; set; }
 
     public string? Code { get; set; }
 

@@ -168,6 +168,7 @@ public partial class VisionlabContext : DbContext
             entity.HasKey(e => e.Id).HasName("PRIMARY");
 
             entity.ToTable("Member");
+            entity.Property(e => e.Version).IsConcurrencyToken().HasDefaultValue(0);
 
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
@@ -263,6 +264,7 @@ public partial class VisionlabContext : DbContext
             entity.HasKey(e => e.Id).HasName("PRIMARY");
 
             entity.ToTable("Publication");
+            entity.Property(e => e.Version).IsConcurrencyToken().HasDefaultValue(0);
 
             entity.Property(e => e.Abstract).HasColumnType("text");
             entity.Property(e => e.Authors).HasColumnType("text");

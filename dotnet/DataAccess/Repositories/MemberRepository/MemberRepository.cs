@@ -129,6 +129,7 @@ namespace DataAccess.Repositories.MemberRepository
 
         public override async Task<bool> Update(Member member)
         {
+            member.Version++;
             _context.Entry(member).State = EntityState.Modified;
 
             // Handle type-specific entities
@@ -168,6 +169,7 @@ namespace DataAccess.Repositories.MemberRepository
                 var existingAlumnus = await _context.Alumni.FindAsync(member.Id);
                 if (existingAlumnus != null) _context.Alumni.Remove(existingAlumnus);
 
+                member.Version++;
                 _context.Entry(member).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
 

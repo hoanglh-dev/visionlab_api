@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using DataAccess.Models;
+using DataAccess.Repositories.MemberRepository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -282,6 +283,24 @@ public class ApiIntegrationTests : IClassFixture<VisionLabApiFactory>
             HttpStatusCode.Unauthorized,
             (await client.PostAsJsonAsync("/api/Account/refresh", new { refreshToken = refresh })).StatusCode
         );
+    }
+
+    [Fact]
+    public async Task Concurrent_member_edits_are_rejected()
+    {
+        var (memberId, _) = await _factory.SeedMemberWithPublicationAsync();
+        using var first = _factory.Services.CreateScope();
+        using var second = _factory.Services.CreateScope();
+        var firstRepo = first.ServiceProvider.GetRequiredService<IMemberRepository>();
+        var secondRepo = second.ServiceProvider.GetRequiredService<IMemberRepository>();
+        var firstCopy = await firstRepo.Get(memberId);
+        var secondCopy = await secondRepo.Get(memberId);
+
+        firstCopy!.FullName = "First writer";
+        await firstRepo.Update(firstCopy);
+
+        secondCopy!.FullName = "Second writer";
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => secondRepo.Update(secondCopy));
     }
 
     [Fact]
