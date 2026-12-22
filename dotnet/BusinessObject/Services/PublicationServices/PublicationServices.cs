@@ -1,3 +1,4 @@
+using BusinessObject.Mappers;
 
 using BusinessObject.DTOs.Publication;
 using BusinessObject.Helpers;
@@ -264,30 +265,9 @@ namespace BusinessObject.Services.PublicationServices
                     AuthorOrder = par.AuthorOrder,
                     IsCorrespondingAuthor = par.IsCorrespondingAuthor ?? false,
                     IsEqualContribution = par.IsEqualContribution ?? false,
-                    Faculty = par.Member.Faculty == null ? null : new FacultyDetailsDto
-                    {
-                        Title = par.Member.Faculty.Title,
-                        Department = par.Member.Faculty.Department,
-                        University = par.Member.Faculty.University,
-                        Address = par.Member.Faculty.Address,
-                        Phone = par.Member.Faculty.Phone,
-                        Fax = par.Member.Faculty.Fax,
-                        ScholarProfileUrl = par.Member.Faculty.ScholarProfileUrl
-                    },
-                    Student = par.Member.Student == null ? null : new StudentDetailsDto
-                    {
-                        StudentType = par.Member.Student.StudentType,
-                        Education = par.Member.Student.Education,
-                        CurrentUniversity = par.Member.Student.CurrentUniversity,
-                        Department = par.Member.Student.Department
-                    },
-                    Alumnus = par.Member.Alumnus == null ? null : new AlumnusDetailsDto
-                    {
-                        GraduationType = par.Member.Alumnus.GraduationType,
-                        GraduationDate = par.Member.Alumnus.GraduationDate?.ToDateTime(TimeOnly.MinValue),
-                        CurrentAffiliation = par.Member.Alumnus.CurrentAffiliation,
-                        Education = par.Member.Alumnus.Education
-                    }
+                    Faculty = MemberDetailMapper.ToDto(par.Member.Faculty),
+                    Student = MemberDetailMapper.ToDto(par.Member.Student),
+                    Alumnus = MemberDetailMapper.ToDto(par.Member.Alumnus)
                 }).ToList(),
                 CreatedAt = publication.CreatedAt?.ToLocalTime() ?? DateTime.Now,
                 UpdatedAt = publication.UpdatedAt?.ToLocalTime()

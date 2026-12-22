@@ -1,3 +1,4 @@
+using BusinessObject.DTOs.Member;
 using System.ComponentModel.DataAnnotations;
 
 
@@ -69,32 +70,8 @@ namespace BusinessObject.DTOs.Publication
         public AlumnusDetailsDto? Alumnus { get; set; }
     }
 
-    public class FacultyDetailsDto
-    {
-        public string? Title { get; set; }
-        public string? Department { get; set; }
-        public string? University { get; set; }
-        public string? Address { get; set; }
-        public string? Phone { get; set; }
-        public string? Fax { get; set; }
-        public string? ScholarProfileUrl { get; set; }
-    }
 
-    public class StudentDetailsDto
-    {
-        public string? StudentType { get; set; }
-        public string? Education { get; set; }
-        public string? CurrentUniversity { get; set; }
-        public string? Department { get; set; }
-    }
 
-    public class AlumnusDetailsDto
-    {
-        public string? GraduationType { get; set; }
-        public DateTime? GraduationDate { get; set; }
-        public string? CurrentAffiliation { get; set; }
-        public string? Education { get; set; }
-    }
 }
 
 namespace BusinessObject.DTOs.Publication

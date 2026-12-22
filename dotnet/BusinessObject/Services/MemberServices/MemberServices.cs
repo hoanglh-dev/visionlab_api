@@ -1,3 +1,4 @@
+using BusinessObject.Mappers;
 
 using BusinessObject.DTOs.Member;
 using BusinessObject.Helpers;
@@ -205,30 +206,9 @@ namespace BusinessObject.Services.MemberServices
                 ProfileImageUrl = member.ProfileImageUrl,
                 CreatedAt = member.CreatedAt,
                 UpdatedAt = member.UpdatedAt,
-                Faculty = member.Faculty == null ? null : new FacultyDetailsDto
-                {
-                    Title = member.Faculty.Title,
-                    Department = member.Faculty.Department,
-                    University = member.Faculty.University,
-                    Address = member.Faculty.Address,
-                    Phone = member.Faculty.Phone,
-                    Fax = member.Faculty.Fax,
-                    ScholarProfileUrl = member.Faculty.ScholarProfileUrl
-                },
-                Student = member.Student == null ? null : new StudentDetailsDto
-                {
-                    StudentType = member.Student.StudentType,
-                    Education = member.Student.Education,
-                    CurrentUniversity = member.Student.CurrentUniversity,
-                    Department = member.Student.Department
-                },
-                Alumnus = member.Alumnus == null ? null : new AlumnusDetailsDto
-                {
-                    GraduationType = member.Alumnus.GraduationType,
-                    GraduationDate = member.Alumnus.GraduationDate?.ToDateTime(TimeOnly.MinValue),
-                    CurrentAffiliation = member.Alumnus.CurrentAffiliation,
-                    Education = member.Alumnus.Education
-                },
+                Faculty = MemberDetailMapper.ToDto(member.Faculty),
+                Student = MemberDetailMapper.ToDto(member.Student),
+                Alumnus = MemberDetailMapper.ToDto(member.Alumnus),
                 Publications = member.PublicationAuthorRelations.Select(par => new PublicationAuthorDto
                 {
                     Id = par.Publication.Id,
