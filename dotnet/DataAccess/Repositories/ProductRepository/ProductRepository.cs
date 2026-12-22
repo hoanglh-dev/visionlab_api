@@ -15,6 +15,14 @@ namespace DataAccess.Repositories.ProductRepository
             _context = context;
         }
 
+        public async Task<(List<Product> Items, int Total)> GetPaged(int skip, int take)
+        {
+            var query = _context.Products.AsNoTracking();
+            var total = await query.CountAsync();
+            var items = await query.OrderByDescending(p => p.CreatedAt).Skip(skip).Take(take).ToListAsync();
+            return (items, total);
+        }
+
         public new async Task<IEnumerable<Product>> GetAll()
         {
             // Mới nhất trước để trang public và admin hiển thị đúng thứ tự.

@@ -17,9 +17,10 @@ namespace BusinessObject.Services.ProductServices
             _productRepository = productRepository;
         }
 
-        public async Task<ResultModel> GetAllProducts()
+        public async Task<ResultModel> GetAllProducts(int page = 1, int pageSize = 20)
         {
-            var products = await _productRepository.GetAll();
+            var (currentPage, size, skip, take) = PageQuery.Normalize(page, pageSize);
+            var (products, total) = await _productRepository.GetPaged(skip, take);
             var productDtos = products.Select(p => MapProductToDto(p)).ToList();
 
             return new ResultModel
@@ -27,7 +28,13 @@ namespace BusinessObject.Services.ProductServices
                 IsSuccess = true,
                 Code = 200,
                 Message = "Products retrieved successfully",
-                Data = productDtos
+                Data = new PagedResult<ProductDto>
+                {
+                    Items = productDtos,
+                    Page = currentPage,
+                    PageSize = size,
+                    Total = total
+                }
             };
         }
 

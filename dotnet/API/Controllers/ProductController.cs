@@ -19,9 +19,9 @@ namespace API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllProducts()
+        public async Task<IActionResult> GetAllProducts([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
-            var result = await _productServices.GetAllProducts();
+            var result = await _productServices.GetAllProducts(page, pageSize);
             return this.FromResult(result);
         }
 
