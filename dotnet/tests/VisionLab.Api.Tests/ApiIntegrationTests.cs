@@ -196,6 +196,9 @@ public class ApiIntegrationTests : IClassFixture<VisionLabApiFactory>
             var db = afterDelete.ServiceProvider.GetRequiredService<VisionlabContext>();
             Assert.Equal(0, (await db.News.FindAsync(newsId))!.CommentsCount);
         }
+
+        var deleteAgain = await admin.DeleteAsync($"/api/Comment/{commentId}");
+        Assert.Equal(HttpStatusCode.NotFound, deleteAgain.StatusCode);
     }
 
     [Fact]

@@ -35,10 +35,10 @@ namespace BusinessObject.Services.AccountServices
         private static string Hash(string value) =>
             Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 
-        private async Task<string> IssueRefreshToken(Guid accountId)
+        private static (string Raw, RefreshToken Row) BuildRefreshToken(Guid accountId)
         {
             var raw = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-            await _refreshTokenRepository.Add(new RefreshToken
+            return (raw, new RefreshToken
             {
                 Id = Guid.NewGuid(),
                 AccountId = accountId,
@@ -46,6 +46,12 @@ namespace BusinessObject.Services.AccountServices
                 CreatedAt = DateTime.UtcNow,
                 ExpiresAt = DateTime.UtcNow.AddDays(RefreshTokenDays),
             });
+        }
+
+        private async Task<string> IssueRefreshToken(Guid accountId)
+        {
+            var (raw, row) = BuildRefreshToken(accountId);
+            await _refreshTokenRepository.Add(row);
             return raw;
         }
 
@@ -122,11 +128,12 @@ namespace BusinessObject.Services.AccountServices
                 return new ResultModel { IsSuccess = false, Code = 401, Message = "Invalid refresh token" };
             }
 
-            var replacement = await IssueRefreshToken(account.Id);
-            var replacementRow = await _refreshTokenRepository.GetByHash(Hash(replacement));
-            stored.RevokedAt = DateTime.UtcNow;
-            stored.ReplacedByTokenId = replacementRow?.Id;
-            await _refreshTokenRepository.Update(stored);
+            var (replacement, replacementRow) = BuildRefreshToken(account.Id);
+            if (!await _refreshTokenRepository.Rotate(stored, replacementRow))
+            {
+                await _refreshTokenRepository.RevokeAll(stored.AccountId);
+                return new ResultModel { IsSuccess = false, Code = 401, Message = "Invalid refresh token" };
+            }
 
             return new ResultModel
             {

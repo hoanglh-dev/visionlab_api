@@ -48,9 +48,12 @@ namespace BusinessObject.Services.CommentServices
                 IsDeleted = false
             };
 
-            await _commentRepository.Insert(comment);
-            await _newsRepository.AdjustCommentsCount(comment.NewsId, 1);
-            return new ResultModel { IsSuccess = true, Code = 201, Message = "Comment created", Data = comment.Id };
+            return await _commentRepository.ExecuteInTransactionAsync(async () =>
+            {
+                await _commentRepository.Insert(comment);
+                await _newsRepository.AdjustCommentsCount(comment.NewsId, 1);
+                return new ResultModel { IsSuccess = true, Code = 201, Message = "Comment created", Data = comment.Id };
+            });
         }
 
         public async Task<ResultModel> UpdateComment(Guid id, CommentUpdateDto commentUpdateDto, string userId, bool isAdmin)
@@ -70,14 +73,17 @@ namespace BusinessObject.Services.CommentServices
         public async Task<ResultModel> DeleteComment(Guid id, string userId, bool isAdmin)
         {
             var comment = await _commentRepository.Get(id);
-            if (comment == null )
+            if (comment == null || (comment.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment not found" };
             if (!isAdmin && comment.OwnerId != userId)
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
-            comment.IsDeleted = true;
-            await _commentRepository.Update(comment);
-            await _newsRepository.AdjustCommentsCount(comment.NewsId, -1);
-            return new ResultModel { IsSuccess = true, Code = 200, Message = "Comment deleted" };
+            return await _commentRepository.ExecuteInTransactionAsync(async () =>
+            {
+                comment.IsDeleted = true;
+                await _commentRepository.Update(comment);
+                await _newsRepository.AdjustCommentsCount(comment.NewsId, -1);
+                return new ResultModel { IsSuccess = true, Code = 200, Message = "Comment deleted" };
+            });
         }
 
         private CommentDto MapToDto(Comment comment)

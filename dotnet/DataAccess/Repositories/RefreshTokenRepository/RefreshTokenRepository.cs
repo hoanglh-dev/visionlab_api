@@ -29,6 +29,33 @@ namespace DataAccess.Repositories.RefreshTokenRepository
             await _context.SaveChangesAsync();
         }
 
+        public async Task<bool> Rotate(RefreshToken current, RefreshToken replacement)
+        {
+            var strategy = _context.Database.CreateExecutionStrategy();
+            return await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await _context.Database.BeginTransactionAsync();
+
+                // Only one concurrent request can revoke the active row.
+                var affected = await _context.RefreshTokens
+                    .Where(t => t.Id == current.Id && t.RevokedAt == null)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(t => t.RevokedAt, replacement.CreatedAt)
+                        .SetProperty(t => t.ReplacedByTokenId, replacement.Id));
+
+                if (affected != 1)
+                {
+                    await transaction.RollbackAsync();
+                    return false;
+                }
+
+                _context.RefreshTokens.Add(replacement);
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return true;
+            });
+        }
+
         public async Task RevokeAll(Guid accountId)
         {
             var now = DateTime.UtcNow;

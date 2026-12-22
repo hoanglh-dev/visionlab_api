@@ -91,7 +91,7 @@ namespace DataAccess.Repositories.NewsRepository
                 .Where(n => n.Id == newsId)
                 .ExecuteUpdateAsync(setters => setters.SetProperty(
                     n => n.CommentsCount,
-                    n => (n.CommentsCount ?? 0) + delta));
+                    n => ((n.CommentsCount ?? 0) + delta) < 0 ? 0 : (n.CommentsCount ?? 0) + delta));
         }
 
         public async Task<News?> GetBySlug(string slug)

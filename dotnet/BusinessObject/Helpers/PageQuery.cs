@@ -7,7 +7,7 @@ namespace BusinessObject.Helpers
 
         public static (int Page, int PageSize, int Skip, int Take) Normalize(int page, int pageSize)
         {
-            page = page < 1 ? 1 : page;
+            page = page < 1 ? 1 : Math.Min(page, 1_000_000);
             pageSize = pageSize < 1 ? DefaultPageSize : Math.Min(pageSize, MaxPageSize);
             return (page, pageSize, (page - 1) * pageSize, pageSize);
         }
