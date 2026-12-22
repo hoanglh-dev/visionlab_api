@@ -177,80 +177,24 @@ namespace BusinessObject.Services.PublicationServices
             };
         }
 
-        public async Task<ResultModel> GetAllPublications(string? publicationTypeName, string? keyword, int? year = null)
+        public async Task<ResultModel> GetAllPublications(string? publicationTypeName, string? keyword, int? year = null, int page = 1, int pageSize = 20)
         {
-            var publications = await _publicationRepository.GetAllPublications(publicationTypeName, keyword);
+            var (currentPage, size, skip, take) = PageQuery.Normalize(page, pageSize);
+            var (publications, total) = await _publicationRepository.GetAllPublications(publicationTypeName, keyword, year, skip, take);
             var publicationDtos = MapPublicationsToDto(publications);
-
-            // Filter by year if specified
-            if (year.HasValue)
-            {
-                publicationDtos = publicationDtos
-                    .Where(p => p.PublishedDate?.Year == year.Value)
-                    .ToList();
-            }
-
-            // Define the order of publication types
-            var publicationTypeOrder = new Dictionary<string, int>
-            {
-                { "International journal", 1 },
-                { "International conferences", 2 },
-                { "Domestic journal", 3 },
-                { "Domestic conferences", 4 }
-            };
-
-            // First group by year using PublishedDate
-            var groupedByYear = publicationDtos
-                .GroupBy(p => p.PublishedDate?.Year ?? -1)
-                .OrderByDescending(g => g.Key)
-                .ToDictionary(
-                    g => g.Key,
-                    g => g.ToList()
-                );
-
-            // Then for each year, group by publication type
-            var finalResult = new Dictionary<int, Dictionary<string, List<PublicationDto>>>();
-
-            foreach (var yearGroup in groupedByYear)
-            {
-                var yearPublications = yearGroup.Value;
-                var groupedByType = yearPublications
-                    .GroupBy(p => p.PublicationTypeName ?? "Other")
-                    .ToDictionary(
-                        g => g.Key,
-                        g => g.OrderBy(p => p.Title).ToList()
-                    );
-
-                // Create ordered result for this year
-                var orderedTypes = new Dictionary<string, List<PublicationDto>>();
-
-                // Add publication types in specified order
-                foreach (var type in publicationTypeOrder.Keys)
-                {
-                    if (groupedByType.ContainsKey(type))
-                    {
-                        orderedTypes[type] = groupedByType[type];
-                    }
-                }
-
-                // Add any remaining publication types
-                foreach (var type in groupedByType.Keys)
-                {
-                    if (!orderedTypes.ContainsKey(type))
-                    {
-                        orderedTypes[type] = groupedByType[type];
-                    }
-                }
-
-                finalResult[yearGroup.Key] = orderedTypes;
-            }
 
             return new ResultModel
             {
                 IsSuccess = true,
                 Code = 200,
                 Message = "Publications retrieved successfully",
-                Data = finalResult.OrderByDescending(p => p.Key)
+                Data = new PagedResult<PublicationDto>
+                {
+                    Items = publicationDtos,
+                    Page = currentPage,
+                    PageSize = size,
+                    Total = total
+                }
             };
         }
 

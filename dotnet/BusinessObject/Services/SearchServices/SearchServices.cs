@@ -29,7 +29,7 @@ namespace BusinessObject.Services.SearchServices
             var result = new SearchResultDto();
 
             // Search publications
-            var publications = await _publicationRepository.GetAllPublications(null, keyword);
+            var (publications, _) = await _publicationRepository.GetAllPublications(null, keyword, null, 0, 50);
             result.Publications = publications.Select(p => new PublicationSearchResult
             {
                 Id = p.Id,

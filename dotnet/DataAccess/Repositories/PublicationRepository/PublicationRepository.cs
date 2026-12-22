@@ -26,7 +26,7 @@ namespace DataAccess.Repositories.PublicationRepository
                 .ToListAsync();
         }
 
-        public async Task<List<Publication>> GetAllPublications(string? publicationTypeName, string? keyword)
+        public async Task<(List<Publication> Items, int Total)> GetAllPublications(string? publicationTypeName, string? keyword, int? year, int skip, int take)
         {
             var query = _context.Publications
                 .Include(p => p.PublicationType)
@@ -49,7 +49,16 @@ namespace DataAccess.Repositories.PublicationRepository
                     p.Keywords.Any(k => k.KeywordName.Contains(keyword)));
             }
 
-            return await query.OrderByDescending(p => p.PublishedDate).AsNoTracking().ToListAsync();
+            if (year.HasValue)
+            {
+                var start = new DateOnly(year.Value, 1, 1);
+                var end = start.AddYears(1);
+                query = query.Where(p => p.PublishedDate >= start && p.PublishedDate < end);
+            }
+
+            var total = await query.CountAsync();
+            var items = await query.OrderByDescending(p => p.PublishedDate).AsNoTracking().Skip(skip).Take(take).ToListAsync();
+            return (items, total);
         }
 
         public async Task<List<Publication>> GetPublicationsByAuthor(Guid memberId)
