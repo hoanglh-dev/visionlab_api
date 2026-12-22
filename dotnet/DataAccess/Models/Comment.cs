@@ -10,7 +10,7 @@ public partial class Comment
 
     public string Content { get; set; } = null!;
 
-    public string? Token { get; set; }
+    public string? OwnerId { get; set; }
 
     public bool? IsDeleted { get; set; }
 

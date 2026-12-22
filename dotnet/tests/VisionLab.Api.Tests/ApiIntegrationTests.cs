@@ -170,6 +170,12 @@ public class ApiIntegrationTests : IClassFixture<VisionLabApiFactory>
         var createdBody = await created.Content.ReadFromJsonAsync<JsonElement>();
         var commentId = createdBody.GetProperty("data").GetGuid();
 
+        using (var afterCreate = _factory.Services.CreateScope())
+        {
+            var db = afterCreate.ServiceProvider.GetRequiredService<VisionlabContext>();
+            Assert.Equal(1, (await db.News.FindAsync(newsId))!.CommentsCount);
+        }
+
         var updateByOther = await other.PutAsJsonAsync($"/api/Comment/{commentId}", new { content = "hijacked" });
         Assert.Equal(HttpStatusCode.Forbidden, updateByOther.StatusCode);
 
@@ -184,6 +190,12 @@ public class ApiIntegrationTests : IClassFixture<VisionLabApiFactory>
 
         var deleteByAdmin = await admin.DeleteAsync($"/api/Comment/{commentId}");
         Assert.Equal(HttpStatusCode.OK, deleteByAdmin.StatusCode);
+
+        using (var afterDelete = _factory.Services.CreateScope())
+        {
+            var db = afterDelete.ServiceProvider.GetRequiredService<VisionlabContext>();
+            Assert.Equal(0, (await db.News.FindAsync(newsId))!.CommentsCount);
+        }
     }
 
     [Fact]

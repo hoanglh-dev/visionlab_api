@@ -12,5 +12,6 @@ namespace DataAccess.Repositories.NewsRepository
         Task<List<News>> GetNewsByAuthor(Guid authorId);
         Task<News?> GetNewsWithDetails(Guid id);
         Task<News?> GetBySlug(string slug);
+        Task AdjustCommentsCount(Guid newsId, int delta);
     }
 }

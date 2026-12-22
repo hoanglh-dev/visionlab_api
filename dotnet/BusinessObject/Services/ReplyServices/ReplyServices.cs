@@ -40,7 +40,7 @@ namespace BusinessObject.Services.ReplyServices
                 CommentId = replyCreateDto.CommentId,
                 AuthorName = authorName,
                 Content = replyCreateDto.Content,
-                Token = userId,
+                OwnerId = userId,
                 CreatedAt = DateTime.Now,
                 IsDeleted = false
             };
@@ -53,7 +53,7 @@ namespace BusinessObject.Services.ReplyServices
             var existing = await _replyRepository.Get(id);
             if (existing == null || (existing.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Reply not found" };
-            if (!isAdmin && existing.Token != userId)
+            if (!isAdmin && existing.OwnerId != userId)
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
             existing.Content = replyUpdateDto.Content;
             await _replyRepository.Update(existing);
@@ -65,7 +65,7 @@ namespace BusinessObject.Services.ReplyServices
             var reply = await _replyRepository.Get(id);
             if (reply == null || (reply.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Reply not found" };
-            if (!isAdmin && reply.Token != userId)
+            if (!isAdmin && reply.OwnerId != userId)
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
             reply.IsDeleted = true;
             await _replyRepository.Update(reply);

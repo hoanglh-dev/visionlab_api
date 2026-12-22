@@ -112,7 +112,7 @@ namespace DataAccess.Migrations
                     b.Property<Guid>("NewsId")
                         .HasColumnType("char(36)");
 
-                    b.Property<string>("Token")
+                    b.Property<string>("OwnerId")
                         .HasColumnType("text");
 
                     b.HasKey("Id")
@@ -142,11 +142,11 @@ namespace DataAccess.Migrations
                         .HasColumnType("tinyint(1)")
                         .HasDefaultValueSql("'0'");
 
-                    b.Property<string>("ReactionType")
-                        .IsRequired()
+                    b.Property<string>("OwnerId")
                         .HasColumnType("text");
 
-                    b.Property<string>("Token")
+                    b.Property<string>("ReactionType")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id")
@@ -558,11 +558,11 @@ namespace DataAccess.Migrations
                     b.Property<Guid>("NewsId")
                         .HasColumnType("char(36)");
 
-                    b.Property<string>("ReactionType")
-                        .IsRequired()
+                    b.Property<string>("OwnerId")
                         .HasColumnType("text");
 
-                    b.Property<string>("Token")
+                    b.Property<string>("ReactionType")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id")
@@ -599,7 +599,7 @@ namespace DataAccess.Migrations
                         .HasColumnType("tinyint(1)")
                         .HasDefaultValueSql("'0'");
 
-                    b.Property<string>("Token")
+                    b.Property<string>("OwnerId")
                         .HasColumnType("text");
 
                     b.HasKey("Id")

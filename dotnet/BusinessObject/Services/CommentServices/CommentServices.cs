@@ -4,15 +4,18 @@ using BusinessObject.Models;
 
 using DataAccess.Models;
 using DataAccess.Repositories.CommentRepository;
+using DataAccess.Repositories.NewsRepository;
 
 namespace BusinessObject.Services.CommentServices
 {
     public class CommentServices : ICommentServices
     {
         private readonly ICommentRepository _commentRepository;
-        public CommentServices(ICommentRepository commentRepository)
+        private readonly INewsRepository _newsRepository;
+        public CommentServices(ICommentRepository commentRepository, INewsRepository newsRepository)
         {
             _commentRepository = commentRepository;
+            _newsRepository = newsRepository;
         }
 
         public async Task<ResultModel> GetAllCommentsByNewsId(Guid newsId)
@@ -40,12 +43,13 @@ namespace BusinessObject.Services.CommentServices
                 NewsId = commentCreateDto.NewsId,
                 AuthorName = authorName,
                 Content = commentCreateDto.Content,
-                Token = userId,
+                OwnerId = userId,
                 CreatedAt = DateTime.Now,
                 IsDeleted = false
             };
 
             await _commentRepository.Insert(comment);
+            await _newsRepository.AdjustCommentsCount(comment.NewsId, 1);
             return new ResultModel { IsSuccess = true, Code = 201, Message = "Comment created", Data = comment.Id };
         }
 
@@ -54,7 +58,7 @@ namespace BusinessObject.Services.CommentServices
             var existing = await _commentRepository.Get(id);
             if (existing == null || (existing.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment not found" };
-            if (!isAdmin && existing.Token != userId)
+            if (!isAdmin && existing.OwnerId != userId)
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
 
             existing.Content = commentUpdateDto.Content;
@@ -68,9 +72,11 @@ namespace BusinessObject.Services.CommentServices
             var comment = await _commentRepository.Get(id);
             if (comment == null )
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment not found" };
-            if (!isAdmin && comment.Token != userId)
+            if (!isAdmin && comment.OwnerId != userId)
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
-            await _commentRepository.Remove(comment);
+            comment.IsDeleted = true;
+            await _commentRepository.Update(comment);
+            await _newsRepository.AdjustCommentsCount(comment.NewsId, -1);
             return new ResultModel { IsSuccess = true, Code = 200, Message = "Comment deleted" };
         }
 

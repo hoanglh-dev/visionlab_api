@@ -39,7 +39,7 @@ namespace BusinessObject.Services.ReactionServices
                 Id = Guid.NewGuid(),
                 NewsId = reactionCreateDto.NewsId,
                 ReactionType = reactionCreateDto.ReactionType,
-                Token = userId,
+                OwnerId = userId,
                 CreatedAt = DateTime.Now,
                 IsDeleted = false
             };
@@ -53,7 +53,7 @@ namespace BusinessObject.Services.ReactionServices
             var existing = await _reactionRepository.Get(id);
             if (existing == null || (existing.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Reaction not found" };
-            if (!isAdmin && existing.Token != userId)
+            if (!isAdmin && existing.OwnerId != userId)
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
 
             existing.ReactionType = reactionUpdateDto.ReactionType;
@@ -67,7 +67,7 @@ namespace BusinessObject.Services.ReactionServices
             var reaction = await _reactionRepository.Get(id);
             if (reaction == null || (reaction.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Reaction not found" };
-            if (!isAdmin && reaction.Token != userId)
+            if (!isAdmin && reaction.OwnerId != userId)
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
             reaction.IsDeleted = true;
             await _reactionRepository.Update(reaction);

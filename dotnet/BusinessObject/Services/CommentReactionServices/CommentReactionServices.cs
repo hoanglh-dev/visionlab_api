@@ -39,7 +39,7 @@ namespace BusinessObject.Services.CommentReactionServices
                 Id = Guid.NewGuid(),
                 CommentId = commentReactionCreateDto.CommentId,
                 ReactionType = commentReactionCreateDto.ReactionType,
-                Token = userId,
+                OwnerId = userId,
                 CreatedAt = DateTime.Now,
                 IsDeleted = false
             };
@@ -53,7 +53,7 @@ namespace BusinessObject.Services.CommentReactionServices
             var existing = await _commentReactionRepository.Get(id);
             if (existing == null || (existing.IsDeleted ?? false))
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment reaction not found" };
-            if (!isAdmin && existing.Token != userId)
+            if (!isAdmin && existing.OwnerId != userId)
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
             
             existing.ReactionType = commentReactionUpdateDto.ReactionType;
@@ -67,9 +67,10 @@ namespace BusinessObject.Services.CommentReactionServices
             var commentReaction = await _commentReactionRepository.Get(id);
             if (commentReaction == null)
                 return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment reaction not found" };
-            if (!isAdmin && commentReaction.Token != userId)
+            if (!isAdmin && commentReaction.OwnerId != userId)
                 return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
-            await _commentReactionRepository.Remove(commentReaction);
+            commentReaction.IsDeleted = true;
+            await _commentReactionRepository.Update(commentReaction);
             return new ResultModel { IsSuccess = true, Code = 200, Message = "Comment reaction deleted" };
         }
 

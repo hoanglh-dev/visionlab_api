@@ -83,6 +83,15 @@ namespace DataAccess.Repositories.NewsRepository
                 .FirstOrDefaultAsync(n => n.Id == id);
         }
 
+        public async Task AdjustCommentsCount(Guid newsId, int delta)
+        {
+            await _context.News
+                .Where(n => n.Id == newsId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(
+                    n => n.CommentsCount,
+                    n => (n.CommentsCount ?? 0) + delta));
+        }
+
         public async Task<News?> GetBySlug(string slug)
         {
             return await _context.News.FirstOrDefaultAsync(x => x.Slug == slug);

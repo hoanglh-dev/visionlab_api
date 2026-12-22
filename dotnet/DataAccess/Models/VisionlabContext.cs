@@ -106,7 +106,7 @@ public partial class VisionlabContext : DbContext
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("timestamp");
             entity.Property(e => e.IsDeleted).HasDefaultValueSql("'0'");
-            entity.Property(e => e.Token).HasColumnType("text");
+            entity.Property(e => e.OwnerId).HasColumnType("text");
 
             entity.HasOne(d => d.News).WithMany(p => p.Comments)
                 .HasForeignKey(d => d.NewsId)
@@ -123,7 +123,7 @@ public partial class VisionlabContext : DbContext
                 .HasColumnType("timestamp");
             entity.Property(e => e.IsDeleted).HasDefaultValueSql("'0'");
             entity.Property(e => e.ReactionType).HasColumnType("text");
-            entity.Property(e => e.Token).HasColumnType("text");
+            entity.Property(e => e.OwnerId).HasColumnType("text");
 
             entity.HasOne(d => d.Comment).WithMany(p => p.CommentReactions)
                 .HasForeignKey(d => d.CommentId)
@@ -353,7 +353,7 @@ public partial class VisionlabContext : DbContext
                 .HasColumnType("timestamp");
             entity.Property(e => e.IsDeleted).HasDefaultValueSql("'0'");
             entity.Property(e => e.ReactionType).HasColumnType("text");
-            entity.Property(e => e.Token).HasColumnType("text");
+            entity.Property(e => e.OwnerId).HasColumnType("text");
 
             entity.HasOne(d => d.News).WithMany(p => p.Reactions)
                 .HasForeignKey(d => d.NewsId)
@@ -371,7 +371,7 @@ public partial class VisionlabContext : DbContext
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("timestamp");
             entity.Property(e => e.IsDeleted).HasDefaultValueSql("'0'");
-            entity.Property(e => e.Token).HasColumnType("text");
+            entity.Property(e => e.OwnerId).HasColumnType("text");
 
             entity.HasOne(d => d.Comment).WithMany(p => p.Replies)
                 .HasForeignKey(d => d.CommentId)

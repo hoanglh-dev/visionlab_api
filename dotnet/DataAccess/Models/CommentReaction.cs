@@ -8,7 +8,7 @@ public partial class CommentReaction
 
     public string ReactionType { get; set; } = null!;
 
-    public string? Token { get; set; }
+    public string? OwnerId { get; set; }
 
     public bool? IsDeleted { get; set; }
 
