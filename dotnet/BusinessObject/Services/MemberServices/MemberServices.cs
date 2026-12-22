@@ -405,29 +405,23 @@ namespace BusinessObject.Services.MemberServices
 
             if (memberTypeChanged)
             {
-                // Delete the old member completely
-                await _memberRepository.Remove(member);
+                member.FullName = memberDto.FullName;
+                member.Email = memberDto.Email;
+                member.MemberType = memberDto.MemberType;
+                member.ResearchInterests = memberDto.ResearchInterests;
+                member.ProfileImageUrl = memberDto.ProfileImageUrl;
+                member.UpdatedAt = DateTime.Now;
 
-                // Create new member
-                var newMember = new Member
-                {
-                    Id = id, // Keep the same ID
-                    FullName = memberDto.FullName,
-                    Email = memberDto.Email,
-                    MemberType = memberDto.MemberType,
-                    ResearchInterests = memberDto.ResearchInterests,
-                    ProfileImageUrl = memberDto.ProfileImageUrl,
-                    CreatedAt = member.CreatedAt, // Keep original creation date
-                    UpdatedAt = DateTime.Now
-                };
+                Student? student = null;
+                Faculty? faculty = null;
+                Alumnus? alumnus = null;
 
-                // Add type-specific details
                 switch (memberDto.MemberType)
                 {
                     case "Student":
                         if (memberDto.StudentDetails != null)
                         {
-                            newMember.Student = new Student
+                            student = new Student
                             {
                                 Id = id,
                                 StudentType = memberDto.StudentDetails.StudentType ?? "Ph.D. Courses",
@@ -440,7 +434,7 @@ namespace BusinessObject.Services.MemberServices
                     case "Faculty":
                         if (memberDto.FacultyDetails != null)
                         {
-                            newMember.Faculty = new Faculty
+                            faculty = new Faculty
                             {
                                 Id = id,
                                 Title = memberDto.FacultyDetails.Title,
@@ -456,7 +450,7 @@ namespace BusinessObject.Services.MemberServices
                     case "Alumni":
                         if (memberDto.AlumnusDetails != null)
                         {
-                            newMember.Alumnus = new Alumnus
+                            alumnus = new Alumnus
                             {
                                 Id = id,
                                 GraduationType = memberDto.AlumnusDetails.GraduationType,
@@ -468,8 +462,8 @@ namespace BusinessObject.Services.MemberServices
                         break;
                 }
 
-                // Insert the new member
-                await _memberRepository.Insert(newMember);
+                // Update in place: the member row (and its slug and relations) must survive.
+                await _memberRepository.ChangeMemberType(member, student, faculty, alumnus);
             }
             else
             {

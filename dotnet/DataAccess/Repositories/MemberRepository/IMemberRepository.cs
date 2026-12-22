@@ -11,5 +11,6 @@ namespace DataAccess.Repositories.MemberRepository
         Task<List<Member>> GetMembersByType(string memberType);
         Task<Member> GetMemberById(Guid id);
         Task<Member?> GetBySlug(string slug);
+        Task ChangeMemberType(Member member, Student? student, Faculty? faculty, Alumnus? alumnus);
     }
 }

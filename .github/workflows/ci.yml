@@ -34,6 +34,19 @@ jobs:
   legacy-api:
     name: ASP.NET Core (legacy reference)
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: visionlab-review-local
+          MYSQL_DATABASE: visionlab_review
+        ports:
+          - 33077:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pvisionlab-review-local"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6

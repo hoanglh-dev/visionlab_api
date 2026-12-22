@@ -152,5 +152,31 @@ namespace DataAccess.Repositories.MemberRepository
         {
             return await _context.Members.FirstOrDefaultAsync(x => x.Slug == slug);
         }
+
+        public async Task ChangeMemberType(Member member, Student? student, Faculty? faculty, Alumnus? alumnus)
+        {
+            var strategy = _context.Database.CreateExecutionStrategy();
+            await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await _context.Database.BeginTransactionAsync();
+
+                var existingStudent = await _context.Students.FindAsync(member.Id);
+                if (existingStudent != null) _context.Students.Remove(existingStudent);
+                var existingFaculty = await _context.Faculties.FindAsync(member.Id);
+                if (existingFaculty != null) _context.Faculties.Remove(existingFaculty);
+                var existingAlumnus = await _context.Alumni.FindAsync(member.Id);
+                if (existingAlumnus != null) _context.Alumni.Remove(existingAlumnus);
+
+                _context.Members.Update(member);
+                await _context.SaveChangesAsync();
+
+                if (student != null) await _context.Students.AddAsync(student);
+                if (faculty != null) await _context.Faculties.AddAsync(faculty);
+                if (alumnus != null) await _context.Alumni.AddAsync(alumnus);
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            });
+        }
     }
 }
