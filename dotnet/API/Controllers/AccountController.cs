@@ -4,6 +4,7 @@ using BusinessObject.Services.AccountServices;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace API.Controllers
 {
@@ -17,12 +18,13 @@ namespace API.Controllers
             _accountServices = accountServices;
         }
         [HttpPost("login")]
+        [EnableRateLimiting("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
             var result = await _accountServices.Login(request.Email, request.Password);
             return Ok(result);
         }
-        [Authorize]
+        [Authorize(Policy = "Admin")]
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {

@@ -52,6 +52,12 @@ public class ApiIntegrationTests : IClassFixture<VisionLabApiFactory>
     public async Task Changing_member_type_keeps_slug_and_publication_relations()
     {
         var (memberId, _) = await _factory.SeedMemberWithPublicationAsync();
+        using (var beforeScope = _factory.Services.CreateScope())
+        {
+            var beforeDb = beforeScope.ServiceProvider.GetRequiredService<VisionlabContext>();
+            var before = await beforeDb.Members.FindAsync(memberId);
+            Assert.Equal("relation-test", before!.Slug);
+        }
         var client = await _factory.CreateAuthenticatedClientAsync();
 
         var response = await client.PutAsJsonAsync(
@@ -73,7 +79,87 @@ public class ApiIntegrationTests : IClassFixture<VisionLabApiFactory>
         var db = scope.ServiceProvider.GetRequiredService<VisionlabContext>();
         var member = await db.Members.FindAsync(memberId);
         Assert.NotNull(member);
-        Assert.False(string.IsNullOrEmpty(member!.Slug));
+        Assert.Equal("relation-test", member!.Slug);
         Assert.True(await db.PublicationAuthorRelations.AnyAsync(r => r.MemberId == memberId));
+    }
+
+    [Fact]
+    public async Task Only_admins_can_register_accounts()
+    {
+        var editor = await _factory.CreateAuthenticatedClientAsync(
+            "editor@example.com",
+            "Password123!",
+            "Editor"
+        );
+        var admin = await _factory.CreateAuthenticatedClientAsync();
+        var body = new
+        {
+            email = $"new-{Guid.NewGuid():N}@x.io",
+            password = "Password123!",
+            name = "New Editor",
+        };
+
+        var forbidden = await editor.PostAsJsonAsync("/api/Account/register", body);
+        Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+
+        var created = await admin.PostAsJsonAsync("/api/Account/register", body);
+        var token = admin.DefaultRequestHeaders.Authorization!.Parameter!;
+        var jwt = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().ReadJwtToken(token);
+        var claims = string.Join(",", jwt.Claims.Select(cl => $"{cl.Type}={cl.Value}"));
+        Assert.True(created.StatusCode == HttpStatusCode.OK, $"{created.StatusCode} claims: {claims}");
+    }
+
+    [Fact]
+    public async Task Failed_publication_create_leaves_no_partial_row()
+    {
+        var (memberId, _) = await _factory.SeedMemberWithPublicationAsync();
+        var client = await _factory.CreateAuthenticatedClientAsync();
+        Guid typeId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<VisionlabContext>();
+            typeId = (await db.PublicationTypes.FirstAsync()).Id;
+        }
+
+        var title = $"tx-{Guid.NewGuid():N}";
+        await client.PostAsJsonAsync(
+            "/api/Publication",
+            new
+            {
+                title,
+                authors = "Nobody",
+                publicationTypeId = typeId,
+                authorDetails = new[]
+                {
+                    new { memberId, authorOrder = 1, isCorrespondingAuthor = false, isEqualContribution = false },
+                    new { memberId, authorOrder = 2, isCorrespondingAuthor = false, isEqualContribution = false },
+                },
+                keywords = Array.Empty<string>(),
+            }
+        );
+
+        using var checkScope = _factory.Services.CreateScope();
+        var checkDb = checkScope.ServiceProvider.GetRequiredService<VisionlabContext>();
+        Assert.False(await checkDb.Publications.AnyAsync(x => x.Title == title));
+    }
+
+    [Fact]
+    public async Task Login_is_rate_limited()
+    {
+        using var factory = new VisionLabApiFactory();
+        await factory.SeedAccountAsync();
+        var client = factory.CreateClient();
+
+        HttpStatusCode last = HttpStatusCode.OK;
+        for (var i = 0; i < 11; i++)
+        {
+            var response = await client.PostAsJsonAsync(
+                "/api/Account/login",
+                new { email = "admin@example.com", password = "wrong-password" }
+            );
+            last = response.StatusCode;
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, last);
     }
 }

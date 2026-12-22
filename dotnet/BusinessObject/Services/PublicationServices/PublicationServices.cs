@@ -27,126 +27,131 @@ namespace BusinessObject.Services.PublicationServices
         }
 
         public async Task<ResultModel> CreatePublication(PublicationCreateDto publicationDto)
+        
         {
-            var publicationType = await _publicationTypeRepository.Get(publicationDto.PublicationTypeId);
-            if (publicationType == null)
+            return await _publicationRepository.ExecuteInTransactionAsync(async () =>
             {
-                return new ResultModel
+                var publicationType = await _publicationTypeRepository.Get(publicationDto.PublicationTypeId);
+                if (publicationType == null)
                 {
-                    IsSuccess = false,
-                    Code = 400,
-                    Message = "Publication type not found"
-                };
-            }
-
-            var publication = new Publication
-            {
-                Code = publicationDto.Code,
-                Doi = publicationDto.Doi,
-                Title = publicationDto.Title,
-                Slug = await GenerateUniqueSlugAsync(publicationDto.Title),
-                Authors = publicationDto.Authors,
-                Conference = publicationDto.Conference,
-                ConferenceFullName = publicationDto.ConferenceFullName,
-                ConferenceYear = publicationDto.ConferenceYear,
-                PublicationTypeId = publicationDto.PublicationTypeId,
-                PublishedDate = publicationDto.PublishedDate,
-                Abstract = publicationDto.Abstract,
-                PaperUrl = publicationDto.PaperUrl,
-                CodeUrl = publicationDto.CodeUrl,
-                NewsId = publicationDto.NewsId,
-                CreatedAt = DateTime.Now
-            };
-
-            var publicationId = await _publicationRepository.Insert(publication);
-
-            // Add keywords
-            if (publicationDto.Keywords != null && publicationDto.Keywords.Any())
-            {
-                // Get unique keywords from input
-                var uniqueKeywords = publicationDto.Keywords
-                    .Select(k => k.ToLower())
-                    .Distinct()
-                    .ToList();
-
-                // Get existing keywords from database
-                var existingKeywords = await _publicationRepository.GetAllKeywords(publication.Id);
-                var existingKeywordsLower = existingKeywords.Select(k => k.ToLower()).ToList();
-
-                // Remove keywords that are no longer needed
-                var keywordsToRemove = publication.Keywords
-                    .Where(k => !uniqueKeywords.Contains(k.KeywordName.ToLower()))
-                    .ToList();
-
-                foreach (var keyword in keywordsToRemove)
-                {
-                    publication.Keywords.Remove(keyword);
-                }
-
-                // Add new keywords
-                foreach (var keywordName in uniqueKeywords)
-                {
-                    if (!existingKeywordsLower.Contains(keywordName))
+                    return new ResultModel
                     {
-                        var existingKeyword = await _publicationRepository.GetKeywordByName(keywordName);
-                        if (existingKeyword != null)
-                        {
-                            publication.Keywords.Add(existingKeyword);
-                        }
-                        else
-                        {
-                            var keyword = new PublicationKeyword
-                            {
-                                KeywordName = keywordName,
-                                CreatedAt = DateTime.Now
-                            };
-                            publication.Keywords.Add(keyword);
-                        }
-                    }
-                }
-
-                await _publicationRepository.Update(publication);
-            }
-
-            // Add author relations
-            if (publicationDto.AuthorDetails != null && publicationDto.AuthorDetails.Any())
-            {
-                var authorRelations = new List<PublicationAuthorRelation>();
-
-                foreach (var authorDetail in publicationDto.AuthorDetails)
-                {
-                    var member = await _memberRepository.Get(authorDetail.MemberId);
-                    if (member == null)
-                    {
-                        continue;
-                    }
-
-                    var authorRelation = new PublicationAuthorRelation
-                    {
-                        PublicationId = publication.Id,
-                        MemberId = authorDetail.MemberId,
-                        AuthorOrder = authorDetail.AuthorOrder,
-                        IsCorrespondingAuthor = authorDetail.IsCorrespondingAuthor,
-                        IsEqualContribution = authorDetail.IsEqualContribution
+                        IsSuccess = false,
+                        Code = 400,
+                        Message = "Publication type not found"
                     };
-
-                    authorRelations.Add(authorRelation);
                 }
 
-                if (authorRelations.Any())
+                var publication = new Publication
                 {
-                    publication.PublicationAuthorRelations = authorRelations;
+                    Code = publicationDto.Code,
+                    Doi = publicationDto.Doi,
+                    Title = publicationDto.Title,
+                    Slug = await GenerateUniqueSlugAsync(publicationDto.Title),
+                    Authors = publicationDto.Authors,
+                    Conference = publicationDto.Conference,
+                    ConferenceFullName = publicationDto.ConferenceFullName,
+                    ConferenceYear = publicationDto.ConferenceYear,
+                    PublicationTypeId = publicationDto.PublicationTypeId,
+                    PublishedDate = publicationDto.PublishedDate,
+                    Abstract = publicationDto.Abstract,
+                    PaperUrl = publicationDto.PaperUrl,
+                    CodeUrl = publicationDto.CodeUrl,
+                    NewsId = publicationDto.NewsId,
+                    CreatedAt = DateTime.Now
+                };
+
+                var publicationId = await _publicationRepository.Insert(publication);
+
+                // Add keywords
+                if (publicationDto.Keywords != null && publicationDto.Keywords.Any())
+                {
+                    // Get unique keywords from input
+                    var uniqueKeywords = publicationDto.Keywords
+                        .Select(k => k.ToLower())
+                        .Distinct()
+                        .ToList();
+
+                    // Get existing keywords from database
+                    var existingKeywords = await _publicationRepository.GetAllKeywords(publication.Id);
+                    var existingKeywordsLower = existingKeywords.Select(k => k.ToLower()).ToList();
+
+                    // Remove keywords that are no longer needed
+                    var keywordsToRemove = publication.Keywords
+                        .Where(k => !uniqueKeywords.Contains(k.KeywordName.ToLower()))
+                        .ToList();
+
+                    foreach (var keyword in keywordsToRemove)
+                    {
+                        publication.Keywords.Remove(keyword);
+                    }
+
+                    // Add new keywords
+                    foreach (var keywordName in uniqueKeywords)
+                    {
+                        if (!existingKeywordsLower.Contains(keywordName))
+                        {
+                            var existingKeyword = await _publicationRepository.GetKeywordByName(keywordName);
+                            if (existingKeyword != null)
+                            {
+                                publication.Keywords.Add(existingKeyword);
+                            }
+                            else
+                            {
+                                var keyword = new PublicationKeyword
+                                {
+                                    KeywordName = keywordName,
+                                    CreatedAt = DateTime.Now
+                                };
+                                publication.Keywords.Add(keyword);
+                            }
+                        }
+                    }
+
                     await _publicationRepository.Update(publication);
                 }
-            }
 
-            return new ResultModel
-            {
-                IsSuccess = true,
-                Code = 201,
-                Message = "Publication created successfully",
-                Data = publication.Id
-            };
+                // Add author relations
+                if (publicationDto.AuthorDetails != null && publicationDto.AuthorDetails.Any())
+                {
+                    var authorRelations = new List<PublicationAuthorRelation>();
+
+                    foreach (var authorDetail in publicationDto.AuthorDetails)
+                    {
+                        var member = await _memberRepository.Get(authorDetail.MemberId);
+                        if (member == null)
+                        {
+                            continue;
+                        }
+
+                        var authorRelation = new PublicationAuthorRelation
+                        {
+                            PublicationId = publication.Id,
+                            MemberId = authorDetail.MemberId,
+                            AuthorOrder = authorDetail.AuthorOrder,
+                            IsCorrespondingAuthor = authorDetail.IsCorrespondingAuthor,
+                            IsEqualContribution = authorDetail.IsEqualContribution
+                        };
+
+                        authorRelations.Add(authorRelation);
+                    }
+
+                    if (authorRelations.Any())
+                    {
+                        publication.PublicationAuthorRelations = authorRelations;
+                        await _publicationRepository.Update(publication);
+                    }
+                }
+
+                return new ResultModel
+                {
+                    IsSuccess = true,
+                    Code = 201,
+                    Message = "Publication created successfully",
+                    Data = publication.Id
+                };
+        
+            });
         }
 
         public async Task<ResultModel> DeletePublication(Guid id)
@@ -419,133 +424,138 @@ namespace BusinessObject.Services.PublicationServices
         }
 
         public async Task<ResultModel> UpdatePublication(Guid id, PublicationUpdateDto publicationDto)
+        
         {
-            var publication = await _publicationRepository.Get(id);
-            if (publication == null)
+            return await _publicationRepository.ExecuteInTransactionAsync(async () =>
             {
-                return new ResultModel
+                var publication = await _publicationRepository.Get(id);
+                if (publication == null)
                 {
-                    IsSuccess = false,
-                    Code = 404,
-                    Message = "Publication not found"
-                };
-            }
-
-            var publicationType = await _publicationTypeRepository.Get(publicationDto.PublicationTypeId);
-            if (publicationType == null)
-            {
-                return new ResultModel
-                {
-                    IsSuccess = false,
-                    Code = 400,
-                    Message = "Publication type not found"
-                };
-            }
-
-            // Update publication properties
-            publication.Code = publicationDto.Code;
-            publication.Doi = publicationDto.Doi ?? publication.Doi;
-            publication.Title = publicationDto.Title;
-            publication.Authors = publicationDto.Authors;
-            publication.Conference = publicationDto.Conference;
-            publication.ConferenceFullName = publicationDto.ConferenceFullName;
-            publication.ConferenceYear = publicationDto.ConferenceYear;
-            publication.PublicationTypeId = publicationDto.PublicationTypeId;
-            publication.PublishedDate = publicationDto.PublishedDate;
-            publication.Abstract = publicationDto.Abstract;
-            publication.PaperUrl = publicationDto.PaperUrl;
-            publication.CodeUrl = publicationDto.CodeUrl;
-            publication.NewsId = publicationDto.NewsId;
-            publication.UpdatedAt = DateTime.Now;
-
-            await _publicationRepository.Update(publication);
-
-            // Update keywords - remove existing and add new
-            if (publicationDto.Keywords != null)
-            {
-                // Get unique keywords from input
-                var uniqueKeywords = publicationDto.Keywords
-                    .Select(k => k.ToLower())
-                    .Distinct()
-                    .ToList();
-
-                // Get existing keywords from database
-                var existingKeywords = await _publicationRepository.GetAllKeywords(publication.Id);
-                var existingKeywordsLower = existingKeywords.Select(k => k.ToLower()).ToList();
-
-                // Remove keywords that are no longer needed
-                var keywordsToRemove = publication.Keywords
-                    .Where(k => !uniqueKeywords.Contains(k.KeywordName.ToLower()))
-                    .ToList();
-
-                foreach (var keyword in keywordsToRemove)
-                {
-                    publication.Keywords.Remove(keyword);
-                }
-
-                // Add new keywords
-                foreach (var keywordName in uniqueKeywords)
-                {
-                    if (!existingKeywordsLower.Contains(keywordName))
+                    return new ResultModel
                     {
-                        var existingKeyword = await _publicationRepository.GetKeywordByName(keywordName);
-                        if (existingKeyword != null)
-                        {
-                            publication.Keywords.Add(existingKeyword);
-                        }
-                        else
-                        {
-                            var keyword = new PublicationKeyword
-                            {
-                                KeywordName = keywordName,
-                                CreatedAt = DateTime.Now
-                            };
-                            publication.Keywords.Add(keyword);
-                        }
-                    }
+                        IsSuccess = false,
+                        Code = 404,
+                        Message = "Publication not found"
+                    };
                 }
+
+                var publicationType = await _publicationTypeRepository.Get(publicationDto.PublicationTypeId);
+                if (publicationType == null)
+                {
+                    return new ResultModel
+                    {
+                        IsSuccess = false,
+                        Code = 400,
+                        Message = "Publication type not found"
+                    };
+                }
+
+                // Update publication properties
+                publication.Code = publicationDto.Code;
+                publication.Doi = publicationDto.Doi ?? publication.Doi;
+                publication.Title = publicationDto.Title;
+                publication.Authors = publicationDto.Authors;
+                publication.Conference = publicationDto.Conference;
+                publication.ConferenceFullName = publicationDto.ConferenceFullName;
+                publication.ConferenceYear = publicationDto.ConferenceYear;
+                publication.PublicationTypeId = publicationDto.PublicationTypeId;
+                publication.PublishedDate = publicationDto.PublishedDate;
+                publication.Abstract = publicationDto.Abstract;
+                publication.PaperUrl = publicationDto.PaperUrl;
+                publication.CodeUrl = publicationDto.CodeUrl;
+                publication.NewsId = publicationDto.NewsId;
+                publication.UpdatedAt = DateTime.Now;
 
                 await _publicationRepository.Update(publication);
-            }
 
-            // Update author relations
-            if (publicationDto.AuthorDetails != null && publicationDto.AuthorDetails.Any())
-            {
-                // Xóa tất cả các quan hệ tác giả hiện có
-                var existingRelations = await _publicationRepository.GetAuthorRelationsByPublicationId(id);
-                foreach (var relation in existingRelations)
+                // Update keywords - remove existing and add new
+                if (publicationDto.Keywords != null)
                 {
-                    await _publicationRepository.RemoveAuthorRelation(relation);
-                }
+                    // Get unique keywords from input
+                    var uniqueKeywords = publicationDto.Keywords
+                        .Select(k => k.ToLower())
+                        .Distinct()
+                        .ToList();
 
-                // Thêm mới các quan hệ tác giả
-                foreach (var authorDetail in publicationDto.AuthorDetails)
-                {
-                    var member = await _memberRepository.Get(authorDetail.MemberId);
-                    if (member == null)
+                    // Get existing keywords from database
+                    var existingKeywords = await _publicationRepository.GetAllKeywords(publication.Id);
+                    var existingKeywordsLower = existingKeywords.Select(k => k.ToLower()).ToList();
+
+                    // Remove keywords that are no longer needed
+                    var keywordsToRemove = publication.Keywords
+                        .Where(k => !uniqueKeywords.Contains(k.KeywordName.ToLower()))
+                        .ToList();
+
+                    foreach (var keyword in keywordsToRemove)
                     {
-                        continue;
+                        publication.Keywords.Remove(keyword);
                     }
 
-                    var authorRelation = new PublicationAuthorRelation
+                    // Add new keywords
+                    foreach (var keywordName in uniqueKeywords)
                     {
-                        PublicationId = publication.Id,
-                        MemberId = authorDetail.MemberId,
-                        AuthorOrder = authorDetail.AuthorOrder,
-                        IsCorrespondingAuthor = authorDetail.IsCorrespondingAuthor,
-                        IsEqualContribution = authorDetail.IsEqualContribution
-                    };
+                        if (!existingKeywordsLower.Contains(keywordName))
+                        {
+                            var existingKeyword = await _publicationRepository.GetKeywordByName(keywordName);
+                            if (existingKeyword != null)
+                            {
+                                publication.Keywords.Add(existingKeyword);
+                            }
+                            else
+                            {
+                                var keyword = new PublicationKeyword
+                                {
+                                    KeywordName = keywordName,
+                                    CreatedAt = DateTime.Now
+                                };
+                                publication.Keywords.Add(keyword);
+                            }
+                        }
+                    }
 
-                    await _publicationRepository.AddAuthorRelation(authorRelation);
+                    await _publicationRepository.Update(publication);
                 }
-            }
 
-            return new ResultModel
-            {
-                IsSuccess = true,
-                Code = 200,
-                Message = "Publication updated successfully"
-            };
+                // Update author relations
+                if (publicationDto.AuthorDetails != null && publicationDto.AuthorDetails.Any())
+                {
+                    // Xóa tất cả các quan hệ tác giả hiện có
+                    var existingRelations = await _publicationRepository.GetAuthorRelationsByPublicationId(id);
+                    foreach (var relation in existingRelations)
+                    {
+                        await _publicationRepository.RemoveAuthorRelation(relation);
+                    }
+
+                    // Thêm mới các quan hệ tác giả
+                    foreach (var authorDetail in publicationDto.AuthorDetails)
+                    {
+                        var member = await _memberRepository.Get(authorDetail.MemberId);
+                        if (member == null)
+                        {
+                            continue;
+                        }
+
+                        var authorRelation = new PublicationAuthorRelation
+                        {
+                            PublicationId = publication.Id,
+                            MemberId = authorDetail.MemberId,
+                            AuthorOrder = authorDetail.AuthorOrder,
+                            IsCorrespondingAuthor = authorDetail.IsCorrespondingAuthor,
+                            IsEqualContribution = authorDetail.IsEqualContribution
+                        };
+
+                        await _publicationRepository.AddAuthorRelation(authorRelation);
+                    }
+                }
+
+                return new ResultModel
+                {
+                    IsSuccess = true,
+                    Code = 200,
+                    Message = "Publication updated successfully"
+                };
+        
+            });
         }
 
         private PublicationDto MapPublicationToDto(Publication publication)

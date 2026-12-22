@@ -77,6 +77,7 @@ namespace BusinessObject.Utilities
             new Claim("userid", user.Id.ToString()),
             new Claim("email", user.Email ?? string.Empty),
             new Claim("name", user.Name ?? string.Empty),
+            new Claim("role", user.Role ?? "Admin"),
         };
 
             var token = new JwtSecurityToken(

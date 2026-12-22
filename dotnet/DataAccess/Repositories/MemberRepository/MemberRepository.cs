@@ -167,7 +167,7 @@ namespace DataAccess.Repositories.MemberRepository
                 var existingAlumnus = await _context.Alumni.FindAsync(member.Id);
                 if (existingAlumnus != null) _context.Alumni.Remove(existingAlumnus);
 
-                _context.Members.Update(member);
+                _context.Entry(member).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
 
                 if (student != null) await _context.Students.AddAsync(student);

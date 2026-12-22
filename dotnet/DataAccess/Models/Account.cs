@@ -11,4 +11,6 @@ public partial class Account
     public byte[]? Salt { get; set; }
 
     public string? Name { get; set; }
+
+    public string? Role { get; set; }
 }

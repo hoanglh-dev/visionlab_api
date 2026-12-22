@@ -69,5 +69,17 @@ namespace DataAccess.Repositories.GenericRepository
             _entities.UpdateRange(entities);
             await context.SaveChangesAsync();
         }
+
+        public async Task<TResult> ExecuteInTransactionAsync<TResult>(Func<Task<TResult>> action)
+        {
+            var strategy = context.Database.CreateExecutionStrategy();
+            return await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await context.Database.BeginTransactionAsync();
+                var result = await action();
+                await transaction.CommitAsync();
+                return result;
+            });
+        }
     }
 }

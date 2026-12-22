@@ -11,5 +11,6 @@ namespace DataAccess.Repositories.GenericRepository
         Task AddRange(List<T> entities);
         Task DeleteRange(List<T> entities);
         Task UpdateRange(List<T> entities);
+        Task<TResult> ExecuteInTransactionAsync<TResult>(Func<Task<TResult>> action);
     }
 }

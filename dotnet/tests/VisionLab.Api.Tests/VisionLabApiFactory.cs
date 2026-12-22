@@ -48,13 +48,14 @@ public class VisionLabApiFactory : WebApplicationFactory<Program>
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<VisionlabContext>();
         await db.Database.EnsureDeletedAsync();
-        await db.Database.EnsureCreatedAsync();
+        await db.Database.MigrateAsync();
         _databaseReady = true;
     }
 
     public async Task SeedAccountAsync(
         string email = "admin@example.com",
-        string password = "Password123!"
+        string password = "Password123!",
+        string role = "Admin"
     )
     {
         await EnsureDatabaseAsync();
@@ -71,18 +72,23 @@ public class VisionLabApiFactory : WebApplicationFactory<Program>
                 Name = "Test Admin",
                 Password = hashed.HashedPassword,
                 Salt = hashed.Salt,
+                Role = role,
             }
         );
         await db.SaveChangesAsync();
     }
 
-    public async Task<HttpClient> CreateAuthenticatedClientAsync()
+    public async Task<HttpClient> CreateAuthenticatedClientAsync(
+        string email = "admin@example.com",
+        string password = "Password123!",
+        string role = "Admin"
+    )
     {
-        await SeedAccountAsync();
+        await SeedAccountAsync(email, password, role);
         var client = CreateClient();
         var login = await client.PostAsJsonAsync(
             "/api/Account/login",
-            new { email = "admin@example.com", password = "Password123!" }
+            new { email, password }
         );
         var body = await login.Content.ReadFromJsonAsync<JsonElement>();
         var token = body.GetProperty("data").GetProperty("token").GetString();

@@ -34,7 +34,7 @@ namespace BusinessObject.Services.AccountServices
                 await _accountRepository.Update(account);
             }
             var token = Encoder.GenerateJWT(account);
-                return new ResultModel { IsSuccess = true, Code = 200, Message = "Login successful", Data = new { Token = token, Account = new { account.Id, account.Email, account.Name } } };
+                return new ResultModel { IsSuccess = true, Code = 200, Message = "Login successful", Data = new { Token = token, Account = new { account.Id, account.Email, account.Name, Role = account.Role ?? "Admin" } } };
         }
 
         public async Task<ResultModel> Register(RegisterRequest request)
@@ -50,7 +50,8 @@ namespace BusinessObject.Services.AccountServices
                 Email = request.Email,
                 Password = passwordHash.HashedPassword,
                 Salt = passwordHash.Salt,
-                Name = request.Name
+                Name = request.Name,
+                Role = "Editor"
             };
             await _accountRepository.Insert(newAccount);
             return new ResultModel { IsSuccess = true, Code = 200, Message = "Register successful" };
