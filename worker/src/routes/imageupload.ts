@@ -1,7 +1,11 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import type { AppEnv } from "../lib/types";
 import { failJson, ok } from "../lib/result";
 import { requireAuth } from "../lib/auth";
+import { readJson } from "../lib/validate";
+
+const attachBody = z.object({ url: z.string().url() });
 
 const FOLDERS = ["news", "members", "publications", "products"];
 const EXTENSIONS = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
@@ -130,7 +134,7 @@ export const imageUploadRoutes = new Hono<AppEnv>()
     return c.json(ok({ uploadUrl, objectUrl: publicUrl(c.env, key) }, "Presigned URL generated"));
   })
   .post("/attach/news/:newsId", requireAuth, async (c) => {
-    const body = await c.req.json<{ url?: string }>();
+    const body = await readJson(c, attachBody);
     const url = body.url ?? "";
     const key = keyFromPublicUrl(c.env, url);
     const prefix = c.env.MEDIA_PREFIX ?? "";
@@ -144,7 +148,7 @@ export const imageUploadRoutes = new Hono<AppEnv>()
     return c.json(ok(url, "Image attached successfully"));
   })
   .post("/attach/members/:memberId", requireAuth, async (c) => {
-    const body = await c.req.json<{ url?: string }>();
+    const body = await readJson(c, attachBody);
     const url = body.url ?? "";
     const key = keyFromPublicUrl(c.env, url);
     const prefix = c.env.MEDIA_PREFIX ?? "";

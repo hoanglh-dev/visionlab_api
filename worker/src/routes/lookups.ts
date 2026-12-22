@@ -1,8 +1,15 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import type { AppEnv } from "../lib/types";
 import { failJson, ok } from "../lib/result";
 import { timestamp, uniqueSlug } from "../lib/db";
+import { readJson } from "../lib/validate";
 import { requireAuth } from "../lib/auth";
+
+
+const productBody = z.object({ title: z.string().trim().min(1), productUrl: z.string().nullish(), description: z.string().nullish() });
+const publicationTypeBody = z.object({ typeName: z.string().trim().min(1), description: z.string().nullish() });
+const newsCategoryBody = z.object({ name: z.string().trim().min(1), slug: z.string().nullish(), description: z.string().nullish() });
 
 export const productRoutes = new Hono<AppEnv>()
   .get("/", async (c) => {
@@ -44,7 +51,7 @@ export const productRoutes = new Hono<AppEnv>()
     );
   })
   .post("/", requireAuth, async (c) => {
-    const body = await c.req.json<any>();
+    const body = await readJson(c, productBody);
     const id = crypto.randomUUID();
     const slug = await uniqueSlug(c.env.DB, "Product", body.title ?? "");
     await c.env.DB.prepare(
@@ -60,7 +67,7 @@ export const productRoutes = new Hono<AppEnv>()
       .bind(id)
       .first();
     if (!exists) return failJson(c, 404, "Product not found");
-    const body = await c.req.json<any>();
+    const body = await readJson(c, productBody);
     await c.env.DB.prepare(
       "UPDATE Product SET Title = ?, ProductUrl = ?, Description = ? WHERE Id = ?",
     )
@@ -129,7 +136,7 @@ export const publicationTypeRoutes = new Hono<AppEnv>()
     );
   })
   .post("/", requireAuth, async (c) => {
-    const body = await c.req.json<any>();
+    const body = await readJson(c, publicationTypeBody);
     const id = crypto.randomUUID();
     await c.env.DB.prepare(
       "INSERT INTO PublicationType (Id, TypeName, Description, CreatedAt) VALUES (?, ?, ?, ?)",
@@ -144,7 +151,7 @@ export const publicationTypeRoutes = new Hono<AppEnv>()
       .bind(id)
       .first();
     if (!exists) return failJson(c, 404, "Publication type not found");
-    const body = await c.req.json<any>();
+    const body = await readJson(c, publicationTypeBody);
     await c.env.DB.prepare(
       "UPDATE PublicationType SET TypeName = ?, Description = ?, UpdatedAt = ? WHERE Id = ?",
     )
@@ -230,7 +237,7 @@ export const newsCategoryRoutes = new Hono<AppEnv>()
     );
   })
   .post("/", requireAuth, async (c) => {
-    const body = await c.req.json<any>();
+    const body = await readJson(c, newsCategoryBody);
     const id = crypto.randomUUID();
     await c.env.DB.prepare(
       "INSERT INTO NewsCategory (Id, Name, Slug, Description, CreatedAt) VALUES (?, ?, ?, ?, ?)",
@@ -245,7 +252,7 @@ export const newsCategoryRoutes = new Hono<AppEnv>()
       .bind(id)
       .first();
     if (!exists) return failJson(c, 404, "Category not found");
-    const body = await c.req.json<any>();
+    const body = await readJson(c, newsCategoryBody);
     await c.env.DB.prepare(
       "UPDATE NewsCategory SET Name = ?, Slug = ?, Description = ?, UpdatedAt = ? WHERE Id = ?",
     )

@@ -1,7 +1,9 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import type { AppEnv } from "../lib/types";
 import { failJson, ok } from "../lib/result";
 import { timestamp } from "../lib/db";
+import { readJson } from "../lib/validate";
 import { requireAuth } from "../lib/auth";
 
 const commentDto = (r: any) => ({
@@ -42,6 +44,16 @@ const commentReactionDto = (r: any) => ({
   createdAt: r.CreatedAt,
 });
 
+
+const token = z.string().nullish();
+
+const commentCreate = z.object({ newsId: z.string().min(1), content: z.string().min(1), authorName: z.string().nullish(), token });
+const commentUpdate = z.object({ content: z.string().min(1), authorName: z.string().nullish(), token });
+const replyCreate = z.object({ commentId: z.string().min(1), content: z.string().min(1), authorName: z.string().nullish(), token });
+const reactionCreate = z.object({ newsId: z.string().min(1), reactionType: z.string().min(1), token });
+const reactionUpdate = z.object({ reactionType: z.string().min(1), token });
+const commentReactionCreate = z.object({ commentId: z.string().min(1), reactionType: z.string().min(1), token });
+
 export const commentRoutes = new Hono<AppEnv>()
   .get("/news/:newsId", async (c) => {
     const rows = await c.env.DB.prepare(
@@ -61,7 +73,7 @@ export const commentRoutes = new Hono<AppEnv>()
     return c.json(ok(commentDto(row)));
   })
   .post("/", requireAuth, async (c) => {
-    const body = await c.req.json<any>();
+    const body = await readJson(c, commentCreate);
     const id = crypto.randomUUID();
     await c.env.DB.prepare(
       "INSERT INTO Comments (Id, NewsId, AuthorName, Content, Token, IsDeleted, CreatedAt) VALUES (?, ?, ?, ?, ?, 0, ?)",
@@ -78,7 +90,7 @@ export const commentRoutes = new Hono<AppEnv>()
       .bind(id)
       .first();
     if (!existing) return failJson(c, 404, "Comment not found");
-    const body = await c.req.json<any>();
+    const body = await readJson(c, commentUpdate);
     await c.env.DB.prepare(
       "UPDATE Comments SET Content = ?, AuthorName = ?, Token = ? WHERE Id = ?",
     )
@@ -115,7 +127,7 @@ export const replyRoutes = new Hono<AppEnv>()
     return c.json(ok(replyDto(row)));
   })
   .post("/", requireAuth, async (c) => {
-    const body = await c.req.json<any>();
+    const body = await readJson(c, replyCreate);
     const id = crypto.randomUUID();
     await c.env.DB.prepare(
       "INSERT INTO Replies (Id, CommentId, AuthorName, Content, Token, IsDeleted, CreatedAt) VALUES (?, ?, ?, ?, ?, 0, ?)",
@@ -130,7 +142,7 @@ export const replyRoutes = new Hono<AppEnv>()
       .bind(id)
       .first();
     if (!existing) return failJson(c, 404, "Reply not found");
-    const body = await c.req.json<any>();
+    const body = await readJson(c, commentUpdate);
     await c.env.DB.prepare(
       "UPDATE Replies SET Content = ?, AuthorName = ?, Token = ? WHERE Id = ?",
     )
@@ -167,7 +179,7 @@ export const reactionRoutes = new Hono<AppEnv>()
     return c.json(ok(reactionDto(row)));
   })
   .post("/", requireAuth, async (c) => {
-    const body = await c.req.json<any>();
+    const body = await readJson(c, reactionCreate);
     const id = crypto.randomUUID();
     await c.env.DB.prepare(
       "INSERT INTO Reactions (Id, NewsId, ReactionType, Token, IsDeleted, CreatedAt) VALUES (?, ?, ?, ?, 0, ?)",
@@ -182,7 +194,7 @@ export const reactionRoutes = new Hono<AppEnv>()
       .bind(id)
       .first();
     if (!existing) return failJson(c, 404, "Reaction not found");
-    const body = await c.req.json<any>();
+    const body = await readJson(c, reactionUpdate);
     await c.env.DB.prepare(
       "UPDATE Reactions SET ReactionType = ?, Token = ? WHERE Id = ?",
     )
@@ -219,7 +231,7 @@ export const commentReactionRoutes = new Hono<AppEnv>()
     return c.json(ok(commentReactionDto(row)));
   })
   .post("/", requireAuth, async (c) => {
-    const body = await c.req.json<any>();
+    const body = await readJson(c, commentReactionCreate);
     const id = crypto.randomUUID();
     await c.env.DB.prepare(
       "INSERT INTO CommentReactions (Id, CommentId, ReactionType, Token, IsDeleted, CreatedAt) VALUES (?, ?, ?, ?, 0, ?)",
@@ -234,7 +246,7 @@ export const commentReactionRoutes = new Hono<AppEnv>()
       .bind(id)
       .first();
     if (!existing) return failJson(c, 404, "Comment reaction not found");
-    const body = await c.req.json<any>();
+    const body = await readJson(c, reactionUpdate);
     await c.env.DB.prepare(
       "UPDATE CommentReactions SET ReactionType = ?, Token = ? WHERE Id = ?",
     )
