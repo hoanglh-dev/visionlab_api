@@ -8,13 +8,20 @@ The lab manages publications, authors and news in one catalog. It is CVAR Lab, t
 
 Started in 2025 as the lab's ASP.NET Core API, it now runs on Cloudflare Workers. The public history was consolidated for release, so the commit list is shorter than the development timeline.
 
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `dotnet/` | ASP.NET Core + MySQL implementation, tests and Docker stack |
+| `worker/` | Live Hono API on Cloudflare Workers with D1 and R2 |
+
 ## Explore the migration
 
 | Area | ASP.NET Core | Worker |
 | --- | --- | --- |
-| Publication records | [Controller](API/Controller/PublicationController.cs) | [Queries and routes](worker/src/routes/publication.ts) |
-| News editing | [Controller](API/Controller/NewsController.cs) | [Publication date handling](worker/src/routes/news.ts) |
-| Data model | [MySQL schema](database_schema.sql) | [D1 schema](worker/schema.sql) |
+| Publication records | [Controller](dotnet/API/Controller/PublicationController.cs) | [Queries and routes](worker/src/routes/publication.ts) |
+| News editing | [Controller](dotnet/API/Controller/NewsController.cs) | [Publication date handling](worker/src/routes/news.ts) |
+| Data model | [MySQL schema](dotnet/database_schema.sql) | [D1 schema](worker/schema.sql) |
 
 ## Architecture
 
@@ -33,9 +40,9 @@ The Worker is the live service. The ASP.NET Core path is kept as a reference for
 
 | Project | Responsibility |
 | --- | --- |
-| `API/` | Controllers, JWT authentication and startup |
-| `BusinessObject/` | Domain services and password hashing |
-| `DataAccess/` | EF Core repositories, entity models and the MySQL context |
+| `dotnet/API/` | Controllers, JWT authentication and startup |
+| `dotnet/BusinessObject/` | Domain services and password hashing |
+| `dotnet/DataAccess/` | EF Core repositories, entity models and the MySQL context |
 
 ## API surface
 
@@ -58,4 +65,4 @@ When an editor omits a publication date, the API keeps the existing date on upda
 
 Follow the [Worker setup](worker/README.md) for the current service. The database starts empty. No lab records, editor accounts or storage credentials are included.
 
-To build the earlier implementation and its tests, run `dotnet test labapi.sln -c Release` from the repository root with the .NET 10 SDK. It needs a separate MySQL database and local credentials to run.
+To build the earlier implementation and its tests, run `dotnet test dotnet/labapi.sln -c Release` from the repository root with the .NET 10 SDK. The `dotnet/` folder also contains the Dockerfile, Compose stack (MySQL, API, Caddy) and `.env.example` for the earlier deployment.
