@@ -18,4 +18,4 @@ Check http://127.0.0.1:8787/api/health. The local schema has no seed data. Direc
 
 ## Operations
 
-Production and staging have separate Wrangler configs. Keep JWT and R2 credentials in Worker secrets and local overrides in ignored files. The deployment and remote migration scripts affect live resources. For a local packaging check, use `npx wrangler deploy --dry-run`.
+Production uses its own Wrangler config. Keep JWT and R2 credentials in Worker secrets and local overrides in ignored files. The deployment and remote migration scripts affect live resources. For a local packaging check, use `npx wrangler deploy --dry-run`.
