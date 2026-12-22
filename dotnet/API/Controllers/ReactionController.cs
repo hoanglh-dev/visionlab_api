@@ -2,6 +2,7 @@ using BusinessObject.DTOs.Reaction;
 using BusinessObject.Models;
 using BusinessObject.Services.ReactionServices;
 
+using API.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,14 +16,6 @@ namespace API.Controllers
         public ReactionController(IReactionServices reactionServices)
         {
             _reactionServices = reactionServices;
-        }
-
-        private (string UserId, bool IsAdmin) CurrentUser()
-        {
-            return (
-                User.FindFirst("userid")?.Value ?? string.Empty,
-                User.FindFirst("role")?.Value == "Admin"
-            );
         }
 
         private IActionResult FromResult(ResultModel result) =>
@@ -46,7 +39,7 @@ namespace API.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateReaction([FromBody] ReactionCreateDto reactionCreateDto)
         {
-            var user = CurrentUser();
+            var user = User.CurrentUser();
             var result = await _reactionServices.CreateReaction(reactionCreateDto, user.UserId);
             return FromResult(result);
         }
@@ -55,7 +48,7 @@ namespace API.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateReaction(Guid id, [FromBody] ReactionUpdateDto reactionUpdateDto)
         {
-            var user = CurrentUser();
+            var user = User.CurrentUser();
             var result = await _reactionServices.UpdateReaction(id, reactionUpdateDto, user.UserId, user.IsAdmin);
             return FromResult(result);
         }
@@ -64,7 +57,7 @@ namespace API.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteReaction(Guid id)
         {
-            var user = CurrentUser();
+            var user = User.CurrentUser();
             var result = await _reactionServices.DeleteReaction(id, user.UserId, user.IsAdmin);
             return FromResult(result);
         }

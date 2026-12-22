@@ -17,7 +17,7 @@ namespace BusinessObject.Services.ReplyServices
 
         public async Task<ResultModel> GetAllRepliesByCommentId(Guid commentId)
         {
-            var replies = await _replyRepository.GetAll();
+            var replies = await _replyRepository.GetAllRepliesByCommentId(commentId);
             var filtered = replies.Where(r => r.CommentId == commentId && (r.IsDeleted == null || r.IsDeleted == false)).ToList();
             var replyDtos = filtered.Select(r => MapToDto(r)).ToList();
             return new ResultModel { IsSuccess = true, Code = 200, Data = replyDtos };

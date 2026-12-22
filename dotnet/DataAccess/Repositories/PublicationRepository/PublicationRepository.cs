@@ -38,7 +38,7 @@ namespace DataAccess.Repositories.PublicationRepository
                     p.Keywords.Any(k => k.KeywordName.Contains(keyword)));
             }
 
-            return await query.OrderByDescending(p => p.PublishedDate).ToListAsync();
+            return await query.OrderByDescending(p => p.PublishedDate).AsNoTracking().ToListAsync();
         }
 
         public async Task<List<Publication>> GetPublicationsByAuthor(Guid memberId)
@@ -49,7 +49,7 @@ namespace DataAccess.Repositories.PublicationRepository
                 .Include(p => p.PublicationAuthorRelations)
                 .Where(p => p.PublicationAuthorRelations.Any(par => par.MemberId == memberId))
                 .OrderByDescending(p => p.PublishedDate)
-                .ToListAsync();
+                .AsNoTracking().ToListAsync();
         }
 
         public async Task<List<Publication>> GetPublicationsByKeyword(string keyword)
@@ -61,7 +61,7 @@ namespace DataAccess.Repositories.PublicationRepository
                     .ThenInclude(par => par.Member)
                 .Where(p => p.Keywords.Any(k => k.KeywordName.Contains(keyword)))
                 .OrderByDescending(p => p.PublishedDate)
-                .ToListAsync();
+                .AsNoTracking().ToListAsync();
         }
 
         public async Task<List<Publication>> GetPublicationsByType(Guid typeId)
@@ -73,14 +73,14 @@ namespace DataAccess.Repositories.PublicationRepository
                     .ThenInclude(par => par.Member)
                 .Where(p => p.PublicationTypeId == typeId)
                 .OrderByDescending(p => p.PublishedDate)
-                .ToListAsync();
+                .AsNoTracking().ToListAsync();
         }
 
         public async Task<List<PublicationAuthorRelation>> GetAuthorRelationsByPublicationId(Guid publicationId)
         {
             return await _context.PublicationAuthorRelations
                 .Where(par => par.PublicationId == publicationId)
-                .ToListAsync();
+                .AsNoTracking().ToListAsync();
         }
 
         public async Task<PublicationKeyword?> GetKeywordByName(string keywordName)

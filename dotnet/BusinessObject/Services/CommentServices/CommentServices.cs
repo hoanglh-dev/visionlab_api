@@ -17,7 +17,7 @@ namespace BusinessObject.Services.CommentServices
 
         public async Task<ResultModel> GetAllCommentsByNewsId(Guid newsId)
         {
-            var comments = await _commentRepository.GetAll();
+            var comments = await _commentRepository.GetAllCommentsByNewsId(newsId);
             var filtered = comments.Where(c => c.NewsId == newsId && (c.IsDeleted == null || c.IsDeleted == false)).ToList();
             var commentDtos = filtered.Select(c => MapToDto(c)).ToList();
             return new ResultModel { IsSuccess = true, Code = 200, Data = commentDtos };

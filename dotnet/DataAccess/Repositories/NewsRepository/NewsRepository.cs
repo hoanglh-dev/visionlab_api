@@ -31,7 +31,7 @@ namespace DataAccess.Repositories.NewsRepository
                     (n.ShortDescription != null && n.ShortDescription.Contains(keyword)));
             }
 
-            return await query.OrderByDescending(n => n.CreatedAt).ToListAsync();
+            return await query.OrderByDescending(n => n.CreatedAt).AsNoTracking().ToListAsync();
         }
 
         public async Task<List<News>> GetLatestNews(int count)
@@ -39,7 +39,7 @@ namespace DataAccess.Repositories.NewsRepository
             return await _context.News
                 .OrderByDescending(n => n.PublishedDate)
                 .Take(count)
-                .ToListAsync();
+                .AsNoTracking().ToListAsync();
         }
 
         public async Task<List<News>> GetNewsByAuthor(Guid authorId)
@@ -47,7 +47,7 @@ namespace DataAccess.Repositories.NewsRepository
             return await _context.News
                 .Where(n => n.AuthorId == authorId)
                 .OrderByDescending(n => n.CreatedAt)
-                .ToListAsync();
+                .AsNoTracking().ToListAsync();
         }
 
         public async Task<List<News>> GetNewsByCategory(string category)
@@ -56,13 +56,13 @@ namespace DataAccess.Repositories.NewsRepository
             {
                 return await _context.News
                     .OrderByDescending(n => n.CreatedAt)
-                    .ToListAsync();
+                    .AsNoTracking().ToListAsync();
             }
 
             return await _context.News
                 .Where(n => n.Category == category)
                 .OrderByDescending(n => n.CreatedAt)
-                .ToListAsync();
+                .AsNoTracking().ToListAsync();
         }
 
 

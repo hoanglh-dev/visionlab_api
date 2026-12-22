@@ -2,6 +2,7 @@ using BusinessObject.DTOs.Reply;
 using BusinessObject.Models;
 using BusinessObject.Services.ReplyServices;
 
+using API.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,15 +16,6 @@ namespace API.Controllers
         public ReplyController(IReplyServices replyServices)
         {
             _replyServices = replyServices;
-        }
-
-        private (string UserId, string Name, bool IsAdmin) CurrentUser()
-        {
-            return (
-                User.FindFirst("userid")?.Value ?? string.Empty,
-                User.FindFirst("name")?.Value ?? "Anonymous",
-                User.FindFirst("role")?.Value == "Admin"
-            );
         }
 
         private IActionResult FromResult(ResultModel result) =>
@@ -47,7 +39,7 @@ namespace API.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateReply([FromBody] ReplyCreateDto replyCreateDto)
         {
-            var user = CurrentUser();
+            var user = User.CurrentUser();
             var result = await _replyServices.CreateReply(replyCreateDto, user.UserId, user.Name);
             return FromResult(result);
         }
@@ -56,7 +48,7 @@ namespace API.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateReply(Guid id, [FromBody] ReplyUpdateDto replyUpdateDto)
         {
-            var user = CurrentUser();
+            var user = User.CurrentUser();
             var result = await _replyServices.UpdateReply(id, replyUpdateDto, user.UserId, user.IsAdmin);
             return FromResult(result);
         }
@@ -65,7 +57,7 @@ namespace API.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteReply(Guid id)
         {
-            var user = CurrentUser();
+            var user = User.CurrentUser();
             var result = await _replyServices.DeleteReply(id, user.UserId, user.IsAdmin);
             return FromResult(result);
         }

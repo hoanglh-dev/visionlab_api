@@ -60,7 +60,7 @@ namespace DataAccess.Repositories.MemberRepository
                     (m.ResearchInterests != null && m.ResearchInterests.Contains(keyword)));
             }
 
-            return await query.ToListAsync();
+            return await query.AsNoTracking().ToListAsync();
         }
 
         public async Task<Member?> GetMemberByEmail(string email)
@@ -96,7 +96,7 @@ namespace DataAccess.Repositories.MemberRepository
                     .ThenBy(m => m.FullName);
             }
 
-            return await query.ToListAsync();
+            return await query.AsNoTracking().ToListAsync();
         }
 
         public async new Task<Member?> Get(Guid id)

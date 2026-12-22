@@ -17,7 +17,7 @@ namespace BusinessObject.Services.ReactionServices
 
         public async Task<ResultModel> GetAllReactionsByNewsId(Guid newsId)
         {
-            var reactions = await _reactionRepository.GetAll();
+            var reactions = await _reactionRepository.GetAllReactionsByNewsId(newsId);
             var filtered = reactions.Where(r => r.NewsId == newsId && (r.IsDeleted == null || r.IsDeleted == false)).ToList();
             var reactionDtos = filtered.Select(r => MapToDto(r)).ToList();
             return new ResultModel { IsSuccess = true, Code = 200, Data = reactionDtos };

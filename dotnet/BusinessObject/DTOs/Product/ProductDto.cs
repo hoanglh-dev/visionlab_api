@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 
 namespace BusinessObject.DTOs.Product
 {
@@ -13,14 +14,16 @@ namespace BusinessObject.DTOs.Product
 
     public class ProductCreateDto
     {
-        public string? Title { get; set; }
+        [Required]
+        public string Title { get; set; } = null!;
         public string? ProductUrl { get; set; }
         public string? Description { get; set; }
     }
 
     public class ProductUpdateDto
     {
-        public string? Title { get; set; }
+        [Required]
+        public string Title { get; set; } = null!;
         public string? ProductUrl { get; set; }
         public string? Description { get; set; }
     }

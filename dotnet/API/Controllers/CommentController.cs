@@ -2,6 +2,7 @@ using BusinessObject.DTOs.Comment;
 using BusinessObject.Models;
 using BusinessObject.Services.CommentServices;
 
+using API.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,15 +16,6 @@ namespace API.Controllers
         public CommentController(ICommentServices commentServices)
         {
             _commentServices = commentServices;
-        }
-
-        private (string UserId, string Name, bool IsAdmin) CurrentUser()
-        {
-            return (
-                User.FindFirst("userid")?.Value ?? string.Empty,
-                User.FindFirst("name")?.Value ?? "Anonymous",
-                User.FindFirst("role")?.Value == "Admin"
-            );
         }
 
         private IActionResult FromResult(ResultModel result) =>
@@ -47,7 +39,7 @@ namespace API.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateComment([FromBody] CommentCreateDto commentCreateDto)
         {
-            var user = CurrentUser();
+            var user = User.CurrentUser();
             var result = await _commentServices.CreateComment(commentCreateDto, user.UserId, user.Name);
             return FromResult(result);
         }
@@ -56,7 +48,7 @@ namespace API.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateComment(Guid id, [FromBody] CommentUpdateDto commentUpdateDto)
         {
-            var user = CurrentUser();
+            var user = User.CurrentUser();
             var result = await _commentServices.UpdateComment(id, commentUpdateDto, user.UserId, user.IsAdmin);
             return FromResult(result);
         }
@@ -65,7 +57,7 @@ namespace API.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteComment(Guid id)
         {
-            var user = CurrentUser();
+            var user = User.CurrentUser();
             var result = await _commentServices.DeleteComment(id, user.UserId, user.IsAdmin);
             return FromResult(result);
         }

@@ -23,7 +23,7 @@ namespace DataAccess.Repositories.GenericRepository
 
         public async Task<List<T>> GetAll()
         {
-            return await _entities.ToListAsync();
+            return await _entities.AsNoTracking().ToListAsync();
         }
 
         public async Task<Guid> Insert(T entity)
