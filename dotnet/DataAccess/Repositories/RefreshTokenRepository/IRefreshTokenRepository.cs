@@ -9,5 +9,6 @@ namespace DataAccess.Repositories.RefreshTokenRepository
         Task Update(RefreshToken token);
         Task<bool> Rotate(RefreshToken current, RefreshToken replacement);
         Task RevokeAll(Guid accountId);
+        Task PurgeExpired(DateTime before);
     }
 }

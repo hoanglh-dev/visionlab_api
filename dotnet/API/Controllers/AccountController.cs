@@ -32,6 +32,16 @@ namespace API.Controllers
             return this.FromResult(result);
         }
 
+        [Authorize]
+        [HttpPost("logout-all")]
+        public async Task<IActionResult> LogoutAll()
+        {
+            if (!Guid.TryParse(User.FindFirst("userid")?.Value, out var accountId))
+                return Unauthorized();
+            var result = await _accountServices.LogoutAll(accountId);
+            return this.FromResult(result);
+        }
+
         [HttpPost("logout")]
         public async Task<IActionResult> Logout([FromBody] RefreshTokenRequest request)
         {

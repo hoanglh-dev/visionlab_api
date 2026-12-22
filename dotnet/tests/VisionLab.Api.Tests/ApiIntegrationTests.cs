@@ -249,6 +249,42 @@ public class ApiIntegrationTests : IClassFixture<VisionLabApiFactory>
     }
 
     [Fact]
+    public async Task Logout_all_revokes_the_access_token()
+    {
+        await _factory.SeedAccountAsync();
+        var client = _factory.CreateClient();
+        var login = await client.PostAsJsonAsync(
+            "/api/Account/login",
+            new { email = "admin@example.com", password = "Password123!" }
+        );
+        var body = await login.Content.ReadFromJsonAsync<JsonElement>();
+        var access = body.GetProperty("data").GetProperty("token").GetString();
+        var refresh = body.GetProperty("data").GetProperty("refreshToken").GetString();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", access);
+
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/Member")).StatusCode);
+        var newsId = await _factory.SeedNewsAsync();
+        Assert.Equal(
+            HttpStatusCode.OK,
+            (await client.PostAsJsonAsync("/api/Comment", new { newsId, content = "before logout" })).StatusCode
+        );
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsync("/api/Account/logout-all", null)).StatusCode);
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<VisionlabContext>();
+            Assert.Equal(1, await db.Accounts.Where(a => a.Email == "admin@example.com").Select(a => a.TokenVersion).FirstAsync());
+        }
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            (await client.PostAsJsonAsync("/api/Comment", new { newsId, content = "after logout" })).StatusCode
+        );
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            (await client.PostAsJsonAsync("/api/Account/refresh", new { refreshToken = refresh })).StatusCode
+        );
+    }
+
+    [Fact]
     public async Task Login_is_rate_limited()
     {
         using var factory = new VisionLabApiFactory();

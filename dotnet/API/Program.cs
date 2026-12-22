@@ -112,6 +112,25 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ClockSkew = TimeSpan.Zero,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JwtSettings:SecretKey"] ?? throw new InvalidOperationException("JWT Secret Key is not configured.")))
         };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var db = context.HttpContext.RequestServices.GetRequiredService<VisionlabContext>();
+                var id = context.Principal?.FindFirst("userid")?.Value;
+                var version = context.Principal?.FindFirst("ver")?.Value;
+                if (!Guid.TryParse(id, out var accountId) || !int.TryParse(version, out var tokenVersion))
+                {
+                    context.Fail("Unauthorized");
+                    return;
+                }
+                var current = await db.Accounts
+                    .Where(a => a.Id == accountId)
+                    .Select(a => a.TokenVersion)
+                    .FirstOrDefaultAsync();
+                if (current != tokenVersion) context.Fail("Unauthorized");
+            }
+        };
     });
 
 builder.Services.AddAuthorization(options =>

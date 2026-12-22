@@ -56,6 +56,11 @@ namespace DataAccess.Repositories.RefreshTokenRepository
             });
         }
 
+        public async Task PurgeExpired(DateTime before)
+        {
+            await _context.RefreshTokens.Where(t => t.ExpiresAt < before).ExecuteDeleteAsync();
+        }
+
         public async Task RevokeAll(Guid accountId)
         {
             var now = DateTime.UtcNow;

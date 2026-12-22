@@ -31,6 +31,7 @@ namespace BusinessObject.Services.TokenServices
                 new("email", account.Email ?? string.Empty),
                 new("name", account.Name ?? string.Empty),
                 new("role", string.IsNullOrWhiteSpace(account.Role) ? "Editor" : account.Role),
+                new("ver", account.TokenVersion.ToString()),
             };
 
             var minutes = _settings.AccessTokenExpirationMinutes > 0

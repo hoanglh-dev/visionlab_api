@@ -75,6 +75,7 @@ namespace BusinessObject.Services.AccountServices
             }
 
             var token = _jwtTokenService.Generate(account);
+            await _refreshTokenRepository.PurgeExpired(DateTime.UtcNow);
             var refreshToken = await IssueRefreshToken(account.Id);
 
             return new ResultModel
@@ -156,6 +157,19 @@ namespace BusinessObject.Services.AccountServices
                 }
             }
             return new ResultModel { IsSuccess = true, Code = 200, Message = "Logged out" };
+        }
+
+        public async Task<ResultModel> LogoutAll(Guid accountId)
+        {
+            var account = await _accountRepository.Get(accountId);
+            if (account == null)
+            {
+                return new ResultModel { IsSuccess = false, Code = 404, Message = "Account not found" };
+            }
+            account.TokenVersion++;
+            await _accountRepository.Update(account);
+            await _refreshTokenRepository.RevokeAll(accountId);
+            return new ResultModel { IsSuccess = true, Code = 200, Message = "All sessions revoked" };
         }
 
         public async Task<ResultModel> Register(RegisterRequest request)

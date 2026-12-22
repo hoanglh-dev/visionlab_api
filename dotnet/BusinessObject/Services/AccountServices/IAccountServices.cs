@@ -9,6 +9,7 @@ namespace BusinessObject.Services.AccountServices
         Task<ResultModel> Login(string email, string password);
         Task<ResultModel> Refresh(string refreshToken);
         Task<ResultModel> Logout(string refreshToken);
+        Task<ResultModel> LogoutAll(Guid accountId);
         Task<ResultModel> Register(RegisterRequest request);
     }
 }

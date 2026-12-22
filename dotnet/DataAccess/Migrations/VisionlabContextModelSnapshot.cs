@@ -54,6 +54,11 @@ namespace DataAccess.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("varbinary(512)");
 
+                    b.Property<int>("TokenVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.HasKey("Id")
                         .HasName("PRIMARY");
 
