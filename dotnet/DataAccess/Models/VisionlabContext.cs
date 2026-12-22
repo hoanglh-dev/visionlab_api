@@ -58,7 +58,7 @@ public partial class VisionlabContext : DbContext
             Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
             ?? "server=localhost;port=3306;database=visionlab;user=root;password=;";
 
-        optionsBuilder.UseMySql(connectionString, Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(connectionString));
+        optionsBuilder.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 0)));
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

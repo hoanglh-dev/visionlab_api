@@ -67,15 +67,6 @@ namespace DataAccess.Repositories.NewsRepository
 
 
 
-        public async Task UpdateCommentsCount(Guid newsId, int count)
-        {
-            var news = await _context.News.FindAsync(newsId);
-            if (news != null)
-            {
-                news.CommentsCount = count;
-                await _context.SaveChangesAsync();
-            }
-        }
 
         public async Task<News> GetNewsWithDetails(Guid id)
         {

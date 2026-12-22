@@ -63,13 +63,6 @@ namespace BusinessObject.Utilities
             catch (BCrypt.Net.SaltParseException) { return false; }
         }
 
-        private static byte[] CombineBytes(byte[] first, byte[] second)
-        {
-            var combined = new byte[first.Length + second.Length];
-            Buffer.BlockCopy(first, 0, combined, 0, first.Length);
-            Buffer.BlockCopy(second, 0, combined, first.Length, second.Length);
-            return combined;
-        }
 
         public static string GenerateJWT(Account user)
         {

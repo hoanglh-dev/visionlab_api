@@ -82,7 +82,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddDbContext<VisionlabContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), options =>
+    options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 0)), options =>
     {
         options.EnableRetryOnFailure(
             maxRetryCount: 3,
@@ -149,14 +149,17 @@ var app = builder.Build();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 // Configure the HTTP request pipeline.
-app.UseSwagger();
-app.UseSwaggerUI(
-    c =>
-    {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "Lab.API");
-        c.RoutePrefix = string.Empty;
-    }
-);
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(
+        c =>
+        {
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "Lab.API");
+            c.RoutePrefix = string.Empty;
+        }
+    );
+}
 
 app.UseCors();
 app.UseAuthentication();

@@ -47,4 +47,5 @@ COPY --from=build /app .
 EXPOSE 8003
 
 # Chạy app
+USER $APP_UID
 ENTRYPOINT ["dotnet", "API.dll", "--urls", "http://0.0.0.0:8003"]

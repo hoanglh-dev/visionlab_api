@@ -1,0 +1,7 @@
+.git
+.env
+*.md
+bin/
+obj/
+tests/
+node_modules/

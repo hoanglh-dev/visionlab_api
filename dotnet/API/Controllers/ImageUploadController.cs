@@ -245,7 +245,26 @@ namespace API.Controllers
                 });
             }
 
+            if (!AllowedFolders.Any(folder => _storageService.IsPublicUrlForFolder(filePath, folder)))
+            {
+                return BadRequest(new ResultModel
+                {
+                    IsSuccess = false,
+                    Code = 400,
+                    Message = "File is not in an allowed folder"
+                });
+            }
+
             bool result = await _storageService.RemoveFileFromStorage(filePath);
+            if (!result)
+            {
+                return StatusCode(500, new ResultModel
+                {
+                    IsSuccess = false,
+                    Code = 500,
+                    Message = "Image could not be deleted"
+                });
+            }
 
             return Ok(new ResultModel
             {
