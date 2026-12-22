@@ -16,6 +16,39 @@ Started in 2025 as the lab's ASP.NET Core API, it now runs on Cloudflare Workers
 | News editing | [Controller](API/Controller/NewsController.cs) | [Publication date handling](worker/src/routes/news.ts) |
 | Data model | [MySQL schema](database_schema.sql) | [D1 schema](worker/schema.sql) |
 
+## Architecture
+
+```mermaid
+flowchart LR
+  client[Next.js client] --> worker[Hono Worker]
+  worker --> d1[(D1)]
+  worker --> r2[(R2 media)]
+  legacy[ASP.NET Core API<br/>earlier implementation] --> mysql[(MySQL)]
+```
+
+The Worker is the live service. The ASP.NET Core path is kept as a reference for the original data model and authorization rules.
+
+## .NET project layout
+
+| Project | Responsibility |
+| --- | --- |
+| `API/` | Controllers, JWT authentication, startup and the Docker entry point |
+| `BusinessObject/` | Domain models, services and password hashing |
+| `DataAccess/` | EF Core repositories and the MySQL context |
+
+## API surface
+
+| Route group | Purpose |
+| --- | --- |
+| `/api/health` | Deployment health |
+| `/api/member`, `/api/account` | People and editor accounts |
+| `/api/publication`, `/api/publicationtype` | Research catalog and filters |
+| `/api/news`, `/api/newscategory` | Lab news |
+| `/api/product` | Applications and products |
+| `/api/comment`, `/api/reply`, `/api/reaction` | Reader interactions |
+| `/api/imageupload` | Presigned R2 uploads (authenticated) |
+| `/api/search` | Cross-record search |
+
 When an editor omits a publication date, the API keeps the existing date on update and supplies the current time on creation. The [local regression check](worker/scripts/test_news_create.mjs) exercises both paths.
 
 ## Run locally
