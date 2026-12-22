@@ -6,7 +6,7 @@ namespace DataAccess.Repositories.NewsRepository
 {
     public interface INewsRepository : IRepository<News>
     {
-        Task<List<News>> GetAllNews(string? category, string? keyword);
+        Task<(List<News> Items, int Total)> GetAllNews(string? category, string? keyword, int skip, int take);
         Task<List<News>> GetNewsByCategory(string category);
         Task<List<News>> GetLatestNews(int count);
         Task<List<News>> GetNewsByAuthor(Guid authorId);

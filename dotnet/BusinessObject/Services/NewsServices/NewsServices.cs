@@ -110,9 +110,10 @@ namespace BusinessObject.Services.NewsServices
             };
         }
 
-        public async Task<ResultModel> GetAllNews(string? category, string? keyword)
+        public async Task<ResultModel> GetAllNews(string? category, string? keyword, int page = 1, int pageSize = 20)
         {
-            var news = await _newsRepository.GetAllNews(category, keyword);
+            var (currentPage, size, skip, take) = PageQuery.Normalize(page, pageSize);
+            var (news, total) = await _newsRepository.GetAllNews(category, keyword, skip, take);
             var newsDtos = news.Select(n => MapNewsToDto(n)).ToList();
 
             return new ResultModel
@@ -120,7 +121,13 @@ namespace BusinessObject.Services.NewsServices
                 IsSuccess = true,
                 Code = 200,
                 Message = "News retrieved successfully",
-                Data = newsDtos
+                Data = new PagedResult<NewsResDto>
+                {
+                    Items = newsDtos,
+                    Page = currentPage,
+                    PageSize = size,
+                    Total = total
+                }
             };
         }
 

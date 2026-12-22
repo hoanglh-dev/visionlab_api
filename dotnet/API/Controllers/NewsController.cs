@@ -17,9 +17,9 @@ namespace API.Controllers
             _newsServices = newsServices;
         }
         [HttpGet]
-        public async Task<IActionResult> GetAllNews([FromQuery] string? category = null, [FromQuery] string? keyword = null)
+        public async Task<IActionResult> GetAllNews([FromQuery] string? category = null, [FromQuery] string? keyword = null, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
-            var result = await _newsServices.GetAllNews(category, keyword);
+            var result = await _newsServices.GetAllNews(category, keyword, page, pageSize);
             return this.FromResult(result);
         }
         [HttpGet("{id}")]

@@ -7,6 +7,7 @@ namespace DataAccess.Repositories.PublicationRepository
     public interface IPublicationRepository : IRepository<Publication>
     {
         Task<List<Publication>> GetAllPublications(string? publicationTypeName, string? keyword);
+        Task<List<Publication>> GetRecentPublications(int limit);
         Task<List<Publication>> GetPublicationsByAuthor(Guid memberId);
         Task<List<Publication>> GetPublicationsByKeyword(string keyword);
         Task<List<Publication>> GetPublicationsByType(Guid typeId);

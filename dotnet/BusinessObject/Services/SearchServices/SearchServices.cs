@@ -78,7 +78,7 @@ namespace BusinessObject.Services.SearchServices
             }).ToList();
 
             // Search news
-            var news = await _newsRepository.GetAllNews(null, keyword);
+            var news = (await _newsRepository.GetAllNews(null, keyword, 0, 50)).Items;
             result.News = news.Select(n => new NewsSearchResult
             {
                 Id = n.Id,

@@ -15,6 +15,17 @@ namespace DataAccess.Repositories.PublicationRepository
             _context = context;
         }
 
+        public async Task<List<Publication>> GetRecentPublications(int limit)
+        {
+            return await _context.Publications
+                .AsNoTracking()
+                .Include(p => p.PublicationType)
+                .Include(p => p.Keywords)
+                .OrderByDescending(p => p.PublishedDate)
+                .Take(limit)
+                .ToListAsync();
+        }
+
         public async Task<List<Publication>> GetAllPublications(string? publicationTypeName, string? keyword)
         {
             var query = _context.Publications

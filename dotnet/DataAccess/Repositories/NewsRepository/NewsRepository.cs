@@ -14,7 +14,7 @@ namespace DataAccess.Repositories.NewsRepository
             _context = context;
         }
 
-        public async Task<List<News>> GetAllNews(string? category, string? keyword)
+        public async Task<(List<News> Items, int Total)> GetAllNews(string? category, string? keyword, int skip, int take)
         {
             var query = _context.News.AsQueryable();
 
@@ -31,7 +31,9 @@ namespace DataAccess.Repositories.NewsRepository
                     (n.ShortDescription != null && n.ShortDescription.Contains(keyword)));
             }
 
-            return await query.OrderByDescending(n => n.CreatedAt).AsNoTracking().ToListAsync();
+            var total = await query.CountAsync();
+            var items = await query.OrderByDescending(n => n.CreatedAt).AsNoTracking().Skip(skip).Take(take).ToListAsync();
+            return (items, total);
         }
 
         public async Task<List<News>> GetLatestNews(int count)

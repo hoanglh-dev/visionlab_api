@@ -228,6 +228,24 @@ public class ApiIntegrationTests : IClassFixture<VisionLabApiFactory>
     }
 
     [Fact]
+    public async Task News_list_is_paginated()
+    {
+        await _factory.SeedNewsAsync();
+        await _factory.SeedNewsAsync();
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/api/News?page=1&pageSize=1");
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var data = body.GetProperty("data");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(1, data.GetProperty("items").GetArrayLength());
+        Assert.Equal(1, data.GetProperty("page").GetInt32());
+        Assert.Equal(1, data.GetProperty("pageSize").GetInt32());
+        Assert.True(data.GetProperty("total").GetInt32() >= 2);
+    }
+
+    [Fact]
     public async Task Login_is_rate_limited()
     {
         using var factory = new VisionLabApiFactory();

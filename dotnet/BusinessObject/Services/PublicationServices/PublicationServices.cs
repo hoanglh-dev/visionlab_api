@@ -259,7 +259,7 @@ namespace BusinessObject.Services.PublicationServices
             if (limit <= 0) limit = 3;
             if (limit > 20) limit = 20;
 
-            var publications = await _publicationRepository.GetAllPublications(null, null);
+            var publications = await _publicationRepository.GetRecentPublications(limit);
             var ordered = MapPublicationsToDto(publications)
                 .OrderByDescending(p => p.PublishedDate)
                 .ThenBy(p => p.Title)
@@ -273,7 +273,7 @@ namespace BusinessObject.Services.PublicationServices
                 Data = new
                 {
                     total = ordered.Count,
-                    items = ordered.Take(limit).ToList()
+                    items = ordered
                 }
             };
         }
