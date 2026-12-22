@@ -23,13 +23,14 @@ Production uses its own Wrangler config. Keep JWT and R2 credentials in Worker s
 
 ## Migrations
 
-`schema.sql` is the baseline for a fresh database. Changes for existing databases live in `migrations/` and are applied manually:
+Database changes are versioned in `migrations/` and tracked by Wrangler in the `d1_migrations` table:
 
 ```sh
-npx wrangler d1 execute visionlab-d1 --remote --file=migrations/2026-12-22_account_role.sql
+npm run db:migrate:local
+npm run db:migrate:remote
 ```
 
-The project does not use `wrangler d1 migrations apply` yet: a fresh database already has the new columns from `schema.sql`, so replaying the migration files would fail. Baseline the production database before switching to that workflow.
+`0001_baseline.sql` is the original schema and later files alter it. `schema.sql` is a snapshot of the current schema for reference. The local and production migration tables are already baselined, so both commands are safe to run.
 
 ## Accounts
 

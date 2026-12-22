@@ -6,9 +6,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:migrate:local": "wrangler d1 execute visionlab-d1 --local --file=./schema.sql",
-    "db:migrate:remote": "wrangler d1 execute visionlab-d1 --remote --file=./schema.sql",
-    "db:seed:remote": "wrangler d1 execute visionlab-d1 --remote --file=./seed.sql",
+    "db:migrate:local": "wrangler d1 migrations apply visionlab-d1 --local",
+    "db:migrate:remote": "wrangler d1 migrations apply visionlab-d1 --remote",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
