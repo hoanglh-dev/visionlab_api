@@ -38,6 +38,7 @@
     "R2_ENDPOINT": "https://240f34028f60de6380649b8721ebb0dc.r2.cloudflarestorage.com",
     "R2_BUCKET": "visionlab",
     "SITE_URL": "https://visionlab.ai.vn",
+    "SESSION_COOKIE_MODE": "production",
     "INDEXNOW_KEY": "ae323d59d5ac4d43b4d24727bb23e085"
   }
 }

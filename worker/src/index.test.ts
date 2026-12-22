@@ -35,6 +35,7 @@ describe('API guards', () => {
       email: 'editor@example.com',
       name: 'Test Editor',
       role: 'Admin',
+      tokenVersion: 0,
     });
     const res = await call('/api/news', {
       method: 'POST',
@@ -43,21 +44,5 @@ describe('API guards', () => {
     });
 
     expect(res.status).toBe(401);
-  });
-
-  it('forbids non-admin accounts from registering users', async () => {
-    const token = await signToken(env.JWT_SECRET, env.JWT_ISSUER, {
-      userid: '1',
-      email: 'editor@example.com',
-      name: 'Test Editor',
-      role: 'Editor',
-    });
-    const res = await call('/api/account/register', {
-      method: 'POST',
-      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
-      body: JSON.stringify({ email: 'new@example.com', password: 'long-enough' }),
-    });
-
-    expect(res.status).toBe(403);
   });
 });

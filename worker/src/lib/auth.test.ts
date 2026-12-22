@@ -9,10 +9,17 @@ import {
 
 const issuer = 'visionlab-test';
 const secret = 'test-secret-with-at-least-32-bytes!!';
-const user = { userid: '42', email: 'editor@example.com', name: 'Test Editor', role: 'Admin' };
+const user = {
+  userid: '42',
+  email: 'editor@example.com',
+  name: 'Test Editor',
+  role: 'Admin',
+  tokenVersion: 0,
+};
+
+const encoder = new TextEncoder();
 
 const legacyHash = async (password: string, salt: Uint8Array) => {
-  const encoder = new TextEncoder();
   const passwordBytes = encoder.encode(password);
   const combined = new Uint8Array(passwordBytes.length + salt.length);
   combined.set(passwordBytes, 0);
@@ -48,20 +55,20 @@ describe('password hashing', () => {
     expect(await verifyPassword('correct horse battery stapl', salt, hash)).toBe(false);
   });
 
-  it('uses a fresh salt for every hash', async () => {
+  it('produces a different bcrypt hash each time', async () => {
     const a = await hashPassword('same password');
     const b = await hashPassword('same password');
-    expect(Array.from(a.salt)).not.toEqual(Array.from(b.salt));
-    expect(Array.from(a.hash)).not.toEqual(Array.from(b.hash));
+    expect(new TextDecoder().decode(a.hash)).not.toBe(new TextDecoder().decode(b.hash));
   });
 
-  it('does not flag PBKDF2 hashes for rehashing', async () => {
+  it('does not flag current bcrypt hashes for rehashing', async () => {
     const { hash } = await hashPassword('new password');
     expect(needsRehash(hash)).toBe(false);
   });
 
-  it('flags PBKDF2 hashes with fewer iterations for rehashing', () => {
-    expect(needsRehash(new TextEncoder().encode('pbkdf2_sha256$1000$deadbeef'))).toBe(true);
+  it('flags older hash formats and weaker bcrypt costs for rehashing', () => {
+    expect(needsRehash(encoder.encode('pbkdf2_sha256$210000$deadbeef'))).toBe(true);
+    expect(needsRehash(encoder.encode('$2a$08$abcdefghijklmnopqrstuv'))).toBe(true);
   });
 
   it('still verifies legacy SHA-256 hashes and flags them for rehashing', async () => {

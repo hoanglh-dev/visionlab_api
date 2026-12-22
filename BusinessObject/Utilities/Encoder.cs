@@ -25,45 +25,48 @@ namespace BusinessObject.Utilities
         }
 
 
-        private static string GenerateSalt()
-        {
-            const int SaltLength = 16;
-            byte[] salt = new byte[SaltLength];
-            using var rng = RandomNumberGenerator.Create();
-            rng.GetBytes(salt);
-            return Convert.ToHexString(salt);
-        }
+        private const int BcryptWorkFactor = 10;
 
         public static CreateHashPasswordDTO CreateHashPassword(string password)
         {
             if (string.IsNullOrEmpty(password))
                 throw new ArgumentException("Password cannot be null or empty.", nameof(password));
 
-            string saltString = GenerateSalt();
-            byte[] salt = Convert.FromHexString(saltString);
-            byte[] passwordBytes = Encoding.UTF8.GetBytes(password);
-            byte[] combinedBytes = CombineBytes(passwordBytes, salt);
-            byte[] hashedPassword = HashPassword(combinedBytes);
+            // bcrypt embeds its own random salt in the hash string.
+            string hash = BCrypt.Net.BCrypt.HashPassword(password, BcryptWorkFactor);
 
             return new CreateHashPasswordDTO
             {
-                Salt = salt,
-                HashedPassword = hashedPassword
+                Salt = Array.Empty<byte>(),
+                HashedPassword = Encoding.UTF8.GetBytes(hash)
             };
         }
 
-        public static bool VerifyPasswordHashed(string password, byte[] salt, byte[] storedPassword)
+        public static bool NeedsRehash(byte[]? storedPassword)
+        {
+            if (storedPassword == null || storedPassword.Length == 0) return true;
+            return !Encoding.UTF8.GetString(storedPassword).StartsWith("$2");
+        }
+
+        public static bool VerifyPasswordHashed(string password, byte[]? salt, byte[]? storedPassword)
         {
             if (string.IsNullOrEmpty(password))
                 throw new ArgumentException("Password cannot be null or empty.", nameof(password));
+            if (storedPassword == null) return false;
 
-            byte[] passwordBytes = Encoding.UTF8.GetBytes(password);
-            byte[] combinedBytes = CombineBytes(passwordBytes, salt);
-            byte[] newHash = HashPassword(combinedBytes);
-            return storedPassword.AsSpan().SequenceEqual(newHash);
+            string stored = Encoding.UTF8.GetString(storedPassword);
+            if (stored.StartsWith("$2"))
+            {
+                try { return BCrypt.Net.BCrypt.Verify(password, stored); }
+                catch (BCrypt.Net.SaltParseException) { return false; }
+            }
+
+            // Legacy salted SHA-256 hashes, upgraded after the next successful login.
+            byte[] combinedBytes = CombineBytes(Encoding.UTF8.GetBytes(password), salt ?? Array.Empty<byte>());
+            return storedPassword.AsSpan().SequenceEqual(LegacyHashPassword(combinedBytes));
         }
 
-        private static byte[] HashPassword(byte[] passwordCombined)
+        private static byte[] LegacyHashPassword(byte[] passwordCombined)
         {
             using var sha256 = SHA256.Create();
             return sha256.ComputeHash(passwordCombined);

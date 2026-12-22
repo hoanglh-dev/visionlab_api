@@ -26,6 +26,13 @@ namespace BusinessObject.Services.AccountServices
                 {
                     return new ResultModel { IsSuccess = false, Code = 400, Message = "Invalid email or password" };
                 }
+                if (Encoder.NeedsRehash(account.Password))
+                {
+                    var upgraded = Encoder.CreateHashPassword(password);
+                    account.Password = upgraded.HashedPassword;
+                    account.Salt = upgraded.Salt;
+                    await _accountRepository.Update(account);
+                }
                 var token = Encoder.GenerateJWT(account);
                     return new ResultModel { IsSuccess = true, Code = 200, Message = "Login successful", Data = new { Token = token, Account = new { account.Id, account.Email, account.Name } } };
             }

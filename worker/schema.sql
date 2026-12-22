@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS "Account" (
   "Password" BLOB,
   "Salt" BLOB,
   "Name" TEXT,
-  "Role" TEXT
+  "Role" TEXT,
+  "TokenVersion" INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS "LoginAttempt" (

@@ -26,7 +26,13 @@ const login = async (email: string, password: string) => {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email, password }),
   });
-  return { status: res.status, body: (await res.json()) as any };
+  const setCookie = res.headers.get('set-cookie') ?? '';
+  return {
+    status: res.status,
+    body: (await res.json()) as any,
+    setCookie,
+    token: setCookie.match(/token=([^;]+)/)?.[1] ?? '',
+  };
 };
 
 const legacyHash = async (password: string, salt: Uint8Array) => {
@@ -45,6 +51,17 @@ const storedPassword = async () => {
   );
 };
 
+const insertAccount = async (id: string, email: string, role: string, password = 'right-password') => {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const hash = await legacyHash(password, salt);
+  await db
+    .prepare(
+      'INSERT INTO Account (Id, email, Password, Salt, Name, Role, TokenVersion) VALUES (?, ?, ?, ?, ?, ?, 0)',
+    )
+    .bind(id, email, hash, salt, 'Test Account', role)
+    .run();
+};
+
 beforeAll(async () => {
   mf = new Miniflare({
     compatibilityDate: '2026-08-01',
@@ -55,7 +72,7 @@ beforeAll(async () => {
   db = await mf.getD1Database('DB');
   await db
     .prepare(
-      'CREATE TABLE Account (Id TEXT PRIMARY KEY, email TEXT, Password BLOB, Salt BLOB, Name TEXT, Role TEXT)',
+      'CREATE TABLE Account (Id TEXT PRIMARY KEY, email TEXT, Password BLOB, Salt BLOB, Name TEXT, Role TEXT, TokenVersion INTEGER NOT NULL DEFAULT 0)',
     )
     .run();
   await db
@@ -75,19 +92,8 @@ afterAll(async () => {
 });
 
 describe('account login against D1', () => {
-  const seed = async (password = 'right-password') => {
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const hash = await legacyHash(password, salt);
-    await db
-      .prepare(
-        'INSERT INTO Account (Id, email, Password, Salt, Name, Role) VALUES (?, ?, ?, ?, ?, ?)',
-      )
-      .bind('acc-1', 'editor@example.com', hash, salt, 'Editor One', 'Admin')
-      .run();
-  };
-
   it('rejects a wrong password and records the failure', async () => {
-    await seed();
+    await insertAccount('acc-1', 'editor@example.com', 'Admin');
 
     expect((await login('editor@example.com', 'wrong')).status).toBe(401);
 
@@ -98,15 +104,38 @@ describe('account login against D1', () => {
     expect(row.Count).toBe(1);
   });
 
-  it('accepts a legacy hash, returns the role and upgrades it to PBKDF2', async () => {
-    await seed();
+  it('accepts a legacy hash, sets an HttpOnly cookie and upgrades the hash', async () => {
+    await insertAccount('acc-1', 'editor@example.com', 'Admin');
 
     const res = await login('editor@example.com', 'right-password');
 
     expect(res.status).toBe(200);
     expect(res.body.data.account.role).toBe('Admin');
-    expect(res.body.data.token).toBeTruthy();
-    expect(await storedPassword()).toMatch(/^pbkdf2_sha256\$/);
+    expect(res.body.data.token).toBeUndefined();
+    expect(res.setCookie).toMatch(/HttpOnly/);
+    expect(res.setCookie).toMatch(/SameSite=Lax/);
+    expect(await storedPassword()).toMatch(/^\$2[aby]\$/);
+
+    const me = await call('/api/account/me', { headers: { cookie: 'token=' + res.token } });
+    expect(me.status).toBe(200);
+    expect((await me.json() as any).data.email).toBe('editor@example.com');
+  });
+
+  it('revokes every session by bumping the token version', async () => {
+    await insertAccount('acc-1', 'editor@example.com', 'Admin');
+    const res = await login('editor@example.com', 'right-password');
+
+    const revoke = await call('/api/account/logout-all', {
+      method: 'POST',
+      headers: { cookie: 'token=' + res.token },
+    });
+    expect(revoke.status).toBe(200);
+
+    const row = await db.prepare('SELECT TokenVersion FROM Account WHERE Id = ?').bind('acc-1').first();
+    expect(row.TokenVersion).toBe(1);
+
+    const me = await call('/api/account/me', { headers: { cookie: 'token=' + res.token } });
+    expect(me.status).toBe(401);
   });
 
   it('locks an email after ten failures', async () => {
@@ -116,17 +145,22 @@ describe('account login against D1', () => {
   });
 
   it('only lets admins register accounts and defaults them to Editor', async () => {
+    await insertAccount('editor-id', 'editor@example.com', 'Editor');
+    await insertAccount('admin-id', 'admin@example.com', 'Admin');
+
     const editor = await signToken(secret, issuer, {
-      userid: '1',
+      userid: 'editor-id',
       email: 'editor@example.com',
       name: 'Editor',
       role: 'Editor',
+      tokenVersion: 0,
     });
     const admin = await signToken(secret, issuer, {
-      userid: '2',
+      userid: 'admin-id',
       email: 'admin@example.com',
       name: 'Admin',
       role: 'Admin',
+      tokenVersion: 0,
     });
     const body = JSON.stringify({ email: 'new@example.com', password: 'long-enough-password' });
 

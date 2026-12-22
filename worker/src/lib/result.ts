@@ -12,6 +12,7 @@ export type Env = {
   SITE_URL: string;
   INDEXNOW_KEY: string;
   MEDIA_PREFIX?: string;
+  SESSION_COOKIE_MODE?: string;
 };
 
 export type ResultModel<T = unknown> = {

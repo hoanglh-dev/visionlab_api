@@ -17,10 +17,13 @@ type AccountRow = {
   Salt: ArrayBuffer | Uint8Array | null;
   Name: string | null;
   Role: string | null;
+  TokenVersion: number | null;
 };
 
 const MAX_ATTEMPTS = 10;
 const WINDOW_SECONDS = 15 * 60;
+const SESSION_SECONDS = 7 * 24 * 60 * 60;
+const SESSION_COOKIE = "token";
 
 const toBytes = (value: AccountRow["Password"]): Uint8Array | null => {
   if (!value) return null;
@@ -28,6 +31,18 @@ const toBytes = (value: AccountRow["Password"]): Uint8Array | null => {
 };
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
+
+function sessionCookie(mode: string | undefined, value: string, maxAge = SESSION_SECONDS) {
+  const parts = [
+    `${SESSION_COOKIE}=${value}`,
+    "HttpOnly",
+    "Path=/",
+    "SameSite=Lax",
+    `Max-Age=${maxAge}`,
+  ];
+  if ((mode ?? "local") === "production") parts.push("Secure", "Domain=.visionlab.ai.vn");
+  return parts.join("; ");
+}
 
 async function isLockedOut(db: D1Database, key: string) {
   const row = await db
@@ -72,21 +87,21 @@ export const accountRoutes = new Hono<AppEnv>()
     }
 
     const account = await c.env.DB.prepare(
-      "SELECT Id, email, Password, Salt, Name, Role FROM Account WHERE email = ?",
+      "SELECT Id, email, Password, Salt, Name, Role, TokenVersion FROM Account WHERE email = ?",
     )
       .bind(email)
       .first<AccountRow>();
 
-    const salt = toBytes(account?.Salt ?? null);
+    const salt = toBytes(account?.Salt ?? null) ?? new Uint8Array();
     const hash = toBytes(account?.Password ?? null);
-    if (!account || !salt || !hash || !(await verifyPassword(password, salt, hash))) {
+    if (!account || !hash || !(await verifyPassword(password, salt, hash))) {
       await recordFailure(c.env.DB, attemptKey);
       return c.json(fail(401, "Invalid email or password"), 401);
     }
 
     await clearFailures(c.env.DB, attemptKey);
 
-    // Upgrade old salted SHA-256 hashes on the next successful login.
+    // Upgrade old hashes on the next successful login.
     if (needsRehash(hash)) {
       try {
         const upgraded = await hashPassword(password);
@@ -104,12 +119,13 @@ export const accountRoutes = new Hono<AppEnv>()
       email: account.email ?? "",
       name: account.Name ?? "",
       role,
+      tokenVersion: account.TokenVersion ?? 0,
     });
 
+    c.header("Set-Cookie", sessionCookie(c.env.SESSION_COOKIE_MODE, token));
     return c.json(
       ok(
         {
-          token,
           account: {
             id: account.Id,
             email: account.email,
@@ -120,6 +136,38 @@ export const accountRoutes = new Hono<AppEnv>()
         "Login successful",
       ),
     );
+  })
+  .post("/logout", (c) => {
+    c.header("Set-Cookie", sessionCookie(c.env.SESSION_COOKIE_MODE, "", 0));
+    return c.json(ok(null, "Logged out"));
+  })
+  .get("/me", requireAuth, async (c) => {
+    const user = c.get("user");
+    const account = await c.env.DB.prepare(
+      "SELECT Id, email, Name, Role FROM Account WHERE Id = ?",
+    )
+      .bind(user.userid)
+      .first<Pick<AccountRow, "Id" | "email" | "Name" | "Role">>();
+    if (!account) return c.json(fail(404, "Account not found"), 404);
+
+    return c.json(
+      ok({
+        id: account.Id,
+        email: account.email,
+        name: account.Name,
+        role: account.Role ?? "Editor",
+      }),
+    );
+  })
+  .post("/logout-all", requireAuth, async (c) => {
+    const user = c.get("user");
+    await c.env.DB.prepare(
+      "UPDATE Account SET TokenVersion = TokenVersion + 1 WHERE Id = ?",
+    )
+      .bind(user.userid)
+      .run();
+    c.header("Set-Cookie", sessionCookie(c.env.SESSION_COOKIE_MODE, "", 0));
+    return c.json(ok(null, "All sessions revoked"));
   })
   .post("/register", requireAuth, requireAdmin, async (c) => {
     const body = await c.req.json<{ email?: string; password?: string; name?: string; role?: string }>();
