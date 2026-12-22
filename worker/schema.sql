@@ -5,7 +5,14 @@ CREATE TABLE IF NOT EXISTS "Account" (
   "email" TEXT,
   "Password" BLOB,
   "Salt" BLOB,
-  "Name" TEXT
+  "Name" TEXT,
+  "Role" TEXT
+);
+
+CREATE TABLE IF NOT EXISTS "LoginAttempt" (
+  "Key" TEXT PRIMARY KEY NOT NULL,
+  "Count" INTEGER NOT NULL DEFAULT 0,
+  "WindowStart" INTEGER NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS "Member" (

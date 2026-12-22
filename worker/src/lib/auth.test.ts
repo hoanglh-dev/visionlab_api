@@ -1,9 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { hashPassword, readToken, signToken, verifyPassword } from './auth';
+import {
+  hashPassword,
+  needsRehash,
+  readToken,
+  signToken,
+  verifyPassword,
+} from './auth';
 
 const issuer = 'visionlab-test';
 const secret = 'test-secret-with-at-least-32-bytes!!';
-const user = { userid: '42', email: 'editor@example.com', name: 'Test Editor' };
+const user = { userid: '42', email: 'editor@example.com', name: 'Test Editor', role: 'Admin' };
+
+const legacyHash = async (password: string, salt: Uint8Array) => {
+  const encoder = new TextEncoder();
+  const passwordBytes = encoder.encode(password);
+  const combined = new Uint8Array(passwordBytes.length + salt.length);
+  combined.set(passwordBytes, 0);
+  combined.set(salt, passwordBytes.length);
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', combined));
+};
 
 describe('JWT sessions', () => {
   it('round-trips the user claims', async () => {
@@ -38,5 +53,19 @@ describe('password hashing', () => {
     const b = await hashPassword('same password');
     expect(Array.from(a.salt)).not.toEqual(Array.from(b.salt));
     expect(Array.from(a.hash)).not.toEqual(Array.from(b.hash));
+  });
+
+  it('does not flag PBKDF2 hashes for rehashing', async () => {
+    const { hash } = await hashPassword('new password');
+    expect(needsRehash(hash)).toBe(false);
+  });
+
+  it('still verifies legacy SHA-256 hashes and flags them for rehashing', async () => {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const hash = await legacyHash('old password', salt);
+
+    expect(await verifyPassword('old password', salt, hash)).toBe(true);
+    expect(await verifyPassword('wrong password', salt, hash)).toBe(false);
+    expect(needsRehash(hash)).toBe(true);
   });
 });

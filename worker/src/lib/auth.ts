@@ -7,20 +7,62 @@ export type AuthUser = {
   userid: string;
   email: string;
   name: string;
+  role: string;
 };
 
 const encoder = new TextEncoder();
+const decoder = new TextDecoder();
 
 const keyFor = (secret: string) => encoder.encode(secret);
 
-export async function hashPassword(password: string) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
+const PBKDF2_PREFIX = "pbkdf2_sha256";
+const PBKDF2_ITERATIONS = 210_000;
+const SALT_BYTES = 16;
+
+const toHex = (bytes: Uint8Array) =>
+  Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+const fromHex = (hex: string) =>
+  new Uint8Array((hex.match(/.{2}/g) ?? []).map((b) => parseInt(b, 16)));
+
+const equalBytes = (a: Uint8Array, b: Uint8Array) => {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+};
+
+async function pbkdf2(password: string, salt: Uint8Array, iterations: number) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+    key,
+    256,
+  );
+  return new Uint8Array(bits);
+}
+
+async function legacySha256(password: string, salt: Uint8Array) {
   const passwordBytes = encoder.encode(password);
   const combined = new Uint8Array(passwordBytes.length + salt.length);
   combined.set(passwordBytes, 0);
   combined.set(salt, passwordBytes.length);
-  const digest = await crypto.subtle.digest("SHA-256", combined);
-  return { salt, hash: new Uint8Array(digest) };
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", combined));
+}
+
+export async function hashPassword(password: string) {
+  const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
+  const hash = await pbkdf2(password, salt, PBKDF2_ITERATIONS);
+  return {
+    salt,
+    hash: encoder.encode(`${PBKDF2_PREFIX}$${PBKDF2_ITERATIONS}$${toHex(hash)}`),
+  };
+}
+
+export function needsRehash(storedHash: Uint8Array) {
+  return !decoder.decode(storedHash).startsWith(PBKDF2_PREFIX + "$");
 }
 
 export async function verifyPassword(
@@ -28,15 +70,16 @@ export async function verifyPassword(
   salt: Uint8Array,
   storedHash: Uint8Array,
 ) {
-  const passwordBytes = encoder.encode(password);
-  const combined = new Uint8Array(passwordBytes.length + salt.length);
-  combined.set(passwordBytes, 0);
-  combined.set(salt, passwordBytes.length);
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", combined));
-  if (digest.length !== storedHash.length) return false;
-  let diff = 0;
-  for (let i = 0; i < digest.length; i++) diff |= digest[i] ^ storedHash[i];
-  return diff === 0;
+  const text = decoder.decode(storedHash);
+  if (text.startsWith(PBKDF2_PREFIX + "$")) {
+    const [, iterations, hex] = text.split("$");
+    const expected = fromHex(hex);
+    const actual = await pbkdf2(password, salt, Number(iterations));
+    return equalBytes(actual, expected);
+  }
+  // Accounts created before the PBKDF2 rollout still use salted SHA-256.
+  const legacy = await legacySha256(password, salt);
+  return equalBytes(legacy, storedHash);
 }
 
 export async function signToken(
@@ -48,12 +91,13 @@ export async function signToken(
     userid: user.userid,
     email: user.email,
     name: user.name,
+    role: user.role,
   })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setIssuer(issuer)
     .setAudience(issuer)
     .setIssuedAt()
-    .setExpirationTime("1y")
+    .setExpirationTime("7d")
     .sign(keyFor(secret));
 }
 
@@ -71,6 +115,7 @@ export async function readToken(
       userid: String(payload.userid ?? ""),
       email: String(payload.email ?? ""),
       name: String(payload.name ?? ""),
+      role: String(payload.role ?? ""),
     };
   } catch {
     return null;
@@ -89,5 +134,13 @@ export const requireAuth: MiddlewareHandler<{
   if (!user) return c.json(fail(401, "Unauthorized"), 401);
 
   c.set("user", user);
+  await next();
+};
+
+export const requireAdmin: MiddlewareHandler<{
+  Bindings: Env;
+  Variables: { user: AuthUser };
+}> = async (c, next) => {
+  if (c.get("user").role !== "Admin") return c.json(fail(403, "Forbidden"), 403);
   await next();
 };

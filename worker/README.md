@@ -20,3 +20,9 @@ Check http://127.0.0.1:8787/api/health. The local schema has no seed data. Direc
 ## Operations
 
 Production uses its own Wrangler config. Keep JWT and R2 credentials in Worker secrets and local overrides in ignored files. The deployment and remote migration scripts affect live resources. For a local packaging check, use `npx wrangler deploy --dry-run`.
+
+## Accounts
+
+Existing accounts were migrated as `Admin`. Accounts created through `/api/account/register` default to `Editor` unless an admin passes `"role": "Admin"`. Every authenticated account can manage content; only admins can create accounts.
+
+Login is limited to 10 failed attempts per email in a 15 minute window. Passwords use PBKDF2-SHA256, and legacy salted SHA-256 hashes are upgraded on the next successful login.
