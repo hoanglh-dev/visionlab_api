@@ -69,9 +69,9 @@ namespace BusinessObject.DTOs.News
     public class NewsReqDto
     {
         [Required]
-        public string? Title { get; set; }
+        public string Title { get; set; } = null!;
         [Required]
-        public string? Content { get; set; }
+        public string Content { get; set; } = null!;
         public string? ShortDescription { get; set; }
         public Guid? AuthorId { get; set; }
         public string? AuthorName { get; set; }

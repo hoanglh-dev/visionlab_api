@@ -8,9 +8,9 @@ namespace BusinessObject.DTOs.Publication
         public string? Code { get; set; }
         public string? Doi { get; set; }
         [Required]
-        public string? Title { get; set; }
+        public string Title { get; set; } = null!;
         [Required]
-        public string? Authors { get; set; }
+        public string Authors { get; set; } = null!;
         public string? Conference { get; set; }
         public string? ConferenceFullName { get; set; }
         public int? ConferenceYear { get; set; }
@@ -65,9 +65,9 @@ namespace BusinessObject.DTOs.Publication
         public int AuthorOrder { get; set; }
         public bool IsCorrespondingAuthor { get; set; }
         public bool IsEqualContribution { get; set; }
-        public FacultyDetailsDto Faculty { get; set; } = null!;
-        public StudentDetailsDto Student { get; set; } = null!;
-        public AlumnusDetailsDto Alumnus { get; set; } = null!;
+        public FacultyDetailsDto? Faculty { get; set; }
+        public StudentDetailsDto? Student { get; set; }
+        public AlumnusDetailsDto? Alumnus { get; set; }
     }
 
     public class FacultyDetailsDto
@@ -144,9 +144,9 @@ namespace BusinessObject.DTOs.Publication
         public string? Code { get; set; }
         public string? Doi { get; set; }
         [Required]
-        public string? Title { get; set; }
+        public string Title { get; set; } = null!;
         [Required]
-        public string? Authors { get; set; }
+        public string Authors { get; set; } = null!;
         public string? Conference { get; set; }
         public string? ConferenceFullName { get; set; }
         public int? ConferenceYear { get; set; }

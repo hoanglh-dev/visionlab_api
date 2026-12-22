@@ -7,7 +7,7 @@ namespace BusinessObject.DTOs.Reply
         public Guid CommentId { get; set; }
 
         [Required]
-        public string? Content { get; set; }
+        public string Content { get; set; } = null!;
     }
 
     public class ReplyDto
@@ -23,6 +23,6 @@ namespace BusinessObject.DTOs.Reply
     public class ReplyUpdateDto
     {
         [Required]
-        public string? Content { get; set; }
+        public string Content { get; set; } = null!;
     }
 }

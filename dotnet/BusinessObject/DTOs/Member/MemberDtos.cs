@@ -6,13 +6,13 @@ namespace BusinessObject.DTOs.Member
     public class MemberCreateDto
     {
         [Required, MaxLength(100)]
-        public string? FullName { get; set; }
+        public string FullName { get; set; } = null!;
         [EmailAddress, MaxLength(100)]
         public string? Email { get; set; }
         public string? ResearchInterests { get; set; }
         public string? ProfileImageUrl { get; set; }
         [Required]
-        public string? MemberType { get; set; }
+        public string MemberType { get; set; } = null!;
 
         // Additional properties based on type
         public StudentCreateDto? StudentDetails { get; set; }
@@ -63,9 +63,9 @@ namespace BusinessObject.DTOs.Member
         public DateTime? UpdatedAt { get; set; }
 
         // Member type specific details
-        public FacultyDetailsDto Faculty { get; set; } = null!;
-        public StudentDetailsDto Student { get; set; } = null!;
-        public AlumnusDetailsDto Alumnus { get; set; } = null!;
+        public FacultyDetailsDto? Faculty { get; set; }
+        public StudentDetailsDto? Student { get; set; }
+        public AlumnusDetailsDto? Alumnus { get; set; }
 
         // Related publications
         public List<PublicationAuthorDto> Publications { get; set; } = new List<PublicationAuthorDto>();
@@ -180,13 +180,13 @@ namespace BusinessObject.DTOs.Member
     public class MemberUpdateDto
     {
         [Required, MaxLength(100)]
-        public string? FullName { get; set; }
+        public string FullName { get; set; } = null!;
         [EmailAddress, MaxLength(100)]
         public string? Email { get; set; }
         public string? ResearchInterests { get; set; }
         public string? ProfileImageUrl { get; set; }
         [Required]
-        public string? MemberType { get; set; }
+        public string MemberType { get; set; } = null!;
 
         // Additional properties based on type
         public StudentUpdateDto? StudentDetails { get; set; }

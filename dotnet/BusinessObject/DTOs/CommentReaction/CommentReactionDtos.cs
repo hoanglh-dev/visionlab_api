@@ -7,7 +7,7 @@ namespace BusinessObject.DTOs.CommentReaction
         public Guid CommentId { get; set; }
 
         [Required]
-        public string? ReactionType { get; set; }
+        public string ReactionType { get; set; } = null!;
     }
 
     public class CommentReactionDto
@@ -22,6 +22,6 @@ namespace BusinessObject.DTOs.CommentReaction
     public class CommentReactionUpdateDto
     {
         [Required]
-        public string? ReactionType { get; set; }
+        public string ReactionType { get; set; } = null!;
     }
 }

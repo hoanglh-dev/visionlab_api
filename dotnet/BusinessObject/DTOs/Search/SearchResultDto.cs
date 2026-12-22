@@ -28,9 +28,9 @@ namespace BusinessObject.DTOs.Search
         public string? MemberType { get; set; }
         public string? ResearchInterests { get; set; }
         public string? ProfileImageUrl { get; set; }
-        public FacultyDetails Faculty { get; set; } = null!;
-        public StudentDetails Student { get; set; } = null!;
-        public AlumnusDetails Alumnus { get; set; } = null!;
+        public FacultyDetails? Faculty { get; set; }
+        public StudentDetails? Student { get; set; }
+        public AlumnusDetails? Alumnus { get; set; }
     }
 
     public class FacultyDetails

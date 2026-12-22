@@ -14,7 +14,7 @@ namespace DataAccess.Repositories.NewsRepository
             _context = context;
         }
 
-        public async Task<List<News>> GetAllNews(string category, string keyword)
+        public async Task<List<News>> GetAllNews(string? category, string? keyword)
         {
             var query = _context.News.AsQueryable();
 
@@ -28,7 +28,7 @@ namespace DataAccess.Repositories.NewsRepository
                 query = query.Where(n =>
                     n.Title.Contains(keyword) ||
                     n.Content.Contains(keyword) ||
-                    n.ShortDescription.Contains(keyword));
+                    (n.ShortDescription != null && n.ShortDescription.Contains(keyword)));
             }
 
             return await query.OrderByDescending(n => n.CreatedAt).ToListAsync();
@@ -68,7 +68,7 @@ namespace DataAccess.Repositories.NewsRepository
 
 
 
-        public async Task<News> GetNewsWithDetails(Guid id)
+        public async Task<News?> GetNewsWithDetails(Guid id)
         {
             return await _context.News
                 .Include(n => n.Author)

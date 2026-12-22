@@ -110,7 +110,7 @@ namespace BusinessObject.Services.NewsServices
             };
         }
 
-        public async Task<ResultModel> GetAllNews(string category, string keyword)
+        public async Task<ResultModel> GetAllNews(string? category, string? keyword)
         {
             var news = await _newsRepository.GetAllNews(category, keyword);
             var newsDtos = news.Select(n => MapNewsToDto(n)).ToList();

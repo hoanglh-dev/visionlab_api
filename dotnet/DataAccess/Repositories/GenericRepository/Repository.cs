@@ -30,9 +30,11 @@ namespace DataAccess.Repositories.GenericRepository
         {
             _ = await _entities.AddAsync(entity);
             _ = await context.SaveChangesAsync();
-#pragma warning disable CS8605 // Unboxing a possibly null value.
-            return (Guid)entity.GetType().GetProperty("Id").GetValue(entity);
-#pragma warning restore CS8605 // Unboxing a possibly null value.
+var idProperty = entity.GetType().GetProperty("Id")
+                ?? throw new InvalidOperationException($"{typeof(T).Name} has no Id property");
+            var idValue = idProperty.GetValue(entity)
+                ?? throw new InvalidOperationException($"{typeof(T).Name} Id is null");
+            return (Guid)idValue;
         }
 
         public async Task<bool> Remove(T entity)
@@ -44,7 +46,7 @@ namespace DataAccess.Repositories.GenericRepository
 #pragma warning restore CS8605 // Unboxing a possibly null value.
         }
 
-        public async Task<bool> Update(T entity)
+        public virtual async Task<bool> Update(T entity)
         {
             _ = _entities.Update(entity);
             _ = await context.SaveChangesAsync();

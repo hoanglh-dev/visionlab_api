@@ -119,7 +119,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     // Caddy is the only public entry point; the API port is not published.
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    options.KnownNetworks.Clear();
+    options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
 

@@ -15,7 +15,7 @@ namespace DataAccess.Repositories.ProductRepository
             _context = context;
         }
 
-        public async Task<IEnumerable<Product>> GetAll()
+        public new async Task<IEnumerable<Product>> GetAll()
         {
             // Mới nhất trước để trang public và admin hiển thị đúng thứ tự.
             return await _context.Products

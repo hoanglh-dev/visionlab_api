@@ -7,7 +7,7 @@ namespace BusinessObject.DTOs.Comment
         public Guid NewsId { get; set; }
 
         [Required]
-        public string? Content { get; set; }
+        public string Content { get; set; } = null!;
     }
 
     public class CommentDto
@@ -23,6 +23,6 @@ namespace BusinessObject.DTOs.Comment
     public class CommentUpdateDto
     {
         [Required]
-        public string? Content { get; set; }
+        public string Content { get; set; } = null!;
     }
 }

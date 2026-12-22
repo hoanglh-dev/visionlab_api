@@ -7,6 +7,6 @@ namespace DataAccess.Repositories.PublicationTypeRepository
     public interface IPublicationTypeRepository : IRepository<PublicationType>
     {
         Task<List<PublicationType>> GetAllPublicationTypes();
-        Task<PublicationType> GetPublicationTypeByName(string typeName);
+        Task<PublicationType?> GetPublicationTypeByName(string? typeName);
     }
 } 

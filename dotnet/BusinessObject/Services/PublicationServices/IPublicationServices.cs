@@ -6,7 +6,7 @@ namespace BusinessObject.Services.PublicationServices
 {
     public interface IPublicationServices
     {
-        Task<ResultModel> GetAllPublications(string publicationTypeName, string keyword, int? year);
+        Task<ResultModel> GetAllPublications(string? publicationTypeName, string? keyword, int? year);
         Task<ResultModel> GetRecentPublications(int limit);
         Task<ResultModel> GetPublicationById(string idOrSlug);
         Task<ResultModel> GetPublicationsByType(Guid typeId);

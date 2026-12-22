@@ -6,7 +6,7 @@ namespace BusinessObject.Services.NewsServices
 {
     public interface INewsServices
     {
-        Task<ResultModel> GetAllNews(string category, string keyword);
+        Task<ResultModel> GetAllNews(string? category, string? keyword);
         Task<ResultModel> GetNewsById(string idOrSlug);
         Task<ResultModel> GetNewsDetailById(string idOrSlug);
         Task<ResultModel> GetLatestNews(int count);

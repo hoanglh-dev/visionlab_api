@@ -20,13 +20,15 @@ namespace DataAccess.Repositories.NewsCategoryRepository
             return await _context.NewsCategories.OrderBy(nc => nc.Name).ToListAsync();
         }
 
-        public async Task<NewsCategory> GetCategoryByName(string name)
+        public async Task<NewsCategory?> GetCategoryByName(string? name)
         {
+            if (string.IsNullOrEmpty(name)) return null;
             return await _context.NewsCategories.FirstOrDefaultAsync(nc => nc.Name.ToLower() == name.ToLower());
         }
 
-        public async Task<NewsCategory> GetCategoryBySlug(string slug)
+        public async Task<NewsCategory?> GetCategoryBySlug(string? slug)
         {
+            if (string.IsNullOrEmpty(slug)) return null;
             return await _context.NewsCategories.FirstOrDefaultAsync(nc => nc.Slug.ToLower() == slug.ToLower());
         }
     }

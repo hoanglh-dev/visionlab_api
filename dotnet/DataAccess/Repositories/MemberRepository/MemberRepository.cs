@@ -26,19 +26,19 @@ namespace DataAccess.Repositories.MemberRepository
                 if (memberType == "Student")
                 {
                     query = query.Include(m => m.Student)
-                        .OrderBy(m => m.Student.StudentType)
+                        .OrderBy(m => m.Student!.StudentType)
                         .ThenBy(m => m.FullName);
                 }
                 else if (memberType == "Faculty")
                 {
                     query = query.Include(m => m.Faculty)
-                        .OrderBy(m => m.Faculty.Title)
+                        .OrderBy(m => m.Faculty!.Title)
                         .ThenBy(m => m.FullName);
                 }
                 else if (memberType == "Alumni")
                 {
                     query = query.Include(m => m.Alumnus)
-                        .OrderByDescending(m => m.Alumnus.GraduationDate)
+                        .OrderByDescending(m => m.Alumnus!.GraduationDate)
                         .ThenBy(m => m.FullName);
                 }
             }
@@ -56,14 +56,14 @@ namespace DataAccess.Repositories.MemberRepository
             {
                 query = query.Where(m =>
                     m.FullName.Contains(keyword) ||
-                    m.Email.Contains(keyword) ||
-                    m.ResearchInterests.Contains(keyword));
+                    (m.Email != null && m.Email.Contains(keyword)) ||
+                    (m.ResearchInterests != null && m.ResearchInterests.Contains(keyword)));
             }
 
             return await query.ToListAsync();
         }
 
-        public async Task<Member> GetMemberByEmail(string email)
+        public async Task<Member?> GetMemberByEmail(string email)
         {
             return await _context.Members
                 .Include(m => m.Student)
@@ -80,26 +80,26 @@ namespace DataAccess.Repositories.MemberRepository
             if (memberType == "Student")
             {
                 query = query.Include(m => m.Student)
-                    .OrderBy(m => m.Student.StudentType)
+                    .OrderBy(m => m.Student!.StudentType)
                     .ThenBy(m => m.FullName);
             }
             else if (memberType == "Faculty")
             {
                 query = query.Include(m => m.Faculty)
-                    .OrderBy(m => m.Faculty.Title)
+                    .OrderBy(m => m.Faculty!.Title)
                     .ThenBy(m => m.FullName);
             }
             else if (memberType == "Alumni")
             {
                 query = query.Include(m => m.Alumnus)
-                    .OrderByDescending(m => m.Alumnus.GraduationDate)
+                    .OrderByDescending(m => m.Alumnus!.GraduationDate)
                     .ThenBy(m => m.FullName);
             }
 
             return await query.ToListAsync();
         }
 
-        public async new Task<Member> Get(Guid id)
+        public async new Task<Member?> Get(Guid id)
         {
             return await _context.Members
                 .Include(m => m.Student)
@@ -108,7 +108,7 @@ namespace DataAccess.Repositories.MemberRepository
                 .FirstOrDefaultAsync(m => m.Id == id);
         }
 
-        public async Task<Member> GetMemberById(Guid id)
+        public async Task<Member?> GetMemberById(Guid id)
         {
             return await _context.Members
                 .Include(m => m.Student)
@@ -127,7 +127,7 @@ namespace DataAccess.Repositories.MemberRepository
 
 
 
-        public async Task Update(Member member)
+        public override async Task<bool> Update(Member member)
         {
             _context.Entry(member).State = EntityState.Modified;
 
@@ -146,6 +146,7 @@ namespace DataAccess.Repositories.MemberRepository
             }
 
             await _context.SaveChangesAsync();
+            return true;
         }
 
         public async Task<Member?> GetBySlug(string slug)

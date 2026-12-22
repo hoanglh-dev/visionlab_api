@@ -39,7 +39,7 @@ namespace BusinessObject.Utilities.StorageService
 
             foreach (var file in files)
             {
-                if (file?.Length == 0) continue;
+                if (file == null || file.Length == 0) continue;
 
                 var objectName = GenerateObjectName(filePath, file.FileName);
                 await UploadFile(file, objectName);
@@ -51,7 +51,7 @@ namespace BusinessObject.Utilities.StorageService
 
         public async Task<string> UploadOneFileToStorage(IFormFile file, string filePath)
         {
-            if (file?.Length == 0)
+            if (file == null || file.Length == 0)
                 throw new ArgumentException("Invalid file.", nameof(file));
 
             var objectName = GenerateObjectName(filePath, file.FileName);

@@ -47,7 +47,7 @@ namespace BusinessObject.Services.PublicationServices
                     Code = publicationDto.Code,
                     Doi = publicationDto.Doi,
                     Title = publicationDto.Title,
-                    Slug = await GenerateUniqueSlugAsync(publicationDto.Title),
+                    Slug = await GenerateUniqueSlugAsync(publicationDto.Title ?? ""),
                     Authors = publicationDto.Authors,
                     Conference = publicationDto.Conference,
                     ConferenceFullName = publicationDto.ConferenceFullName,
@@ -177,7 +177,7 @@ namespace BusinessObject.Services.PublicationServices
             };
         }
 
-        public async Task<ResultModel> GetAllPublications(string publicationTypeName, string keyword, int? year = null)
+        public async Task<ResultModel> GetAllPublications(string? publicationTypeName, string? keyword, int? year = null)
         {
             var publications = await _publicationRepository.GetAllPublications(publicationTypeName, keyword);
             var publicationDtos = MapPublicationsToDto(publications);

@@ -83,7 +83,7 @@ namespace BusinessObject.Services.MemberServices
                         }
                         member.Student = new Student
                         {
-                            StudentType = memberDto.StudentDetails.StudentType,
+                            StudentType = memberDto.StudentDetails.StudentType ?? "Ph.D. Courses",
                             Education = memberDto.StudentDetails.Education,
                             CurrentUniversity = memberDto.StudentDetails.CurrentUniversity,
                             Department = memberDto.StudentDetails.Department
@@ -213,7 +213,7 @@ namespace BusinessObject.Services.MemberServices
             {
                 var groupedAlumni = memberDtos
                     .Where(m => m.AlumnusDetails?.GraduationDate != null)
-                    .GroupBy(m => m.AlumnusDetails.GraduationDate.Value.Year)
+                    .GroupBy(m => m.AlumnusDetails?.GraduationDate?.Year ?? 0)
                     .OrderByDescending(g => g.Key)
                     .ToDictionary(
                         g => g.Key,

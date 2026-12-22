@@ -20,8 +20,9 @@ namespace DataAccess.Repositories.PublicationTypeRepository
             return await _context.PublicationTypes.OrderBy(pt => pt.TypeName).ToListAsync();
         }
 
-        public async Task<PublicationType> GetPublicationTypeByName(string typeName)
+        public async Task<PublicationType?> GetPublicationTypeByName(string? typeName)
         {
+            if (string.IsNullOrEmpty(typeName)) return null;
             return await _context.PublicationTypes.FirstOrDefaultAsync(pt => pt.TypeName.ToLower() == typeName.ToLower());
         }
     }

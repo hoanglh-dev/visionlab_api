@@ -7,7 +7,7 @@ namespace DataAccess.Repositories.NewsCategoryRepository
     public interface INewsCategoryRepository : IRepository<NewsCategory>
     {
         Task<List<NewsCategory>> GetAllCategories();
-        Task<NewsCategory> GetCategoryBySlug(string slug);
-        Task<NewsCategory> GetCategoryByName(string name);
+        Task<NewsCategory?> GetCategoryBySlug(string? slug);
+        Task<NewsCategory?> GetCategoryByName(string? name);
     }
 } 

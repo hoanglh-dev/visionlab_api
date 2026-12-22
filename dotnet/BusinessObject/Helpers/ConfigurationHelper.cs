@@ -8,7 +8,7 @@ namespace BusinessObject.Helpers
         public static AppConfig LoadConfiguration()
         {
             var configurationBuilder = new ConfigurationBuilder()
-                .SetBasePath(Path.GetDirectoryName(typeof(ConfigurationHelper).Assembly.Location))
+                .SetBasePath(Path.GetDirectoryName(typeof(ConfigurationHelper).Assembly.Location) ?? Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.businessobject.json", optional: false, reloadOnChange: true)
                 // Cho phép override bằng biến môi trường (JwtSettings__SecretKey, ...)
                 // để không phải lưu secret trong file cấu hình.

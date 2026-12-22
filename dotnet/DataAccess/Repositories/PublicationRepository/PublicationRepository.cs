@@ -15,7 +15,7 @@ namespace DataAccess.Repositories.PublicationRepository
             _context = context;
         }
 
-        public async Task<List<Publication>> GetAllPublications(string publicationTypeName, string keyword)
+        public async Task<List<Publication>> GetAllPublications(string? publicationTypeName, string? keyword)
         {
             var query = _context.Publications
                 .Include(p => p.PublicationType)
@@ -33,7 +33,7 @@ namespace DataAccess.Repositories.PublicationRepository
             {
                 query = query.Where(p =>
                     p.Title.Contains(keyword) ||
-                    p.Abstract.Contains(keyword) ||
+                    (p.Abstract != null && p.Abstract.Contains(keyword)) ||
                     p.Authors.Contains(keyword) ||
                     p.Keywords.Any(k => k.KeywordName.Contains(keyword)));
             }
@@ -83,7 +83,7 @@ namespace DataAccess.Repositories.PublicationRepository
                 .ToListAsync();
         }
 
-        public async Task<PublicationKeyword> GetKeywordByName(string keywordName)
+        public async Task<PublicationKeyword?> GetKeywordByName(string keywordName)
         {
             return await _context.PublicationKeywords
                 .FirstOrDefaultAsync(k => k.KeywordName.ToLower() == keywordName.ToLower());
@@ -115,7 +115,7 @@ namespace DataAccess.Repositories.PublicationRepository
             await _context.SaveChangesAsync();
         }
 
-        public async Task<Publication> GetPublicationById(Guid id)
+        public async Task<Publication?> GetPublicationById(Guid id)
         {
             return await _context.Publications
                 .Include(p => p.PublicationType)

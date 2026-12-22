@@ -7,7 +7,7 @@ namespace BusinessObject.DTOs.Reaction
         public Guid NewsId { get; set; }
 
         [Required]
-        public string? ReactionType { get; set; }
+        public string ReactionType { get; set; } = null!;
     }
 
     public class ReactionDto
@@ -22,6 +22,6 @@ namespace BusinessObject.DTOs.Reaction
     public class ReactionUpdateDto
     {
         [Required]
-        public string? ReactionType { get; set; }
+        public string ReactionType { get; set; } = null!;
     }
 }

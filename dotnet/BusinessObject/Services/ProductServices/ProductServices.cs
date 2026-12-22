@@ -62,7 +62,7 @@ namespace BusinessObject.Services.ProductServices
             var product = new Product
             {
                 Title = productDto.Title,
-                Slug = await GenerateUniqueSlugAsync(productDto.Title),
+                Slug = await GenerateUniqueSlugAsync(productDto.Title ?? ""),
                 ProductUrl = productDto.ProductUrl,
                 Description = productDto.Description,
                 CreatedAt = DateTime.Now
