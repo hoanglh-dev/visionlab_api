@@ -44,7 +44,11 @@ namespace DataAccess.Migrations
                         .HasColumnType("varbinary(512)");
 
                     b.Property<string>("Role")
-                        .HasColumnType("longtext");
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasDefaultValue("Editor");
 
                     b.Property<byte[]>("Salt")
                         .HasMaxLength(512)

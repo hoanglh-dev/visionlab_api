@@ -34,7 +34,7 @@ namespace BusinessObject.Services.AccountServices
                 await _accountRepository.Update(account);
             }
             var token = Encoder.GenerateJWT(account);
-                return new ResultModel { IsSuccess = true, Code = 200, Message = "Login successful", Data = new { Token = token, Account = new { account.Id, account.Email, account.Name, Role = account.Role ?? "Admin" } } };
+                return new ResultModel { IsSuccess = true, Code = 200, Message = "Login successful", Data = new { Token = token, Account = new { account.Id, account.Email, account.Name, Role = string.IsNullOrWhiteSpace(account.Role) ? "Editor" : account.Role } } };
         }
 
         public async Task<ResultModel> Register(RegisterRequest request)

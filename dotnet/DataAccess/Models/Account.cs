@@ -12,5 +12,5 @@ public partial class Account
 
     public string? Name { get; set; }
 
-    public string? Role { get; set; }
+    public string Role { get; set; } = "Editor";
 }

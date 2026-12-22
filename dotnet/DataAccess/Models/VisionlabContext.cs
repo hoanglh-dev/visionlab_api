@@ -79,6 +79,7 @@ public partial class VisionlabContext : DbContext
             entity.Property(e => e.Name).HasMaxLength(255);
             entity.Property(e => e.Password).HasMaxLength(512);
             entity.Property(e => e.Salt).HasMaxLength(512);
+            entity.Property(e => e.Role).HasMaxLength(20).HasDefaultValue("Editor");
         });
 
         modelBuilder.Entity<Alumnus>(entity =>
