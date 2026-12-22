@@ -19,9 +19,9 @@ namespace API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllMembers([FromQuery] string? memberType = null, [FromQuery] string? keyword = null)
+        public async Task<IActionResult> GetAllMembers([FromQuery] string? memberType = null, [FromQuery] string? keyword = null, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
-            var result = await _memberServices.GetAllMembers(memberType, keyword);
+            var result = await _memberServices.GetAllMembers(memberType, keyword, page, pageSize);
             return this.FromResult(result);
         }
 

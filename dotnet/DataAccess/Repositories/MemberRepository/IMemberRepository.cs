@@ -6,7 +6,7 @@ namespace DataAccess.Repositories.MemberRepository
 {
     public interface IMemberRepository : IRepository<Member>
     {
-        Task<List<Member>> GetAllMembers(string? memberType = null, string? keyword = null);
+        Task<(List<Member> Items, int Total)> GetAllMembers(string? memberType, string? keyword, int skip, int take);
         Task<Member?> GetMemberByEmail(string email);
         Task<(List<Member> Items, int Total)> GetMembersByType(string memberType, int skip, int take);
         Task<Member?> GetMemberById(Guid id);

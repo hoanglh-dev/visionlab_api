@@ -291,6 +291,21 @@ public class ApiIntegrationTests : IClassFixture<VisionLabApiFactory>
     }
 
     [Fact]
+    public async Task Member_list_is_paginated()
+    {
+        await _factory.SeedMembersAsync("Faculty", 3);
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/api/Member?page=1&pageSize=2");
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var data = body.GetProperty("data");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(2, data.GetProperty("items").GetArrayLength());
+        Assert.True(data.GetProperty("total").GetInt32() >= 3);
+    }
+
+    [Fact]
     public async Task Product_list_is_paginated()
     {
         await _factory.SeedProductsAsync(3);

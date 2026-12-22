@@ -43,7 +43,7 @@ namespace BusinessObject.Services.SearchServices
             }).ToList();
 
             // Search members
-            var members = await _memberRepository.GetAllMembers(null, keyword);
+            var (members, _) = await _memberRepository.GetAllMembers(null, keyword, 0, 50);
             result.Members = members.Select(m => new MemberSearchResult
             {
                 Id = m.Id,

@@ -156,96 +156,24 @@ namespace BusinessObject.Services.MemberServices
             };
         }
 
-        public async Task<ResultModel> GetAllMembers(string? memberType = null, string? keyword = null)
+        public async Task<ResultModel> GetAllMembers(string? memberType = null, string? keyword = null, int page = 1, int pageSize = 20)
         {
-            var members = await _memberRepository.GetAllMembers(memberType, keyword);
+            var (currentPage, size, skip, take) = PageQuery.Normalize(page, pageSize);
+            var (members, total) = await _memberRepository.GetAllMembers(memberType, keyword, skip, take);
             var memberDtos = members.Select(m => MapMemberToDto(m)).ToList();
-
-            // If memberType is Student, group by student type
-            if (memberType == "Student")
-            {
-                var studentTypeOrder = new Dictionary<string, int>
-                {
-                    { "PostDoc", 1 },
-                    { "Ph.D. Courses", 2 },
-                    { "M.S. Courses", 3 },
-                    { "Bachelor Courses", 4 }
-                };
-
-                var groupedStudents = memberDtos
-                    .GroupBy(m => m.StudentDetails?.StudentType ?? "Other")
-                    .ToDictionary(
-                        g => g.Key,
-                        g => g.OrderBy(m => m.FullName).ToList()
-                    );
-
-                // Create ordered result
-                var orderedResult = new Dictionary<string, List<MemberDto>>();
-
-                // Add student types in specified order
-                foreach (var type in studentTypeOrder.Keys)
-                {
-                    if (groupedStudents.ContainsKey(type))
-                    {
-                        orderedResult[type] = groupedStudents[type];
-                    }
-                }
-
-                // Add any remaining student types
-                foreach (var type in groupedStudents.Keys)
-                {
-                    if (!orderedResult.ContainsKey(type))
-                    {
-                        orderedResult[type] = groupedStudents[type];
-                    }
-                }
-
-                return new ResultModel
-                {
-                    IsSuccess = true,
-                    Code = 200,
-                    Message = "Members retrieved successfully",
-                    Data = orderedResult
-                };
-            }
-            // If memberType is Alumni, group by graduation year
-            else if (memberType == "Alumni")
-            {
-                var groupedAlumni = memberDtos
-                    .Where(m => m.AlumnusDetails?.GraduationDate != null)
-                    .GroupBy(m => m.AlumnusDetails?.GraduationDate?.Year ?? 0)
-                    .OrderByDescending(g => g.Key)
-                    .ToDictionary(
-                        g => g.Key,
-                        g => g.OrderBy(m => m.FullName).ToList()
-                    );
-
-                // Add alumni without graduation date at the end
-                var alumniWithoutDate = memberDtos
-                    .Where(m => m.AlumnusDetails?.GraduationDate == null)
-                    .OrderBy(m => m.FullName)
-                    .ToList();
-
-                if (alumniWithoutDate.Any())
-                {
-                    groupedAlumni[-1] = alumniWithoutDate;
-                }
-
-                return new ResultModel
-                {
-                    IsSuccess = true,
-                    Code = 200,
-                    Message = "Members retrieved successfully",
-                    Data = groupedAlumni
-                };
-            }
 
             return new ResultModel
             {
                 IsSuccess = true,
                 Code = 200,
                 Message = "Members retrieved successfully",
-                Data = memberDtos
+                Data = new PagedResult<MemberDto>
+                {
+                    Items = memberDtos,
+                    Page = currentPage,
+                    PageSize = size,
+                    Total = total
+                }
             };
         }
 

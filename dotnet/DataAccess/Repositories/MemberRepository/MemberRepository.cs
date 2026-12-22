@@ -15,7 +15,7 @@ namespace DataAccess.Repositories.MemberRepository
             _context = context;
         }
 
-        public async Task<List<Member>> GetAllMembers(string? memberType = null, string? keyword = null)
+        public async Task<(List<Member> Items, int Total)> GetAllMembers(string? memberType, string? keyword, int skip, int take)
         {
             var query = _context.Members.AsQueryable();
 
@@ -60,7 +60,9 @@ namespace DataAccess.Repositories.MemberRepository
                     (m.ResearchInterests != null && m.ResearchInterests.Contains(keyword)));
             }
 
-            return await query.AsNoTracking().ToListAsync();
+            var total = await query.CountAsync();
+            var items = await query.AsNoTracking().Skip(skip).Take(take).ToListAsync();
+            return (items, total);
         }
 
         public async Task<Member?> GetMemberByEmail(string email)
