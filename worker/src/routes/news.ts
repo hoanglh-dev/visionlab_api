@@ -8,7 +8,7 @@ import { requireAuth } from "../lib/auth";
 
 const newsBody = z.object({
   title: z.string().trim().min(1),
-  content: z.string().nullish(),
+  content: z.string(),
   shortDescription: z.string().nullish(),
   category: z.string().nullish(),
   publishedDate: z.string().nullish(),

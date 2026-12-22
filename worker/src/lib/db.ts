@@ -1,13 +1,7 @@
 import { generateSlug, isUuid } from "./slug";
 
 // Only these tables are interpolated into SQL, and callers pass literals.
-export type SlugTable =
-  | "Member"
-  | "News"
-  | "Publication"
-  | "Product"
-  | "PublicationType"
-  | "NewsCategory";
+export type SlugTable = "Member" | "News" | "Publication" | "Product";
 
 // Matches the "YYYY-MM-DD HH:MM:SS" format SQLite uses.
 export const timestamp = () =>

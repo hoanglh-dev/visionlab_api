@@ -53,7 +53,7 @@ function sessionCookie(mode: string | undefined, value: string, maxAge = SESSION
     "SameSite=Lax",
     `Max-Age=${maxAge}`,
   ];
-  if ((mode ?? "local") === "production") parts.push("Secure", "Domain=.visionlab.ai.vn");
+  if ((mode ?? "production") === "production") parts.push("Secure", "Domain=.visionlab.ai.vn");
   return parts.join("; ");
 }
 

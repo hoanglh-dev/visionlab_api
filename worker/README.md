@@ -36,4 +36,4 @@ npm run db:migrate:remote
 
 Existing accounts were migrated as `Admin`. Accounts created through `/api/account/register` default to `Editor` unless an admin passes `"role": "Admin"`. Every authenticated account can manage content; only admins can create accounts.
 
-Login is limited to 10 failed attempts per email in a 15 minute window. Passwords use PBKDF2-SHA256, and legacy salted SHA-256 hashes are upgraded on the next successful login.
+Login is limited to 10 failed attempts per email in a 15 minute window. Passwords use bcrypt, and the session is an HttpOnly cookie with a revocable token version.

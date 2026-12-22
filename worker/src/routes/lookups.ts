@@ -9,7 +9,7 @@ import { requireAuth } from "../lib/auth";
 
 const productBody = z.object({ title: z.string().trim().min(1), productUrl: z.string().nullish(), description: z.string().nullish() });
 const publicationTypeBody = z.object({ typeName: z.string().trim().min(1), description: z.string().nullish() });
-const newsCategoryBody = z.object({ name: z.string().trim().min(1), slug: z.string().nullish(), description: z.string().nullish() });
+const newsCategoryBody = z.object({ name: z.string().trim().min(1), slug: z.string().trim().min(1), description: z.string().nullish() });
 
 export const productRoutes = new Hono<AppEnv>()
   .get("/", async (c) => {

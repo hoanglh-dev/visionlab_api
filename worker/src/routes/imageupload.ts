@@ -103,8 +103,8 @@ const publicUrl = (env: any, key: string) =>
 function keyFromPublicUrl(env: any, url: string): string | null {
   try {
     const parsed = new URL(url);
-    const host = new URL(env.PUBLIC_MEDIA_BASE).host;
-    if (parsed.host !== host) return null;
+    const base = new URL(env.PUBLIC_MEDIA_BASE);
+    if (parsed.host !== base.host || parsed.protocol !== base.protocol) return null;
     return decodeURIComponent(parsed.pathname.replace(/^\//, ""));
   } catch {
     return null;
@@ -139,6 +139,8 @@ export const imageUploadRoutes = new Hono<AppEnv>()
     const key = keyFromPublicUrl(c.env, url);
     const prefix = c.env.MEDIA_PREFIX ?? "";
     if (!key || !key.startsWith(`${prefix}news/`)) return failJson(c, 400, "Invalid image URL");
+    if (!c.env.MEDIA) return failJson(c, 503, "Media storage is unavailable");
+    if (!(await c.env.MEDIA.head(key))) return failJson(c, 404, "Image not found");
     const newsId = c.req.param("newsId");
     const exists = await c.env.DB.prepare("SELECT Id FROM News WHERE Id = ?").bind(newsId).first();
     if (!exists) return failJson(c, 404, "News not found");
@@ -153,6 +155,8 @@ export const imageUploadRoutes = new Hono<AppEnv>()
     const key = keyFromPublicUrl(c.env, url);
     const prefix = c.env.MEDIA_PREFIX ?? "";
     if (!key || !key.startsWith(`${prefix}members/`)) return failJson(c, 400, "Invalid image URL");
+    if (!c.env.MEDIA) return failJson(c, 503, "Media storage is unavailable");
+    if (!(await c.env.MEDIA.head(key))) return failJson(c, 404, "Image not found");
     const memberId = c.req.param("memberId");
     const exists = await c.env.DB.prepare("SELECT Id FROM Member WHERE Id = ?").bind(memberId).first();
     if (!exists) return failJson(c, 404, "Member not found");

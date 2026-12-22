@@ -71,6 +71,7 @@ export async function readToken(
   try {
     const { payload } = await jwtVerify(token, keyFor(secret), {
       issuer,
+      audience: issuer,
       algorithms: ["HS256"],
     });
     return {
