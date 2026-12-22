@@ -6,7 +6,7 @@ namespace BusinessObject.Services.PublicationTypeServices
 {
     public interface IPublicationTypeServices
     {
-        Task<ResultModel> GetAllPublicationTypes();
+        Task<ResultModel> GetAllPublicationTypes(int page = 1, int pageSize = 20);
         Task<ResultModel> GetPublicationTypeById(Guid id);
         Task<ResultModel> GetPublicationTypeByName(string typeName);
         Task<ResultModel> CreatePublicationType(PublicationTypeCreateDto typeDto);

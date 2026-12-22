@@ -19,9 +19,9 @@ namespace API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllPublicationTypes()
+        public async Task<IActionResult> GetAllPublicationTypes([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
-            var result = await _publicationTypeServices.GetAllPublicationTypes();
+            var result = await _publicationTypeServices.GetAllPublicationTypes(page, pageSize);
             return this.FromResult(result);
         }
 

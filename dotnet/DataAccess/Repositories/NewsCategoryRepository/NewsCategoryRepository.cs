@@ -15,6 +15,14 @@ namespace DataAccess.Repositories.NewsCategoryRepository
             _context = context;
         }
 
+        public async Task<(List<NewsCategory> Items, int Total)> GetPaged(int skip, int take)
+        {
+            var query = _context.NewsCategories.AsNoTracking();
+            var total = await query.CountAsync();
+            var items = await query.OrderBy(nc => nc.Name).Skip(skip).Take(take).ToListAsync();
+            return (items, total);
+        }
+
         public async Task<List<NewsCategory>> GetAllCategories()
         {
             return await _context.NewsCategories.OrderBy(nc => nc.Name).ToListAsync();

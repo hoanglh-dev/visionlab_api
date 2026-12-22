@@ -4,6 +4,7 @@ using BusinessObject.Models;
 
 using DataAccess.Models;
 using DataAccess.Repositories.PublicationTypeRepository;
+using BusinessObject.Helpers;
 
 namespace BusinessObject.Services.PublicationTypeServices
 {
@@ -81,9 +82,10 @@ namespace BusinessObject.Services.PublicationTypeServices
             };
         }
 
-        public async Task<ResultModel> GetAllPublicationTypes()
+        public async Task<ResultModel> GetAllPublicationTypes(int page = 1, int pageSize = 20)
         {
-            var types = await _publicationTypeRepository.GetAllPublicationTypes();
+            var (currentPage, size, skip, take) = PageQuery.Normalize(page, pageSize);
+            var (types, total) = await _publicationTypeRepository.GetPaged(skip, take);
             var typeDtos = types.Select(t => new PublicationTypeDto
             {
                 Id = t.Id,
@@ -98,7 +100,7 @@ namespace BusinessObject.Services.PublicationTypeServices
                 IsSuccess = true,
                 Code = 200,
                 Message = "Publication types retrieved successfully",
-                Data = typeDtos
+                Data = new PagedResult<PublicationTypeDto> { Items = typeDtos, Page = currentPage, PageSize = size, Total = total }
             };
         }
 

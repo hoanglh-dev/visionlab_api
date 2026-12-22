@@ -19,9 +19,9 @@ namespace API.Controllers
         }
         
         [HttpGet]
-        public async Task<IActionResult> GetAllCategories()
+        public async Task<IActionResult> GetAllCategories([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
-            var result = await _newsCategoryServices.GetAllCategories();
+            var result = await _newsCategoryServices.GetAllCategories(page, pageSize);
             return this.FromResult(result);
         }
         

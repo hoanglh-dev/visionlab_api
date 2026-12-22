@@ -6,7 +6,7 @@ namespace BusinessObject.Services.NewsCategoryServices
 {
     public interface INewsCategoryServices
     {
-        Task<ResultModel> GetAllCategories();
+        Task<ResultModel> GetAllCategories(int page = 1, int pageSize = 20);
         Task<ResultModel> GetCategoryById(Guid id);
         Task<ResultModel> GetCategoryBySlug(string slug);
         Task<ResultModel> GetCategoryByName(string name);

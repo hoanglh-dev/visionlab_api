@@ -15,6 +15,14 @@ namespace DataAccess.Repositories.PublicationTypeRepository
             _context = context;
         }
 
+        public async Task<(List<PublicationType> Items, int Total)> GetPaged(int skip, int take)
+        {
+            var query = _context.PublicationTypes.AsNoTracking();
+            var total = await query.CountAsync();
+            var items = await query.OrderBy(pt => pt.TypeName).Skip(skip).Take(take).ToListAsync();
+            return (items, total);
+        }
+
         public async Task<List<PublicationType>> GetAllPublicationTypes()
         {
             return await _context.PublicationTypes.OrderBy(pt => pt.TypeName).ToListAsync();

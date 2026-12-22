@@ -4,6 +4,7 @@ using BusinessObject.Models;
 
 using DataAccess.Models;
 using DataAccess.Repositories.NewsCategoryRepository;
+using BusinessObject.Helpers;
 
 namespace BusinessObject.Services.NewsCategoryServices
 {
@@ -95,9 +96,10 @@ namespace BusinessObject.Services.NewsCategoryServices
             };
         }
 
-        public async Task<ResultModel> GetAllCategories()
+        public async Task<ResultModel> GetAllCategories(int page = 1, int pageSize = 20)
         {
-            var categories = await _newsCategoryRepository.GetAllCategories();
+            var (currentPage, size, skip, take) = PageQuery.Normalize(page, pageSize);
+            var (categories, total) = await _newsCategoryRepository.GetPaged(skip, take);
             var categoryDtos = categories.Select(c => MapCategoryToDto(c)).ToList();
 
             return new ResultModel
@@ -105,7 +107,7 @@ namespace BusinessObject.Services.NewsCategoryServices
                 IsSuccess = true,
                 Code = 200,
                 Message = "Categories retrieved successfully",
-                Data = categoryDtos
+                Data = new PagedResult<NewsCategoryDto> { Items = categoryDtos, Page = currentPage, PageSize = size, Total = total }
             };
         }
 
