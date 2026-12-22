@@ -75,16 +75,20 @@ namespace DataAccess.Repositories.PublicationRepository
                 .AsNoTracking().ToListAsync();
         }
 
-        public async Task<List<Publication>> GetPublicationsByType(Guid typeId)
+        public async Task<(List<Publication> Items, int Total)> GetPublicationsByType(Guid typeId, int skip, int take)
         {
-            return await _context.Publications
+            var query = _context.Publications
                 .Include(p => p.PublicationType)
                 .Include(p => p.Keywords)
                 .Include(p => p.PublicationAuthorRelations)
                     .ThenInclude(par => par.Member)
                 .Where(p => p.PublicationTypeId == typeId)
                 .OrderByDescending(p => p.PublishedDate)
-                .AsNoTracking().ToListAsync();
+                .AsNoTracking();
+
+            var total = await query.CountAsync();
+            var items = await query.Skip(skip).Take(take).ToListAsync();
+            return (items, total);
         }
 
         public async Task<List<PublicationAuthorRelation>> GetAuthorRelationsByPublicationId(Guid publicationId)

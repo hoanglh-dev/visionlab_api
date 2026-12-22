@@ -397,7 +397,7 @@ namespace BusinessObject.Services.PublicationServices
             };
         }
 
-        public async Task<ResultModel> GetPublicationsByType(Guid typeId)
+        public async Task<ResultModel> GetPublicationsByType(Guid typeId, int page = 1, int pageSize = 20)
         {
             var publicationType = await _publicationTypeRepository.Get(typeId);
             if (publicationType == null)
@@ -410,7 +410,8 @@ namespace BusinessObject.Services.PublicationServices
                 };
             }
 
-            var publications = await _publicationRepository.GetPublicationsByType(typeId);
+            var (currentPage, size, skip, take) = PageQuery.Normalize(page, pageSize);
+            var (publications, total) = await _publicationRepository.GetPublicationsByType(typeId, skip, take);
             var publicationDtos = MapPublicationsToDto(publications);
 
             return new ResultModel
@@ -418,7 +419,13 @@ namespace BusinessObject.Services.PublicationServices
                 IsSuccess = true,
                 Code = 200,
                 Message = "Publications retrieved successfully",
-                Data = publicationDtos
+                Data = new PagedResult<PublicationDto>
+                {
+                    Items = publicationDtos,
+                    Page = currentPage,
+                    PageSize = size,
+                    Total = total
+                }
             };
         }
 

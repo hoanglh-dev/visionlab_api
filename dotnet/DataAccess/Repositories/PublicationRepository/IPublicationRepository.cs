@@ -10,7 +10,7 @@ namespace DataAccess.Repositories.PublicationRepository
         Task<List<Publication>> GetRecentPublications(int limit);
         Task<List<Publication>> GetPublicationsByAuthor(Guid memberId);
         Task<List<Publication>> GetPublicationsByKeyword(string keyword);
-        Task<List<Publication>> GetPublicationsByType(Guid typeId);
+        Task<(List<Publication> Items, int Total)> GetPublicationsByType(Guid typeId, int skip, int take);
         Task<List<PublicationAuthorRelation>> GetAuthorRelationsByPublicationId(Guid publicationId);
         Task AddAuthorRelation(PublicationAuthorRelation relation);
         Task RemoveAuthorRelation(PublicationAuthorRelation relation);

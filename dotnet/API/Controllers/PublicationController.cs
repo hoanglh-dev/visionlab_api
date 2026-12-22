@@ -42,9 +42,9 @@ namespace API.Controllers
         }
 
         [HttpGet("type/{typeId}")]
-        public async Task<IActionResult> GetPublicationsByType(Guid typeId)
+        public async Task<IActionResult> GetPublicationsByType(Guid typeId, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
-            var result = await _publicationServices.GetPublicationsByType(typeId);
+            var result = await _publicationServices.GetPublicationsByType(typeId, page, pageSize);
             return this.FromResult(result);
         }
 
