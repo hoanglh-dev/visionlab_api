@@ -7,14 +7,14 @@ namespace BusinessObject.DTOs.CommentReaction
         public Guid CommentId { get; set; }
 
         [Required]
-        public string ReactionType { get; set; } = null!;
+        public string? ReactionType { get; set; }
     }
 
     public class CommentReactionDto
     {
         public Guid Id { get; set; }
         public Guid CommentId { get; set; }
-        public string ReactionType { get; set; } = null!;
+        public string? ReactionType { get; set; }
         public bool? IsDeleted { get; set; }
         public DateTime? CreatedAt { get; set; }
     }
@@ -22,6 +22,6 @@ namespace BusinessObject.DTOs.CommentReaction
     public class CommentReactionUpdateDto
     {
         [Required]
-        public string ReactionType { get; set; } = null!;
+        public string? ReactionType { get; set; }
     }
 }

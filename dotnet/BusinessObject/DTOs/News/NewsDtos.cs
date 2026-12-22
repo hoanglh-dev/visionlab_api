@@ -11,8 +11,8 @@ namespace BusinessObject.DTOs.News
     {
         public Guid Id { get; set; }
         public string? Slug { get; set; }
-        public string Title { get; set; } = null!;
-        public string Content { get; set; } = null!;
+        public string? Title { get; set; }
+        public string? Content { get; set; }
         public string? ShortDescription { get; set; }
         public Guid? AuthorId { get; set; }
         public string? AuthorName { get; set; }
@@ -49,7 +49,7 @@ namespace BusinessObject.DTOs.News
     public class AuthorDetailDto
     {
         public Guid Id { get; set; }
-        public string FullName { get; set; } = null!;
+        public string? FullName { get; set; }
         public string? Email { get; set; }
         public string? ResearchInterests { get; set; }
         public string? ProfilePictureUrl { get; set; }
@@ -58,7 +58,7 @@ namespace BusinessObject.DTOs.News
     public class CategoryDto
     {
         public Guid Id { get; set; }
-        public string Name { get; set; } = null!;
+        public string? Name { get; set; }
         public string? Slug { get; set; }
         public string? Description { get; set; }
     }
@@ -69,9 +69,9 @@ namespace BusinessObject.DTOs.News
     public class NewsReqDto
     {
         [Required]
-        public string Title { get; set; } = null!;
+        public string? Title { get; set; }
         [Required]
-        public string Content { get; set; } = null!;
+        public string? Content { get; set; }
         public string? ShortDescription { get; set; }
         public Guid? AuthorId { get; set; }
         public string? AuthorName { get; set; }
@@ -90,9 +90,9 @@ namespace BusinessObject.DTOs.News
          public Guid Id { get; set; }
          public string? Slug { get; set; }
 
-    public string Title { get; set; } = null!;
+    public string? Title { get; set; }
 
-    public string Content { get; set; } = null!;
+    public string? Content { get; set; }
 
     public string? ShortDescription { get; set; }
 

@@ -7,7 +7,7 @@ namespace BusinessObject.DTOs.Comment
         public Guid NewsId { get; set; }
 
         [Required]
-        public string Content { get; set; } = null!;
+        public string? Content { get; set; }
     }
 
     public class CommentDto
@@ -15,7 +15,7 @@ namespace BusinessObject.DTOs.Comment
         public Guid Id { get; set; }
         public Guid NewsId { get; set; }
         public string? AuthorName { get; set; }
-        public string Content { get; set; } = null!;
+        public string? Content { get; set; }
         public bool? IsDeleted { get; set; }
         public DateTime? CreatedAt { get; set; }
     }
@@ -23,6 +23,6 @@ namespace BusinessObject.DTOs.Comment
     public class CommentUpdateDto
     {
         [Required]
-        public string Content { get; set; } = null!;
+        public string? Content { get; set; }
     }
 }

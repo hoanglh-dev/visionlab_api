@@ -15,7 +15,7 @@ namespace DataAccess.Repositories.MemberRepository
             _context = context;
         }
 
-        public async Task<List<Member>> GetAllMembers(string memberType = null, string keyword = null)
+        public async Task<List<Member>> GetAllMembers(string? memberType = null, string? keyword = null)
         {
             var query = _context.Members.AsQueryable();
 

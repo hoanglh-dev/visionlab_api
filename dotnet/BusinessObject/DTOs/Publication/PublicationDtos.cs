@@ -8,9 +8,9 @@ namespace BusinessObject.DTOs.Publication
         public string? Code { get; set; }
         public string? Doi { get; set; }
         [Required]
-        public string Title { get; set; } = null!;
+        public string? Title { get; set; }
         [Required]
-        public string Authors { get; set; } = null!;
+        public string? Authors { get; set; }
         public string? Conference { get; set; }
         public string? ConferenceFullName { get; set; }
         public int? ConferenceYear { get; set; }
@@ -39,18 +39,18 @@ namespace BusinessObject.DTOs.Publication
     {
         public Guid Id { get; set; }
         public string? Slug { get; set; }
-        public string Title { get; set; }
-        public string Authors { get; set; }
-        public string Conference { get; set; }
+        public string? Title { get; set; }
+        public string? Authors { get; set; }
+        public string? Conference { get; set; }
         public string? ConferenceFullName { get; set; }
         public int? ConferenceYear { get; set; }
-        public string PublicationTypeName { get; set; }
+        public string? PublicationTypeName { get; set; }
         public DateOnly? PublishedDate { get; set; }
-        public string Abstract { get; set; }
-        public string Doi { get; set; }
-        public string URL { get; set; }
-        public List<string> Keywords { get; set; }
-        public List<PublicationAuthorDetailDto> AuthorsDetail { get; set; }
+        public string? Abstract { get; set; }
+        public string? Doi { get; set; }
+        public string? URL { get; set; }
+        public List<string> Keywords { get; set; } = new();
+        public List<PublicationAuthorDetailDto> AuthorsDetail { get; set; } = new();
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
     }
@@ -58,43 +58,43 @@ namespace BusinessObject.DTOs.Publication
     public class PublicationAuthorDetailDto
     {
         public Guid MemberId { get; set; }
-        public string FullName { get; set; }
-        public string Email { get; set; }
-        public string MemberType { get; set; }
-        public string ProfileImageUrl { get; set; }
+        public string? FullName { get; set; }
+        public string? Email { get; set; }
+        public string? MemberType { get; set; }
+        public string? ProfileImageUrl { get; set; }
         public int AuthorOrder { get; set; }
         public bool IsCorrespondingAuthor { get; set; }
         public bool IsEqualContribution { get; set; }
-        public FacultyDetailsDto Faculty { get; set; }
-        public StudentDetailsDto Student { get; set; }
-        public AlumnusDetailsDto Alumnus { get; set; }
+        public FacultyDetailsDto Faculty { get; set; } = null!;
+        public StudentDetailsDto Student { get; set; } = null!;
+        public AlumnusDetailsDto Alumnus { get; set; } = null!;
     }
 
     public class FacultyDetailsDto
     {
-        public string Title { get; set; }
-        public string Department { get; set; }
-        public string University { get; set; }
-        public string Address { get; set; }
-        public string Phone { get; set; }
-        public string Fax { get; set; }
-        public string ScholarProfileUrl { get; set; }
+        public string? Title { get; set; }
+        public string? Department { get; set; }
+        public string? University { get; set; }
+        public string? Address { get; set; }
+        public string? Phone { get; set; }
+        public string? Fax { get; set; }
+        public string? ScholarProfileUrl { get; set; }
     }
 
     public class StudentDetailsDto
     {
-        public string StudentType { get; set; }
-        public string Education { get; set; }
-        public string CurrentUniversity { get; set; }
-        public string Department { get; set; }
+        public string? StudentType { get; set; }
+        public string? Education { get; set; }
+        public string? CurrentUniversity { get; set; }
+        public string? Department { get; set; }
     }
 
     public class AlumnusDetailsDto
     {
-        public string GraduationType { get; set; }
+        public string? GraduationType { get; set; }
         public DateTime? GraduationDate { get; set; }
-        public string CurrentAffiliation { get; set; }
-        public string Education { get; set; }
+        public string? CurrentAffiliation { get; set; }
+        public string? Education { get; set; }
     }
 }
 
@@ -107,14 +107,14 @@ namespace BusinessObject.DTOs.Publication
         public string? Code { get; set; }
         public string? Doi { get; set; }
         [Required]
-        public string Title { get; set; } = null!;
+        public string? Title { get; set; }
         [Required]
-        public string Authors { get; set; } = null!;
+        public string? Authors { get; set; }
         public string? Conference { get; set; }
         public string? ConferenceFullName { get; set; }
         public int? ConferenceYear { get; set; }
         public Guid PublicationTypeId { get; set; }
-        public string PublicationTypeName { get; set; } = null!;
+        public string? PublicationTypeName { get; set; }
         public DateOnly? PublishedDate { get; set; }
         public string? Abstract { get; set; }
         public string? PaperUrl { get; set; }
@@ -129,7 +129,7 @@ namespace BusinessObject.DTOs.Publication
     public class PublicationAuthorDto
     {
         public Guid MemberId { get; set; }
-        public string FullName { get; set; } = null!;
+        public string? FullName { get; set; }
         public string? Email { get; set; }
         public int AuthorOrder { get; set; }
         public bool? IsCorrespondingAuthor { get; set; }
@@ -144,9 +144,9 @@ namespace BusinessObject.DTOs.Publication
         public string? Code { get; set; }
         public string? Doi { get; set; }
         [Required]
-        public string Title { get; set; } = null!;
+        public string? Title { get; set; }
         [Required]
-        public string Authors { get; set; } = null!;
+        public string? Authors { get; set; }
         public string? Conference { get; set; }
         public string? ConferenceFullName { get; set; }
         public int? ConferenceYear { get; set; }

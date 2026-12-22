@@ -7,14 +7,14 @@ namespace BusinessObject.DTOs.Reaction
         public Guid NewsId { get; set; }
 
         [Required]
-        public string ReactionType { get; set; } = null!;
+        public string? ReactionType { get; set; }
     }
 
     public class ReactionDto
     {
         public Guid Id { get; set; }
         public Guid NewsId { get; set; }
-        public string ReactionType { get; set; } = null!;
+        public string? ReactionType { get; set; }
         public bool? IsDeleted { get; set; }
         public DateTime? CreatedAt { get; set; }
     }
@@ -22,6 +22,6 @@ namespace BusinessObject.DTOs.Reaction
     public class ReactionUpdateDto
     {
         [Required]
-        public string ReactionType { get; set; } = null!;
+        public string? ReactionType { get; set; }
     }
 }

@@ -156,7 +156,7 @@ namespace BusinessObject.Services.MemberServices
             };
         }
 
-        public async Task<ResultModel> GetAllMembers(string memberType = null, string keyword = null)
+        public async Task<ResultModel> GetAllMembers(string? memberType = null, string? keyword = null)
         {
             var members = await _memberRepository.GetAllMembers(memberType, keyword);
             var memberDtos = members.Select(m => MapMemberToDto(m)).ToList();

@@ -6,7 +6,7 @@ namespace BusinessObject.Services.MemberServices
 {
     public interface IMemberServices
     {
-        Task<ResultModel> GetAllMembers(string memberType = null, string keyword = null);
+        Task<ResultModel> GetAllMembers(string? memberType = null, string? keyword = null);
         Task<ResultModel> GetMemberById(string idOrSlug);
         Task<ResultModel> GetMembersByType(string memberType);
         Task<ResultModel> CreateMember(MemberCreateDto memberDto);

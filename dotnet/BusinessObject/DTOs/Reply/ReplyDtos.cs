@@ -7,7 +7,7 @@ namespace BusinessObject.DTOs.Reply
         public Guid CommentId { get; set; }
 
         [Required]
-        public string Content { get; set; } = null!;
+        public string? Content { get; set; }
     }
 
     public class ReplyDto
@@ -15,7 +15,7 @@ namespace BusinessObject.DTOs.Reply
         public Guid Id { get; set; }
         public Guid CommentId { get; set; }
         public string? AuthorName { get; set; }
-        public string Content { get; set; } = null!;
+        public string? Content { get; set; }
         public bool? IsDeleted { get; set; }
         public DateTime? CreatedAt { get; set; }
     }
@@ -23,6 +23,6 @@ namespace BusinessObject.DTOs.Reply
     public class ReplyUpdateDto
     {
         [Required]
-        public string Content { get; set; } = null!;
+        public string? Content { get; set; }
     }
 }
