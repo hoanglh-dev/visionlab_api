@@ -1,5 +1,6 @@
 
 using BusinessObject.DTOs.Search;
+using BusinessObject.Helpers;
 using BusinessObject.Models;
 
 using DataAccess.Repositories.MemberRepository;
@@ -24,12 +25,13 @@ namespace BusinessObject.Services.SearchServices
             _newsRepository = newsRepository;
         }
 
-        public async Task<ResultModel> SearchAll(string keyword)
+        public async Task<ResultModel> SearchAll(string keyword, int page = 1, int pageSize = 20)
         {
+            var (_, _, skip, take) = PageQuery.Normalize(page, pageSize);
             var result = new SearchResultDto();
 
             // Search publications
-            var (publications, _) = await _publicationRepository.GetAllPublications(null, keyword, null, 0, 50);
+            var (publications, _) = await _publicationRepository.GetAllPublications(null, keyword, null, skip, take);
             result.Publications = publications.Select(p => new PublicationSearchResult
             {
                 Id = p.Id,
@@ -43,7 +45,7 @@ namespace BusinessObject.Services.SearchServices
             }).ToList();
 
             // Search members
-            var (members, _) = await _memberRepository.GetAllMembers(null, keyword, 0, 50);
+            var (members, _) = await _memberRepository.GetAllMembers(null, keyword, skip, take);
             result.Members = members.Select(m => new MemberSearchResult
             {
                 Id = m.Id,
@@ -78,7 +80,7 @@ namespace BusinessObject.Services.SearchServices
             }).ToList();
 
             // Search news
-            var news = (await _newsRepository.GetAllNews(null, keyword, 0, 50)).Items;
+            var news = (await _newsRepository.GetAllNews(null, keyword, skip, take)).Items;
             result.News = news.Select(n => new NewsSearchResult
             {
                 Id = n.Id,

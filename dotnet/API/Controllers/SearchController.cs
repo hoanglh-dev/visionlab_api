@@ -17,14 +17,14 @@ namespace API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Search([FromQuery] string keyword)
+        public async Task<IActionResult> Search([FromQuery] string keyword, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
             if (string.IsNullOrWhiteSpace(keyword))
             {
                 return BadRequest(new { message = "Search keyword is required" });
             }
 
-            var result = await _searchServices.SearchAll(keyword);
+            var result = await _searchServices.SearchAll(keyword, page, pageSize);
             return this.FromResult(result);
         }
     }
