@@ -30,6 +30,7 @@ using DataAccess.Repositories.PublicationRepository;
 using DataAccess.Repositories.PublicationTypeRepository;
 using DataAccess.Repositories.ReactionRepository;
 using DataAccess.Repositories.ReplyRepository;
+using DataAccess.Repositories.RefreshTokenRepository;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -183,6 +184,7 @@ builder.Services.AddTransient<ICommentRepository, CommentRepository>();
 builder.Services.AddTransient<IReplyRepository, ReplyRepository>();
 builder.Services.AddTransient<IReactionRepository, ReactionRepository>();
 builder.Services.AddTransient<ICommentReactionRepository, CommentReactionRepository>();
+builder.Services.AddTransient<IRefreshTokenRepository, RefreshTokenRepository>();
 // Configure logging
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();

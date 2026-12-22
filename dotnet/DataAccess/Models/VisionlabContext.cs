@@ -14,7 +14,7 @@ public partial class VisionlabContext : DbContext
     }
 
     public virtual DbSet<Account> Accounts { get; set; }
-
+    public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
     public virtual DbSet<Alumnus> Alumni { get; set; }
 
     public virtual DbSet<Comment> Comments { get; set; }
@@ -80,6 +80,18 @@ public partial class VisionlabContext : DbContext
             entity.Property(e => e.Password).HasMaxLength(512);
             entity.Property(e => e.Salt).HasMaxLength(512);
             entity.Property(e => e.Role).HasMaxLength(20).HasDefaultValue("Editor");
+        });
+
+        modelBuilder.Entity<RefreshToken>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+            entity.ToTable("RefreshToken");
+            entity.HasIndex(e => e.TokenHash).IsUnique();
+            entity.Property(e => e.TokenHash).HasMaxLength(64);
+            entity.HasOne(e => e.Account)
+                .WithMany()
+                .HasForeignKey(e => e.AccountId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Alumnus>(entity =>

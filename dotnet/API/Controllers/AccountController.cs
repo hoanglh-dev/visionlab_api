@@ -24,6 +24,20 @@ namespace API.Controllers
             var result = await _accountServices.Login(request.Email, request.Password);
             return this.FromResult(result);
         }
+
+        [HttpPost("refresh")]
+        public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequest request)
+        {
+            var result = await _accountServices.Refresh(request.RefreshToken);
+            return this.FromResult(result);
+        }
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout([FromBody] RefreshTokenRequest request)
+        {
+            var result = await _accountServices.Logout(request.RefreshToken);
+            return this.FromResult(result);
+        }
         [Authorize(Policy = "Admin")]
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request)

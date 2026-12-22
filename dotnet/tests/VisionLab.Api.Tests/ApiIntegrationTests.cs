@@ -199,6 +199,35 @@ public class ApiIntegrationTests : IClassFixture<VisionLabApiFactory>
     }
 
     [Fact]
+    public async Task Refresh_tokens_rotate_and_revoke()
+    {
+        await _factory.SeedAccountAsync();
+        var client = _factory.CreateClient();
+
+        var login = await client.PostAsJsonAsync(
+            "/api/Account/login",
+            new { email = "admin@example.com", password = "Password123!" }
+        );
+        var body = await login.Content.ReadFromJsonAsync<JsonElement>();
+        var refresh = body.GetProperty("data").GetProperty("refreshToken").GetString();
+
+        var rotated = await client.PostAsJsonAsync("/api/Account/refresh", new { refreshToken = refresh });
+        Assert.Equal(HttpStatusCode.OK, rotated.StatusCode);
+        var rotatedBody = await rotated.Content.ReadFromJsonAsync<JsonElement>();
+        var newRefresh = rotatedBody.GetProperty("data").GetProperty("refreshToken").GetString();
+        Assert.NotEqual(refresh, newRefresh);
+
+        var reused = await client.PostAsJsonAsync("/api/Account/refresh", new { refreshToken = refresh });
+        Assert.Equal(HttpStatusCode.Unauthorized, reused.StatusCode);
+
+        var logout = await client.PostAsJsonAsync("/api/Account/logout", new { refreshToken = newRefresh });
+        Assert.Equal(HttpStatusCode.OK, logout.StatusCode);
+
+        var afterLogout = await client.PostAsJsonAsync("/api/Account/refresh", new { refreshToken = newRefresh });
+        Assert.Equal(HttpStatusCode.Unauthorized, afterLogout.StatusCode);
+    }
+
+    [Fact]
     public async Task Login_is_rate_limited()
     {
         using var factory = new VisionLabApiFactory();

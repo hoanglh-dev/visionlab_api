@@ -30,4 +30,10 @@ namespace BusinessObject.DTOs
         public required byte[] Salt { get; set; } = null!;
         public required byte[] HashedPassword { get; set; } = null!;
     }
+
+    public class RefreshTokenRequest
+    {
+        [Required]
+        public required string RefreshToken { get; set; } = null!;
+    }
 }
