@@ -41,6 +41,10 @@ async function isLockedOut(db: D1Database, key: string) {
 async function recordFailure(db: D1Database, key: string) {
   const now = nowSeconds();
   await db
+    .prepare("DELETE FROM LoginAttempt WHERE WindowStart < ?")
+    .bind(now - WINDOW_SECONDS)
+    .run();
+  await db
     .prepare(
       `INSERT INTO LoginAttempt (Key, Count, WindowStart) VALUES (?, 1, ?)
        ON CONFLICT(Key) DO UPDATE SET
@@ -84,10 +88,14 @@ export const accountRoutes = new Hono<AppEnv>()
 
     // Upgrade old salted SHA-256 hashes on the next successful login.
     if (needsRehash(hash)) {
-      const upgraded = await hashPassword(password);
-      await c.env.DB.prepare("UPDATE Account SET Password = ?, Salt = ? WHERE Id = ?")
-        .bind(upgraded.hash, upgraded.salt, account.Id)
-        .run();
+      try {
+        const upgraded = await hashPassword(password);
+        await c.env.DB.prepare("UPDATE Account SET Password = ?, Salt = ? WHERE Id = ?")
+          .bind(upgraded.hash, upgraded.salt, account.Id)
+          .run();
+      } catch {
+        // A failed upgrade must not turn a valid login into an error; retry next time.
+      }
     }
 
     const role = account.Role ?? "Editor";

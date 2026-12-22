@@ -62,7 +62,10 @@ export async function hashPassword(password: string) {
 }
 
 export function needsRehash(storedHash: Uint8Array) {
-  return !decoder.decode(storedHash).startsWith(PBKDF2_PREFIX + "$");
+  const text = decoder.decode(storedHash);
+  if (!text.startsWith(PBKDF2_PREFIX + "$")) return true;
+  const iterations = Number(text.split("$")[1]);
+  return !Number.isFinite(iterations) || iterations < PBKDF2_ITERATIONS;
 }
 
 export async function verifyPassword(

@@ -60,6 +60,10 @@ describe('password hashing', () => {
     expect(needsRehash(hash)).toBe(false);
   });
 
+  it('flags PBKDF2 hashes with fewer iterations for rehashing', () => {
+    expect(needsRehash(new TextEncoder().encode('pbkdf2_sha256$1000$deadbeef'))).toBe(true);
+  });
+
   it('still verifies legacy SHA-256 hashes and flags them for rehashing', async () => {
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const hash = await legacyHash('old password', salt);

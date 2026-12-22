@@ -1,5 +1,5 @@
 # Base image cho SDK
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 # Đặt thư mục làm việc
 WORKDIR /source
@@ -29,7 +29,7 @@ WORKDIR /source/API
 RUN dotnet publish -c Release -o /app
 
 # Base image cho runtime
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 
 # Set múi giờ Việt Nam
 ENV TZ=Asia/Ho_Chi_Minh
