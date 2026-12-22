@@ -1,20 +1,28 @@
-
 using BusinessObject.DTOs.Reply;
 using BusinessObject.Helpers;
 using BusinessObject.Models;
+using BusinessObject.Services.SocialServices;
 
 using DataAccess.Models;
 using DataAccess.Repositories.ReplyRepository;
 
 namespace BusinessObject.Services.ReplyServices
 {
-    public class ReplyServices : IReplyServices
+    public class ReplyServices : SocialServiceBase<Reply>, IReplyServices
     {
         private readonly IReplyRepository _replyRepository;
-        public ReplyServices(IReplyRepository replyRepository)
+
+        public ReplyServices(IReplyRepository replyRepository) : base(replyRepository)
         {
             _replyRepository = replyRepository;
         }
+
+        protected override string EntityName => "Reply";
+        protected override string NotFoundMessage => "Reply not found";
+        protected override Guid IdOf(Reply entity) => entity.Id;
+        protected override string? OwnerOf(Reply entity) => entity.OwnerId;
+        protected override bool IsDeleted(Reply entity) => entity.IsDeleted ?? false;
+        protected override void MarkDeleted(Reply entity) => entity.IsDeleted = true;
 
         public async Task<ResultModel> GetAllRepliesByCommentId(Guid commentId, int page = 1, int pageSize = 20)
         {
@@ -35,18 +43,10 @@ namespace BusinessObject.Services.ReplyServices
             };
         }
 
-        public async Task<ResultModel> GetReplyById(Guid id)
-        {
-            var reply = await _replyRepository.Get(id);
-            if (reply == null || (reply.IsDeleted ?? false))
-                return new ResultModel { IsSuccess = false, Code = 404, Message = "Reply not found" };
-            var replyDto = MapToDto(reply);
-            return new ResultModel { IsSuccess = true, Code = 200, Data = replyDto };
-        }
+        public Task<ResultModel> GetReplyById(Guid id) => GetByIdAsync(id, r => MapToDto(r));
 
-        public async Task<ResultModel> CreateReply(ReplyCreateDto replyCreateDto, string userId, string authorName)
-        {
-            var reply = new Reply
+        public Task<ResultModel> CreateReply(ReplyCreateDto replyCreateDto, string userId, string authorName) =>
+            CreateAsync(new Reply
             {
                 Id = Guid.NewGuid(),
                 CommentId = replyCreateDto.CommentId,
@@ -55,34 +55,13 @@ namespace BusinessObject.Services.ReplyServices
                 OwnerId = userId,
                 CreatedAt = DateTime.Now,
                 IsDeleted = false
-            };
-            await _replyRepository.Insert(reply);
-            return new ResultModel { IsSuccess = true, Code = 201, Message = "Reply created", Data = reply.Id };
-        }
+            });
 
-        public async Task<ResultModel> UpdateReply(Guid id, ReplyUpdateDto replyUpdateDto, string userId, bool isAdmin)
-        {
-            var existing = await _replyRepository.Get(id);
-            if (existing == null || (existing.IsDeleted ?? false))
-                return new ResultModel { IsSuccess = false, Code = 404, Message = "Reply not found" };
-            if (!Ownership.CanModify(existing.OwnerId, userId, isAdmin))
-                return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
-            existing.Content = replyUpdateDto.Content;
-            await _replyRepository.Update(existing);
-            return new ResultModel { IsSuccess = true, Code = 200, Message = "Reply updated" };
-        }
+        public Task<ResultModel> UpdateReply(Guid id, ReplyUpdateDto replyUpdateDto, string userId, bool isAdmin) =>
+            UpdateAsync(id, r => r.Content = replyUpdateDto.Content, userId, isAdmin);
 
-        public async Task<ResultModel> DeleteReply(Guid id, string userId, bool isAdmin)
-        {
-            var reply = await _replyRepository.Get(id);
-            if (reply == null || (reply.IsDeleted ?? false))
-                return new ResultModel { IsSuccess = false, Code = 404, Message = "Reply not found" };
-            if (!Ownership.CanModify(reply.OwnerId, userId, isAdmin))
-                return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
-            reply.IsDeleted = true;
-            await _replyRepository.Update(reply);
-            return new ResultModel { IsSuccess = true, Code = 200, Message = "Reply deleted" };
-        }
+        public Task<ResultModel> DeleteReply(Guid id, string userId, bool isAdmin) =>
+            DeleteAsync(id, userId, isAdmin);
 
         private ReplyDto MapToDto(Reply reply)
         {

@@ -1,7 +1,7 @@
-
 using BusinessObject.DTOs.Comment;
 using BusinessObject.Helpers;
 using BusinessObject.Models;
+using BusinessObject.Services.SocialServices;
 
 using DataAccess.Models;
 using DataAccess.Repositories.CommentRepository;
@@ -9,15 +9,26 @@ using DataAccess.Repositories.NewsRepository;
 
 namespace BusinessObject.Services.CommentServices
 {
-    public class CommentServices : ICommentServices
+    public class CommentServices : SocialServiceBase<Comment>, ICommentServices
     {
         private readonly ICommentRepository _commentRepository;
         private readonly INewsRepository _newsRepository;
+
         public CommentServices(ICommentRepository commentRepository, INewsRepository newsRepository)
+            : base(commentRepository)
         {
             _commentRepository = commentRepository;
             _newsRepository = newsRepository;
         }
+
+        protected override string EntityName => "Comment";
+        protected override string NotFoundMessage => "Comment not found";
+        protected override Guid IdOf(Comment entity) => entity.Id;
+        protected override string? OwnerOf(Comment entity) => entity.OwnerId;
+        protected override bool IsDeleted(Comment entity) => entity.IsDeleted ?? false;
+        protected override void MarkDeleted(Comment entity) => entity.IsDeleted = true;
+        protected override Task OnCreated(Comment entity) => _newsRepository.AdjustCommentsCount(entity.NewsId, 1);
+        protected override Task OnDeleted(Comment entity) => _newsRepository.AdjustCommentsCount(entity.NewsId, -1);
 
         public async Task<ResultModel> GetAllCommentsByNewsId(Guid newsId, int page = 1, int pageSize = 20)
         {
@@ -38,18 +49,10 @@ namespace BusinessObject.Services.CommentServices
             };
         }
 
-        public async Task<ResultModel> GetCommentById(Guid id)
-        {
-            var comment = await _commentRepository.Get(id);
-            if (comment == null || (comment.IsDeleted ?? false))
-                return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment not found" };
-            var commentDto = MapToDto(comment);
-            return new ResultModel { IsSuccess = true, Code = 200, Data = commentDto };
-        }
+        public Task<ResultModel> GetCommentById(Guid id) => GetByIdAsync(id, c => MapToDto(c));
 
-        public async Task<ResultModel> CreateComment(CommentCreateDto commentCreateDto, string userId, string authorName)
-        {
-            var comment = new Comment
+        public Task<ResultModel> CreateComment(CommentCreateDto commentCreateDto, string userId, string authorName) =>
+            CreateAsync(new Comment
             {
                 Id = Guid.NewGuid(),
                 NewsId = commentCreateDto.NewsId,
@@ -58,45 +61,13 @@ namespace BusinessObject.Services.CommentServices
                 OwnerId = userId,
                 CreatedAt = DateTime.Now,
                 IsDeleted = false
-            };
-
-            return await _commentRepository.ExecuteInTransactionAsync(async () =>
-            {
-                await _commentRepository.Insert(comment);
-                await _newsRepository.AdjustCommentsCount(comment.NewsId, 1);
-                return new ResultModel { IsSuccess = true, Code = 201, Message = "Comment created", Data = comment.Id };
             });
-        }
 
-        public async Task<ResultModel> UpdateComment(Guid id, CommentUpdateDto commentUpdateDto, string userId, bool isAdmin)
-        {
-            var existing = await _commentRepository.Get(id);
-            if (existing == null || (existing.IsDeleted ?? false))
-                return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment not found" };
-            if (!Ownership.CanModify(existing.OwnerId, userId, isAdmin))
-                return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
+        public Task<ResultModel> UpdateComment(Guid id, CommentUpdateDto commentUpdateDto, string userId, bool isAdmin) =>
+            UpdateAsync(id, c => c.Content = commentUpdateDto.Content, userId, isAdmin);
 
-            existing.Content = commentUpdateDto.Content;
-
-            await _commentRepository.Update(existing);
-            return new ResultModel { IsSuccess = true, Code = 200, Message = "Comment updated" };
-        }
-
-        public async Task<ResultModel> DeleteComment(Guid id, string userId, bool isAdmin)
-        {
-            var comment = await _commentRepository.Get(id);
-            if (comment == null || (comment.IsDeleted ?? false))
-                return new ResultModel { IsSuccess = false, Code = 404, Message = "Comment not found" };
-            if (!Ownership.CanModify(comment.OwnerId, userId, isAdmin))
-                return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
-            return await _commentRepository.ExecuteInTransactionAsync(async () =>
-            {
-                comment.IsDeleted = true;
-                await _commentRepository.Update(comment);
-                await _newsRepository.AdjustCommentsCount(comment.NewsId, -1);
-                return new ResultModel { IsSuccess = true, Code = 200, Message = "Comment deleted" };
-            });
-        }
+        public Task<ResultModel> DeleteComment(Guid id, string userId, bool isAdmin) =>
+            DeleteAsync(id, userId, isAdmin);
 
         private CommentDto MapToDto(Comment comment)
         {

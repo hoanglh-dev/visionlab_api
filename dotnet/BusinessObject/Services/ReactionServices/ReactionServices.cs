@@ -1,20 +1,28 @@
-
 using BusinessObject.DTOs.Reaction;
 using BusinessObject.Helpers;
 using BusinessObject.Models;
+using BusinessObject.Services.SocialServices;
 
 using DataAccess.Models;
 using DataAccess.Repositories.ReactionRepository;
 
 namespace BusinessObject.Services.ReactionServices
 {
-    public class ReactionServices : IReactionServices
+    public class ReactionServices : SocialServiceBase<Reaction>, IReactionServices
     {
         private readonly IReactionRepository _reactionRepository;
-        public ReactionServices(IReactionRepository reactionRepository)
+
+        public ReactionServices(IReactionRepository reactionRepository) : base(reactionRepository)
         {
             _reactionRepository = reactionRepository;
         }
+
+        protected override string EntityName => "Reaction";
+        protected override string NotFoundMessage => "Reaction not found";
+        protected override Guid IdOf(Reaction entity) => entity.Id;
+        protected override string? OwnerOf(Reaction entity) => entity.OwnerId;
+        protected override bool IsDeleted(Reaction entity) => entity.IsDeleted ?? false;
+        protected override void MarkDeleted(Reaction entity) => entity.IsDeleted = true;
 
         public async Task<ResultModel> GetAllReactionsByNewsId(Guid newsId, int page = 1, int pageSize = 20)
         {
@@ -35,18 +43,10 @@ namespace BusinessObject.Services.ReactionServices
             };
         }
 
-        public async Task<ResultModel> GetReactionById(Guid id)
-        {
-            var reaction = await _reactionRepository.Get(id);
-            if (reaction == null || (reaction.IsDeleted ?? false))
-                return new ResultModel { IsSuccess = false, Code = 404, Message = "Reaction not found" };
-            var reactionDto = MapToDto(reaction);
-            return new ResultModel { IsSuccess = true, Code = 200, Data = reactionDto };
-        }
+        public Task<ResultModel> GetReactionById(Guid id) => GetByIdAsync(id, r => MapToDto(r));
 
-        public async Task<ResultModel> CreateReaction(ReactionCreateDto reactionCreateDto, string userId)
-        {
-            var reaction = new Reaction
+        public Task<ResultModel> CreateReaction(ReactionCreateDto reactionCreateDto, string userId) =>
+            CreateAsync(new Reaction
             {
                 Id = Guid.NewGuid(),
                 NewsId = reactionCreateDto.NewsId,
@@ -54,37 +54,13 @@ namespace BusinessObject.Services.ReactionServices
                 OwnerId = userId,
                 CreatedAt = DateTime.Now,
                 IsDeleted = false
-            };
+            });
 
-            await _reactionRepository.Insert(reaction);
-            return new ResultModel { IsSuccess = true, Code = 201, Message = "Reaction created", Data = reaction.Id };
-        }
+        public Task<ResultModel> UpdateReaction(Guid id, ReactionUpdateDto reactionUpdateDto, string userId, bool isAdmin) =>
+            UpdateAsync(id, r => r.ReactionType = reactionUpdateDto.ReactionType, userId, isAdmin);
 
-        public async Task<ResultModel> UpdateReaction(Guid id, ReactionUpdateDto reactionUpdateDto, string userId, bool isAdmin)
-        {
-            var existing = await _reactionRepository.Get(id);
-            if (existing == null || (existing.IsDeleted ?? false))
-                return new ResultModel { IsSuccess = false, Code = 404, Message = "Reaction not found" };
-            if (!Ownership.CanModify(existing.OwnerId, userId, isAdmin))
-                return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
-
-            existing.ReactionType = reactionUpdateDto.ReactionType;
-
-            await _reactionRepository.Update(existing);
-            return new ResultModel { IsSuccess = true, Code = 200, Message = "Reaction updated" };
-        }
-
-        public async Task<ResultModel> DeleteReaction(Guid id, string userId, bool isAdmin)
-        {
-            var reaction = await _reactionRepository.Get(id);
-            if (reaction == null || (reaction.IsDeleted ?? false))
-                return new ResultModel { IsSuccess = false, Code = 404, Message = "Reaction not found" };
-            if (!Ownership.CanModify(reaction.OwnerId, userId, isAdmin))
-                return new ResultModel { IsSuccess = false, Code = 403, Message = "Forbidden" };
-            reaction.IsDeleted = true;
-            await _reactionRepository.Update(reaction);
-            return new ResultModel { IsSuccess = true, Code = 200, Message = "Reaction deleted" };
-        }
+        public Task<ResultModel> DeleteReaction(Guid id, string userId, bool isAdmin) =>
+            DeleteAsync(id, userId, isAdmin);
 
         private ReactionDto MapToDto(Reaction reaction)
         {
