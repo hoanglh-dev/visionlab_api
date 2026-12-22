@@ -4,12 +4,13 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Text;
 using BusinessObject.Services.AccountServices;
+using API.Middleware;
 using DataAccess.Models;
 using DataAccess.Repository.AccountRepository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using BusinessObject.Services.NewsServices;
 using DataAccess.Repository.NewsRepository;
 using BusinessObject.Utilities.StorageService;
@@ -59,17 +60,9 @@ builder.Services.AddSwaggerGen(c =>
         Scheme = "bearer"
     });
 
-    c.AddSecurityRequirement(new OpenApiSecurityRequirement()
+    c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
-            {
-                new OpenApiSecurityScheme{
-                    Reference = new OpenApiReference{
-                        Type = ReferenceType.SecurityScheme,
-                        Id = "Bearer"
-                    }
-                },
-                new string[]{}
-            }
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
     });
 });
 
@@ -151,6 +144,8 @@ builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
 var app = builder.Build();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 // Configure the HTTP request pipeline.
 app.UseSwagger();

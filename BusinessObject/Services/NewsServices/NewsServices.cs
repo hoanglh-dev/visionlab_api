@@ -37,381 +37,273 @@ namespace BusinessObject.Services.NewsServices
 
         public async Task<ResultModel> CreateNews(NewsReqDto newsReqDto)
         {
-            try
+            // Validate category if provided
+            if (!string.IsNullOrEmpty(newsReqDto.Category))
             {
-                // Validate category if provided
-                if (!string.IsNullOrEmpty(newsReqDto.Category))
+                var category = await _newsCategoryRepository.GetCategoryByName(newsReqDto.Category);
+                if (category == null)
                 {
-                    var category = await _newsCategoryRepository.GetCategoryByName(newsReqDto.Category);
-                    if (category == null)
+                    return new ResultModel
                     {
-                        return new ResultModel
-                        {
-                            IsSuccess = false,
-                            Code = 400,
-                            Message = "The specified category does not exist"
-                        };
-                    }
+                        IsSuccess = false,
+                        Code = 400,
+                        Message = "The specified category does not exist"
+                    };
                 }
-
-                var news = new News
-                {
-                    Title = newsReqDto.Title,
-                    Slug = await GenerateUniqueSlugAsync(newsReqDto.Title),
-                    Content = newsReqDto.Content,
-                    ShortDescription = newsReqDto.ShortDescription,
-                    Category = newsReqDto.Category,
-                    PublishedDate = newsReqDto.PublishedDate,
-                    AuthorName = newsReqDto.AuthorName,
-                    AuthorId = newsReqDto.AuthorId,
-                    EventDate = newsReqDto.EventDate,
-                    EventLocation = newsReqDto.EventLocation,
-                    ImageUrl = newsReqDto.ImageUrl,
-                    CreatedAt = DateTime.Now,
-                    CommentsCount = 0
-                };
-
-                var newsId = await _newsRepository.Insert(news);
-
-                return new ResultModel
-                {
-                    IsSuccess = true,
-                    Code = 201,
-                    Message = "News created successfully",
-                    Data = news.Id
-                };
             }
-            catch (Exception ex)
+
+            var news = new News
             {
-                return new ResultModel
-                {
-                    IsSuccess = false,
-                    Code = 500,
-                    Message = ex.Message
-                };
-            }
+                Title = newsReqDto.Title,
+                Slug = await GenerateUniqueSlugAsync(newsReqDto.Title),
+                Content = newsReqDto.Content,
+                ShortDescription = newsReqDto.ShortDescription,
+                Category = newsReqDto.Category,
+                PublishedDate = newsReqDto.PublishedDate,
+                AuthorName = newsReqDto.AuthorName,
+                AuthorId = newsReqDto.AuthorId,
+                EventDate = newsReqDto.EventDate,
+                EventLocation = newsReqDto.EventLocation,
+                ImageUrl = newsReqDto.ImageUrl,
+                CreatedAt = DateTime.Now,
+                CommentsCount = 0
+            };
+
+            var newsId = await _newsRepository.Insert(news);
+
+            return new ResultModel
+            {
+                IsSuccess = true,
+                Code = 201,
+                Message = "News created successfully",
+                Data = news.Id
+            };
         }
 
         public async Task<ResultModel> DeleteNews(Guid id)
         {
-            try
-            {
-                var news = await _newsRepository.Get(id);
-                if (news == null)
-                {
-                    return new ResultModel
-                    {
-                        IsSuccess = false,
-                        Code = 404,
-                        Message = "News not found"
-                    };
-                }
-
-                // Check if news has publications or other important relationships
-                if (news.Publications.Any())
-                {
-                    return new ResultModel
-                    {
-                        IsSuccess = false,
-                        Code = 400,
-                        Message = "Cannot delete news as it is linked to publications"
-                    };
-                }
-
-                await _newsRepository.Remove(news);
-
-                return new ResultModel
-                {
-                    IsSuccess = true,
-                    Code = 200,
-                    Message = "News deleted successfully"
-                };
-            }
-            catch (Exception ex)
+            var news = await _newsRepository.Get(id);
+            if (news == null)
             {
                 return new ResultModel
                 {
                     IsSuccess = false,
-                    Code = 500,
-                    Message = ex.Message
+                    Code = 404,
+                    Message = "News not found"
                 };
             }
+
+            // Check if news has publications or other important relationships
+            if (news.Publications.Any())
+            {
+                return new ResultModel
+                {
+                    IsSuccess = false,
+                    Code = 400,
+                    Message = "Cannot delete news as it is linked to publications"
+                };
+            }
+
+            await _newsRepository.Remove(news);
+
+            return new ResultModel
+            {
+                IsSuccess = true,
+                Code = 200,
+                Message = "News deleted successfully"
+            };
         }
 
         public async Task<ResultModel> GetAllNews(string category, string keyword)
         {
-            try
-            {
-                var news = await _newsRepository.GetAllNews(category, keyword);
-                var newsDtos = news.Select(n => MapNewsToDto(n)).ToList();
+            var news = await _newsRepository.GetAllNews(category, keyword);
+            var newsDtos = news.Select(n => MapNewsToDto(n)).ToList();
 
-                return new ResultModel
-                {
-                    IsSuccess = true,
-                    Code = 200,
-                    Message = "News retrieved successfully",
-                    Data = newsDtos
-                };
-            }
-            catch (Exception ex)
+            return new ResultModel
             {
-                return new ResultModel
-                {
-                    IsSuccess = false,
-                    Code = 500,
-                    Message = ex.Message
-                };
-            }
+                IsSuccess = true,
+                Code = 200,
+                Message = "News retrieved successfully",
+                Data = newsDtos
+            };
         }
 
         public async Task<ResultModel> GetLatestNews(int count)
         {
-            try
-            {
-                var news = await _newsRepository.GetLatestNews(count);
-                var newsDtos = news.Select(n => MapNewsToDto(n)).ToList();
+            var news = await _newsRepository.GetLatestNews(count);
+            var newsDtos = news.Select(n => MapNewsToDto(n)).ToList();
 
-                return new ResultModel
-                {
-                    IsSuccess = true,
-                    Code = 200,
-                    Message = "Latest news retrieved successfully",
-                    Data = newsDtos
-                };
-            }
-            catch (Exception ex)
+            return new ResultModel
             {
-                return new ResultModel
-                {
-                    IsSuccess = false,
-                    Code = 500,
-                    Message = ex.Message
-                };
-            }
+                IsSuccess = true,
+                Code = 200,
+                Message = "Latest news retrieved successfully",
+                Data = newsDtos
+            };
         }
 
         public async Task<ResultModel> GetNewsByAuthor(Guid authorId)
         {
-            try
-            {
-                var author = await _memberRepository.Get(authorId);
-                if (author == null)
-                {
-                    return new ResultModel
-                    {
-                        IsSuccess = false,
-                        Code = 404,
-                        Message = "Author not found"
-                    };
-                }
-
-                var news = await _newsRepository.GetNewsByAuthor(authorId);
-                var newsDtos = news.Select(n => MapNewsToDto(n)).ToList();
-
-                return new ResultModel
-                {
-                    IsSuccess = true,
-                    Code = 200,
-                    Message = "News by author retrieved successfully",
-                    Data = newsDtos
-                };
-            }
-            catch (Exception ex)
+            var author = await _memberRepository.Get(authorId);
+            if (author == null)
             {
                 return new ResultModel
                 {
                     IsSuccess = false,
-                    Code = 500,
-                    Message = ex.Message
+                    Code = 404,
+                    Message = "Author not found"
                 };
             }
+
+            var news = await _newsRepository.GetNewsByAuthor(authorId);
+            var newsDtos = news.Select(n => MapNewsToDto(n)).ToList();
+
+            return new ResultModel
+            {
+                IsSuccess = true,
+                Code = 200,
+                Message = "News by author retrieved successfully",
+                Data = newsDtos
+            };
         }
 
         public async Task<ResultModel> GetNewsByCategory(string category)
         {
-            try
+            if (string.IsNullOrEmpty(category))
             {
-                if (string.IsNullOrEmpty(category))
+                return new ResultModel
+                {
+                    IsSuccess = false,
+                    Code = 400,
+                    Message = "Category cannot be empty"
+                };
+            }
+
+            var categoryEntity = await _newsCategoryRepository.GetCategoryByName(category);
+            if (categoryEntity == null)
+            {
+                return new ResultModel
+                {
+                    IsSuccess = false,
+                    Code = 404,
+                    Message = "Category not found"
+                };
+            }
+
+            var news = await _newsRepository.GetNewsByCategory(category);
+            var newsDtos = news.Select(n => MapNewsToDto(n)).ToList();
+
+            return new ResultModel
+            {
+                IsSuccess = true,
+                Code = 200,
+                Message = "News by category retrieved successfully",
+                Data = newsDtos
+            };
+        }
+
+        public async Task<ResultModel> GetNewsById(string idOrSlug)
+        {
+            var resolvedId = await ResolveNewsIdAsync(idOrSlug);
+            var news = resolvedId.HasValue
+                ? await _newsRepository.GetNewsWithDetails(resolvedId.Value)
+                : null;
+            if (news == null)
+            {
+                return new ResultModel
+                {
+                    IsSuccess = false,
+                    Code = 404,
+                    Message = "News not found"
+                };
+            }
+
+            var newsDto = MapNewsToDetailDto(news);
+
+            return new ResultModel
+            {
+                IsSuccess = true,
+                Code = 200,
+                Message = "News retrieved successfully",
+                Data = newsDto
+            };
+        }
+
+        public async Task<ResultModel> UpdateNews(Guid id, NewsReqDto newsReqDto)
+        {
+            var news = await _newsRepository.Get(id);
+            if (news == null)
+            {
+                return new ResultModel
+                {
+                    IsSuccess = false,
+                    Code = 404,
+                    Message = "News not found"
+                };
+            }
+
+            // Validate category if provided
+            if (!string.IsNullOrEmpty(newsReqDto.Category))
+            {
+                var category = await _newsCategoryRepository.GetCategoryByName(newsReqDto.Category);
+                if (category == null)
                 {
                     return new ResultModel
                     {
                         IsSuccess = false,
                         Code = 400,
-                        Message = "Category cannot be empty"
+                        Message = "The specified category does not exist"
                     };
                 }
-
-                var categoryEntity = await _newsCategoryRepository.GetCategoryByName(category);
-                if (categoryEntity == null)
-                {
-                    return new ResultModel
-                    {
-                        IsSuccess = false,
-                        Code = 404,
-                        Message = "Category not found"
-                    };
-                }
-
-                var news = await _newsRepository.GetNewsByCategory(category);
-                var newsDtos = news.Select(n => MapNewsToDto(n)).ToList();
-
-                return new ResultModel
-                {
-                    IsSuccess = true,
-                    Code = 200,
-                    Message = "News by category retrieved successfully",
-                    Data = newsDtos
-                };
             }
-            catch (Exception ex)
+
+            news.Title = newsReqDto.Title;
+            news.Content = newsReqDto.Content;
+            news.ShortDescription = newsReqDto.ShortDescription;
+            news.Category = newsReqDto.Category;
+            news.PublishedDate = newsReqDto.PublishedDate;
+            news.AuthorName = newsReqDto.AuthorName;
+            news.AuthorId = newsReqDto.AuthorId;
+            news.EventDate = newsReqDto.EventDate;
+            news.EventLocation = newsReqDto.EventLocation;
+            news.ImageUrl = newsReqDto.ImageUrl;
+            news.UpdatedAt = DateTime.Now;
+
+            await _newsRepository.Update(news);
+
+            return new ResultModel
             {
-                return new ResultModel
-                {
-                    IsSuccess = false,
-                    Code = 500,
-                    Message = ex.Message
-                };
-            }
-        }
-
-        public async Task<ResultModel> GetNewsById(string idOrSlug)
-        {
-            try
-            {
-                var resolvedId = await ResolveNewsIdAsync(idOrSlug);
-                var news = resolvedId.HasValue
-                    ? await _newsRepository.GetNewsWithDetails(resolvedId.Value)
-                    : null;
-                if (news == null)
-                {
-                    return new ResultModel
-                    {
-                        IsSuccess = false,
-                        Code = 404,
-                        Message = "News not found"
-                    };
-                }
-
-                var newsDto = MapNewsToDetailDto(news);
-
-                return new ResultModel
-                {
-                    IsSuccess = true,
-                    Code = 200,
-                    Message = "News retrieved successfully",
-                    Data = newsDto
-                };
-            }
-            catch (Exception ex)
-            {
-                return new ResultModel
-                {
-                    IsSuccess = false,
-                    Code = 500,
-                    Message = ex.Message
-                };
-            }
-        }
-
-        public async Task<ResultModel> UpdateNews(Guid id, NewsReqDto newsReqDto)
-        {
-            try
-            {
-                var news = await _newsRepository.Get(id);
-                if (news == null)
-                {
-                    return new ResultModel
-                    {
-                        IsSuccess = false,
-                        Code = 404,
-                        Message = "News not found"
-                    };
-                }
-
-                // Validate category if provided
-                if (!string.IsNullOrEmpty(newsReqDto.Category))
-                {
-                    var category = await _newsCategoryRepository.GetCategoryByName(newsReqDto.Category);
-                    if (category == null)
-                    {
-                        return new ResultModel
-                        {
-                            IsSuccess = false,
-                            Code = 400,
-                            Message = "The specified category does not exist"
-                        };
-                    }
-                }
-
-                news.Title = newsReqDto.Title;
-                news.Content = newsReqDto.Content;
-                news.ShortDescription = newsReqDto.ShortDescription;
-                news.Category = newsReqDto.Category;
-                news.PublishedDate = newsReqDto.PublishedDate;
-                news.AuthorName = newsReqDto.AuthorName;
-                news.AuthorId = newsReqDto.AuthorId;
-                news.EventDate = newsReqDto.EventDate;
-                news.EventLocation = newsReqDto.EventLocation;
-                news.ImageUrl = newsReqDto.ImageUrl;
-                news.UpdatedAt = DateTime.Now;
-
-                await _newsRepository.Update(news);
-
-                return new ResultModel
-                {
-                    IsSuccess = true,
-                    Code = 200,
-                    Message = "News updated successfully"
-                };
-            }
-            catch (Exception ex)
-            {
-                return new ResultModel
-                {
-                    IsSuccess = false,
-                    Code = 500,
-                    Message = ex.Message
-                };
-            }
+                IsSuccess = true,
+                Code = 200,
+                Message = "News updated successfully"
+            };
         }
 
         public async Task<ResultModel> GetNewsDetailById(string idOrSlug)
         {
-            try
-            {
-                var resolvedId = await ResolveNewsIdAsync(idOrSlug);
-                var news = resolvedId.HasValue
-                    ? await _newsRepository.GetNewsWithDetails(resolvedId.Value)
-                    : null;
-                if (news == null)
-                {
-                    return new ResultModel
-                    {
-                        IsSuccess = false,
-                        Code = 404,
-                        Message = "News not found"
-                    };
-                }
-
-                var newsDetailDto = MapNewsToDetailDto(news);
-
-                return new ResultModel
-                {
-                    IsSuccess = true,
-                    Code = 200,
-                    Message = "News details retrieved successfully",
-                    Data = newsDetailDto
-                };
-            }
-            catch (Exception ex)
+            var resolvedId = await ResolveNewsIdAsync(idOrSlug);
+            var news = resolvedId.HasValue
+                ? await _newsRepository.GetNewsWithDetails(resolvedId.Value)
+                : null;
+            if (news == null)
             {
                 return new ResultModel
                 {
                     IsSuccess = false,
-                    Code = 500,
-                    Message = ex.Message
+                    Code = 404,
+                    Message = "News not found"
                 };
             }
+
+            var newsDetailDto = MapNewsToDetailDto(news);
+
+            return new ResultModel
+            {
+                IsSuccess = true,
+                Code = 200,
+                Message = "News details retrieved successfully",
+                Data = newsDetailDto
+            };
         }
 
         private NewsDetailDto MapNewsToDetailDto(News news)
