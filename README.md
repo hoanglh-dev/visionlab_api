@@ -58,4 +58,4 @@ When an editor omits a publication date, the API keeps the existing date on upda
 
 Follow the [Worker setup](worker/README.md) for the current service. The database starts empty. No lab records, editor accounts or storage credentials are included.
 
-To compile the earlier implementation, run `dotnet build labapi.sln -c Release` from the repository root with the .NET 9 SDK. It needs a separate MySQL database and local credentials to run.
+To build the earlier implementation and its tests, run `dotnet test labapi.sln -c Release` from the repository root with the .NET 9 SDK. It needs a separate MySQL database and local credentials to run.
