@@ -1,13 +1,17 @@
+using System.ComponentModel.DataAnnotations;
 
 
 namespace BusinessObject.DTOs.Member
 {
     public class MemberCreateDto
     {
+        [Required, MaxLength(100)]
         public string FullName { get; set; } = null!;
+        [EmailAddress, MaxLength(100)]
         public string? Email { get; set; }
         public string? ResearchInterests { get; set; }
         public string? ProfileImageUrl { get; set; }
+        [Required]
         public string MemberType { get; set; } = null!;
 
         // Additional properties based on type
@@ -175,10 +179,13 @@ namespace BusinessObject.DTOs.Member
 {
     public class MemberUpdateDto
     {
+        [Required, MaxLength(100)]
         public string FullName { get; set; } = null!;
+        [EmailAddress, MaxLength(100)]
         public string? Email { get; set; }
         public string? ResearchInterests { get; set; }
         public string? ProfileImageUrl { get; set; }
+        [Required]
         public string MemberType { get; set; } = null!;
 
         // Additional properties based on type

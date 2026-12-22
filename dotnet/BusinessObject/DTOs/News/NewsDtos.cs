@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using BusinessObject.DTOs.Comment;
 using BusinessObject.DTOs.CommentReaction;
 using BusinessObject.DTOs.Publication;
@@ -67,7 +68,9 @@ namespace BusinessObject.DTOs.News
 {
     public class NewsReqDto
     {
+        [Required]
         public string Title { get; set; } = null!;
+        [Required]
         public string Content { get; set; } = null!;
         public string? ShortDescription { get; set; }
         public Guid? AuthorId { get; set; }

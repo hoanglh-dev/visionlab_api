@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 
 
 namespace BusinessObject.DTOs.Publication
@@ -6,7 +7,9 @@ namespace BusinessObject.DTOs.Publication
     {
         public string? Code { get; set; }
         public string? Doi { get; set; }
+        [Required]
         public string Title { get; set; } = null!;
+        [Required]
         public string Authors { get; set; } = null!;
         public string? Conference { get; set; }
         public string? ConferenceFullName { get; set; }
@@ -103,7 +106,9 @@ namespace BusinessObject.DTOs.Publication
         public string? Slug { get; set; }
         public string? Code { get; set; }
         public string? Doi { get; set; }
+        [Required]
         public string Title { get; set; } = null!;
+        [Required]
         public string Authors { get; set; } = null!;
         public string? Conference { get; set; }
         public string? ConferenceFullName { get; set; }
@@ -138,7 +143,9 @@ namespace BusinessObject.DTOs.Publication
     {
         public string? Code { get; set; }
         public string? Doi { get; set; }
+        [Required]
         public string Title { get; set; } = null!;
+        [Required]
         public string Authors { get; set; } = null!;
         public string? Conference { get; set; }
         public string? ConferenceFullName { get; set; }
