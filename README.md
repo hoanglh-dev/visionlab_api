@@ -1,0 +1,21 @@
+# VisionLab · Research publishing API
+
+[Live website](https://visionlab.ai.vn/) · [Web client](https://github.com/hoanglh-dev/visionlab_client)
+
+The lab manages publications, authors and news in one catalog. The current API runs on Cloudflare Workers with Hono, D1 and R2. The original ASP.NET Core and MySQL implementation remains in this repository to show how the data model and routes evolved.
+
+## Explore the migration
+
+| Area | ASP.NET Core | Worker |
+| --- | --- | --- |
+| Publication records | [Controller](API/Controller/PublicationController.cs) | [Queries and routes](worker/src/routes/publication.ts) |
+| News editing | [Controller](API/Controller/NewsController.cs) | [Publication date handling](worker/src/routes/news.ts) |
+| Data model | [MySQL schema](database_schema.sql) | [D1 schema](worker/schema.sql) |
+
+When an editor omits a publication date, the API keeps the existing date on update and supplies the current time on creation. The [local regression check](worker/scripts/test_news_create.mjs) exercises both paths.
+
+## Run locally
+
+Follow the [Worker setup](worker/README.md) for the current service. The database starts empty. No lab records, editor accounts or storage credentials are included.
+
+To compile the earlier implementation, run `dotnet build labapi.sln -c Release` from the repository root with the .NET 9 SDK. It needs a separate MySQL database and local credentials to run.
