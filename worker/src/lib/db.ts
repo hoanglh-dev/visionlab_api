@@ -7,6 +7,18 @@ export type SlugTable = "Member" | "News" | "Publication" | "Product";
 export const timestamp = () =>
   new Date().toISOString().slice(0, 19).replace("T", " ");
 
+// D1 caps bound parameters per query at 100.
+const MAX_BOUND_PARAMS = 100;
+
+// Splits an id list so each `IN (...)` query stays under D1's bound-parameter cap.
+export function chunk<T>(items: T[], size = MAX_BOUND_PARAMS - 10): T[][] {
+  const parts: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    parts.push(items.slice(i, i + size));
+  }
+  return parts;
+}
+
 export async function uniqueSlug(db: D1Database, table: SlugTable, title: string) {
   const base = generateSlug(title);
   let slug = base;

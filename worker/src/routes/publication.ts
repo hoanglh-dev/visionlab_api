@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { AppEnv } from "../lib/types";
 import { failJson, ok } from "../lib/result";
 import { isUuid } from "../lib/slug";
-import { timestamp, uniqueSlug } from "../lib/db";
+import { chunk, timestamp, uniqueSlug } from "../lib/db";
 import { readJson } from "../lib/validate";
 import { requireAuth } from "../lib/auth";
 
@@ -63,38 +63,44 @@ const baseSelect = `
 async function enrich(db: D1Database, rows: PublicationRow[]) {
   if (!rows.length) return [];
   const ids = rows.map((row) => row.Id);
-  const placeholders = ids.map(() => "?").join(",");
+  const authorRows: any[] = [];
+  const keywordRows: { PublicationId: string; KeywordName: string }[] = [];
+  for (const part of chunk(ids)) {
+    const placeholders = part.map(() => "?").join(",");
+    const [authors, keywords] = await Promise.all([
+      db
+        .prepare(
+          `SELECT par.PublicationId, par.MemberId, par.AuthorOrder,
+                  par.IsCorrespondingAuthor, par.IsEqualContribution,
+                  m.FullName, m.Email, m.MemberType, m.ProfileImageUrl
+           FROM PublicationAuthorRelation par
+           JOIN Member m ON m.Id = par.MemberId
+           WHERE par.PublicationId IN (${placeholders})
+           ORDER BY par.AuthorOrder ASC`,
+        )
+        .bind(...part)
+        .all<any>(),
+      db
+        .prepare(
+          `SELECT pkr.PublicationId, pk.KeywordName
+           FROM PublicationKeywordRelation pkr
+           JOIN PublicationKeyword pk ON pk.Id = pkr.KeywordId
+           WHERE pkr.PublicationId IN (${placeholders})`,
+        )
+        .bind(...part)
+        .all<{ PublicationId: string; KeywordName: string }>(),
+    ]);
+    authorRows.push(...(authors.results ?? []));
+    keywordRows.push(...(keywords.results ?? []));
+  }
 
-  const [authors, keywords] = await Promise.all([
-    db
-      .prepare(
-        `SELECT par.PublicationId, par.MemberId, par.AuthorOrder,
-                par.IsCorrespondingAuthor, par.IsEqualContribution,
-                m.FullName, m.Email, m.MemberType, m.ProfileImageUrl
-         FROM PublicationAuthorRelation par
-         JOIN Member m ON m.Id = par.MemberId
-         WHERE par.PublicationId IN (${placeholders})
-         ORDER BY par.AuthorOrder ASC`,
-      )
-      .bind(...ids)
-      .all<any>(),
-    db
-      .prepare(
-        `SELECT pkr.PublicationId, pk.KeywordName
-         FROM PublicationKeywordRelation pkr
-         JOIN PublicationKeyword pk ON pk.Id = pkr.KeywordId
-         WHERE pkr.PublicationId IN (${placeholders})`,
-      )
-      .bind(...ids)
-      .all<{ PublicationId: string; KeywordName: string }>(),
-  ]);
   const details = await loadMemberDetails(
     db,
-    (authors.results ?? []).map((row: any) => row.MemberId as string),
+    authorRows.map((row) => row.MemberId as string),
   );
 
   const authorsByPublication = new Map<string, any[]>();
-  for (const row of authors.results ?? []) {
+  for (const row of authorRows) {
     const list = authorsByPublication.get(row.PublicationId) ?? [];
     list.push({
       memberId: row.MemberId,
@@ -137,7 +143,7 @@ async function enrich(db: D1Database, rows: PublicationRow[]) {
   }
 
   const keywordsByPublication = new Map<string, string[]>();
-  for (const row of keywords.results ?? []) {
+  for (const row of keywordRows) {
     const list = keywordsByPublication.get(row.PublicationId) ?? [];
     list.push(row.KeywordName);
     keywordsByPublication.set(row.PublicationId, list);

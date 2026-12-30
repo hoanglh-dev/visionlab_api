@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { AppEnv } from "../lib/types";
 import { failJson, ok } from "../lib/result";
-import { resolveBySlugOrId, timestamp, uniqueSlug } from "../lib/db";
+import { chunk, resolveBySlugOrId, timestamp, uniqueSlug } from "../lib/db";
 import { readJson } from "../lib/validate";
 import { requireAuth } from "../lib/auth";
 
@@ -100,27 +100,27 @@ async function newsDetail(c: any, news: NewsRow) {
   ]);
 
   const commentRows = comments.results ?? [];
-  const commentIds = commentRows.map((row) => row.Id);
-  let replies: any[] = [];
-  let commentReactions: any[] = [];
-  if (commentIds.length) {
-    const placeholders = commentIds.map(() => "?").join(",");
+  const commentIds = commentRows.map((row) => row.Id as string);
+  const replies: any[] = [];
+  const commentReactions: any[] = [];
+  for (const part of chunk(commentIds)) {
+    const placeholders = part.map(() => "?").join(",");
     const [replyRes, reactionRes] = await Promise.all([
       db
         .prepare(
           `SELECT * FROM Replies WHERE CommentId IN (${placeholders}) AND COALESCE(IsDeleted,0) = 0 ORDER BY CreatedAt ASC`,
         )
-        .bind(...commentIds)
+        .bind(...part)
         .all<any>(),
       db
         .prepare(
           `SELECT * FROM CommentReactions WHERE CommentId IN (${placeholders}) AND COALESCE(IsDeleted,0) = 0 ORDER BY CreatedAt ASC`,
         )
-        .bind(...commentIds)
+        .bind(...part)
         .all<any>(),
     ]);
-    replies = replyRes.results ?? [];
-    commentReactions = reactionRes.results ?? [];
+    replies.push(...(replyRes.results ?? []));
+    commentReactions.push(...(reactionRes.results ?? []));
   }
 
   return {

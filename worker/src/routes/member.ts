@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { AppEnv } from "../lib/types";
 import { failJson, ok } from "../lib/result";
-import { resolveBySlugOrId, timestamp, uniqueSlug } from "../lib/db";
+import { chunk, resolveBySlugOrId, timestamp, uniqueSlug } from "../lib/db";
 import { readJson } from "../lib/validate";
 import { requireAuth } from "../lib/auth";
 
@@ -120,17 +120,21 @@ export async function loadMemberDetails(db: D1Database, memberIds: string[]) {
       alumni: new Map<string, AlumniRow>(),
     };
   }
-  const placeholders = ids.map(() => "?").join(",");
-  const [faculty, students, alumni] = await Promise.all([
-    db.prepare(`SELECT * FROM Faculty WHERE Id IN (${placeholders})`).bind(...ids).all<FacultyRow>(),
-    db.prepare(`SELECT * FROM Student WHERE Id IN (${placeholders})`).bind(...ids).all<StudentRow>(),
-    db.prepare(`SELECT * FROM Alumni WHERE Id IN (${placeholders})`).bind(...ids).all<AlumniRow>(),
-  ]);
-  return {
-    faculty: new Map((faculty.results ?? []).map((r) => [r.Id, r])),
-    students: new Map((students.results ?? []).map((r) => [r.Id, r])),
-    alumni: new Map((alumni.results ?? []).map((r) => [r.Id, r])),
-  };
+  const faculty = new Map<string, FacultyRow>();
+  const students = new Map<string, StudentRow>();
+  const alumni = new Map<string, AlumniRow>();
+  for (const part of chunk(ids)) {
+    const placeholders = part.map(() => "?").join(",");
+    const [f, s, a] = await Promise.all([
+      db.prepare(`SELECT * FROM Faculty WHERE Id IN (${placeholders})`).bind(...part).all<FacultyRow>(),
+      db.prepare(`SELECT * FROM Student WHERE Id IN (${placeholders})`).bind(...part).all<StudentRow>(),
+      db.prepare(`SELECT * FROM Alumni WHERE Id IN (${placeholders})`).bind(...part).all<AlumniRow>(),
+    ]);
+    for (const r of f.results ?? []) faculty.set(r.Id, r);
+    for (const r of s.results ?? []) students.set(r.Id, r);
+    for (const r of a.results ?? []) alumni.set(r.Id, r);
+  }
+  return { faculty, students, alumni };
 }
 
 async function memberDetail(c: any, member: MemberRow) {
@@ -161,9 +165,9 @@ async function memberDetail(c: any, member: MemberRow) {
   ]);
 
   const publicationRows = publications.results ?? [];
-  let keywordsByPublication = new Map<string, string[]>();
-  if (publicationRows.length) {
-    const placeholders = publicationRows.map(() => "?").join(",");
+  const keywordsByPublication = new Map<string, string[]>();
+  for (const part of chunk(publicationRows.map((p) => p.Id as string))) {
+    const placeholders = part.map(() => "?").join(",");
     const kw = await db
       .prepare(
         `SELECT pkr.PublicationId, pk.KeywordName
@@ -171,14 +175,13 @@ async function memberDetail(c: any, member: MemberRow) {
          JOIN PublicationKeyword pk ON pk.Id = pkr.KeywordId
          WHERE pkr.PublicationId IN (${placeholders})`,
       )
-      .bind(...publicationRows.map((p) => p.Id))
+      .bind(...part)
       .all<{ PublicationId: string; KeywordName: string }>();
-    keywordsByPublication = (kw.results ?? []).reduce((acc, row) => {
-      const list = acc.get(row.PublicationId) ?? [];
+    for (const row of kw.results ?? []) {
+      const list = keywordsByPublication.get(row.PublicationId) ?? [];
       list.push(row.KeywordName);
-      acc.set(row.PublicationId, list);
-      return acc;
-    }, new Map<string, string[]>());
+      keywordsByPublication.set(row.PublicationId, list);
+    }
   }
 
   return {
